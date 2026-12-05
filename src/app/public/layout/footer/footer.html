@@ -99,23 +99,10 @@
 
       <!-- ── Staff Portals ── -->
       <div class="f-staff-area">
-        <div class="f-col-t">Staff Portals</div>
+        <div class="f-col-t">Staff Portal</div>
         <div class="f-staff-links">
 
-          <!-- Owner Login -->
-          <a (click)="goToOwnerLogin()" class="f-staff-link" role="button">
-            <span class="sl-icon">🔑</span>
-            <div>
-              <div class="sl-title">Owner Login</div>
-              <div class="sl-sub">Full dashboard access</div>
-            </div>
-            <svg class="sl-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
-            </svg>
-          </a>
-
-          <!-- Teacher Login -->
+          <!-- Teacher Login (Public) -->
           <a (click)="goToTeacherLogin()" class="f-staff-link" role="button">
             <span class="sl-icon">👩‍🏫</span>
             <div>
@@ -127,6 +114,8 @@
               <polyline points="12 5 19 12 12 19"/>
             </svg>
           </a>
+
+          <!-- Note: Owner login is at a secure URL (not publicly linked) -->
 
         </div>
       </div>

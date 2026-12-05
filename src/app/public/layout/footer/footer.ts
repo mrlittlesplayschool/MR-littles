@@ -14,10 +14,8 @@ export class FooterComponent {
 
   constructor(private router: Router) {}
 
-  goToOwnerLogin(): void {
-    this.router.navigate(['/owner-login']);
-  }
-
+  // Owner login removed from footer for security (uses secret URL)
+  
   goToTeacherLogin(): void {
     this.router.navigate(['/teacher-login']);
   }
