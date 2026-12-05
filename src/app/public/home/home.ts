@@ -66,8 +66,8 @@ export class HomeComponent {
   programs = [
     {
       icon: '🌱',
-      name: 'Playgroup',
-      age: '1.5 – 2.5 yrs',
+      name: 'Little Explorers',
+      age: '1.5 – 3 yrs',
       iconBg: 'rgba(255,179,71,.14)',
       iconBorder: 'rgba(255,179,71,.24)',
       ageBg: 'rgba(255,179,71,.1)',
@@ -78,32 +78,20 @@ export class HomeComponent {
     },
     {
       icon: '🦋',
-      name: 'Nursery',
-      age: '2.5 – 3.5 yrs',
-      iconBg: 'rgba(255,126,179,.14)',
-      iconBorder: 'rgba(255,126,179,.24)',
-      ageBg: 'rgba(255,126,179,.1)',
-      ageBorder: 'rgba(255,126,179,.2)',
-      ageColor: 'var(--rose)',
-      desc: 'Confidence through language, creative arts, and imaginative play. Building the foundations of communication and expression.',
-      tags: ['Language', 'Art & Craft', 'Numbers', 'Outdoor Time']
-    },
-    {
-      icon: '🚀',
-      name: 'Junior KG',
-      age: '3.5 – 4.5 yrs',
+      name: 'Little Juniors',
+      age: '3 – 5 yrs',
       iconBg: 'rgba(94,196,255,.14)',
       iconBorder: 'rgba(94,196,255,.24)',
       ageBg: 'rgba(94,196,255,.1)',
       ageBorder: 'rgba(94,196,255,.2)',
       ageColor: 'var(--sky)',
-      desc: 'School readiness through phonics, early numeracy, and life skills. Expert teachers guide every child at their own pace.',
-      tags: ['Phonics', 'Math Play', 'Science', 'Show & Tell']
+      desc: 'Building confidence through language, creative arts, and imaginative play. Developing communication and expression skills.',
+      tags: ['Language', 'Art & Craft', 'Numbers', 'Outdoor Time']
     },
     {
       icon: '⭐',
-      name: 'Senior KG',
-      age: '4.5 – 6 yrs',
+      name: 'Little Seniors',
+      age: '5 – 6 yrs',
       iconBg: 'rgba(93,220,140,.14)',
       iconBorder: 'rgba(93,220,140,.24)',
       ageBg: 'rgba(93,220,140,.1)',
@@ -111,6 +99,18 @@ export class HomeComponent {
       ageColor: 'var(--leaf)',
       desc: 'Comprehensive kindergarten prep with advanced literacy, critical thinking, and leadership skills for a confident school start.',
       tags: ['Literacy', 'Critical Thinking', 'Leadership', 'Projects']
+    },
+    {
+      icon: '🏠',
+      name: 'DayCare',
+      age: '1.5 – 6 yrs',
+      iconBg: 'rgba(255,126,179,.14)',
+      iconBorder: 'rgba(255,126,179,.24)',
+      ageBg: 'rgba(255,126,179,.1)',
+      ageBorder: 'rgba(255,126,179,.2)',
+      ageColor: 'var(--rose)',
+      desc: 'Full-day care with flexible hours. All-inclusive program with meals, activities, and rest time in a safe, nurturing environment.',
+      tags: ['Full Day Care', 'Meals Included', 'Activities', 'Rest Time']
     }
   ];
 

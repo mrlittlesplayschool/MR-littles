@@ -1,6 +1,6 @@
 /* ── Enquiries Component Styles ── */
 
-.page { display: flex; flex-direction: column; gap: 24px; max-width: 1200px; }
+.page { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 100%; }
 .page-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .page-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
 .page-sub { font-size: 0.88rem; color: var(--chalk-3); }

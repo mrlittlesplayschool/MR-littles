@@ -20,7 +20,7 @@ export const routes: Routes = [
 
   // ── Auth pages (no navbar/footer)
   {
-    path: 'owner-login',
+    path: 'secure-admin-portal-2024',  // 🔒 SECURITY: Hidden owner login URL
     loadComponent: () => import('./auth/owner-login/owner-login')
       .then(m => m.OwnerLoginComponent)
   },
@@ -73,6 +73,20 @@ export const routes: Routes = [
         data: { role: 'owner' },
         loadComponent: () => import('./dashboard/teachers/teachers')
           .then(m => m.TeachersComponent)
+      },
+      {
+        path: 'expenses',
+        canActivate: [roleGuard],
+        data: { role: 'owner' },
+        loadComponent: () => import('./dashboard/expenses/expenses')
+          .then(m => m.ExpensesComponent)
+      },
+      {
+        path: 'analytics',
+        canActivate: [roleGuard],
+        data: { role: 'owner' },
+        loadComponent: () => import('./dashboard/analytics/analytics')
+          .then(m => m.AnalyticsComponent)
       },
       {
         path: 'enquiries',

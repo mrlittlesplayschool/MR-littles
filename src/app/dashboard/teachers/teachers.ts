@@ -30,10 +30,23 @@ export class TeachersComponent implements OnInit {
   toastType           = 'success';
 
   newTeacher = {
-    name: '', role: 'Class Teacher', program: 'Nursery',
+    name: '', role: 'Class Teacher', program: 'Little Explorers',
     salary: '', phone: '', email: '',
     password: '', confirmPassword: '',
-    salary_month: ''
+    salary_month: '',
+    permissions: {
+      viewStudents: true,
+      editStudents: false,
+      viewAttendance: true,
+      markAttendance: true,
+      viewFees: true,
+      collectFees: false,
+      manageFeeStructure: false,
+      viewEnquiries: true,
+      manageEnquiries: false,
+      viewReports: false,
+      fullAccess: false
+    }
   };
 
   avatarColors = [
@@ -93,10 +106,23 @@ export class TeachersComponent implements OnInit {
     this.editMode = false;
     this.editId   = null;
     this.newTeacher = {
-      name: '', role: 'Class Teacher', program: 'Nursery',
+      name: '', role: 'Class Teacher', program: 'Little Explorers',
       salary: '', phone: '', email: '',
       password: '', confirmPassword: '',
-      salary_month: ''
+      salary_month: '',
+      permissions: {
+        viewStudents: true,
+        editStudents: false,
+        viewAttendance: true,
+        markAttendance: true,
+        viewFees: true,
+        collectFees: false,
+        manageFeeStructure: false,
+        viewEnquiries: true,
+        manageEnquiries: false,
+        viewReports: false,
+        fullAccess: false
+      }
     };
     this.generatedPassword   = '';
     this.showPassword        = false;
@@ -111,7 +137,20 @@ export class TeachersComponent implements OnInit {
       name: t.name, role: t.role, program: t.program,
       salary: t.salary, phone: t.phone, email: t.email,
       password: '', confirmPassword: '',
-      salary_month: t.salaryMonth || ''
+      salary_month: t.salaryMonth || '',
+      permissions: t.permissions || {
+        viewStudents: true,
+        editStudents: false,
+        viewAttendance: true,
+        markAttendance: true,
+        viewFees: true,
+        collectFees: false,
+        manageFeeStructure: false,
+        viewEnquiries: true,
+        manageEnquiries: false,
+        viewReports: false,
+        fullAccess: false
+      }
     };
     this.generatedPassword   = '';
     this.showPassword        = false;
@@ -168,7 +207,7 @@ export class TeachersComponent implements OnInit {
 
   // ── Save (create or update) ────────────────────────────
   saveTeacher() {
-    const { name, email, password, confirmPassword } = this.newTeacher;
+    const { name, email, password, confirmPassword, permissions } = this.newTeacher;
 
     if (!name || !email) {
       this.showToast('Name and email are required.', 'error');
@@ -190,7 +229,8 @@ export class TeachersComponent implements OnInit {
       program:      this.newTeacher.program,
       phone:        this.newTeacher.phone,
       salary:       this.newTeacher.salary,
-      salary_month: this.newTeacher.salary_month
+      salary_month: this.newTeacher.salary_month,
+      permissions:  permissions  // Include permissions in payload
     };
     if (password) payload.password = password;
 
@@ -203,6 +243,32 @@ export class TeachersComponent implements OnInit {
       },
       error: err => this.showToast(err?.error?.error || 'Failed to save teacher.', 'error')
     });
+  }
+
+  // ── Permission helpers ─────────────────────────────────
+  toggleFullAccess() {
+    const isFullAccess = this.newTeacher.permissions.fullAccess;
+    if (isFullAccess) {
+      // Grant all permissions
+      Object.keys(this.newTeacher.permissions).forEach(key => {
+        this.newTeacher.permissions[key as keyof typeof this.newTeacher.permissions] = true;
+      });
+    } else {
+      // Reset to default permissions
+      this.newTeacher.permissions = {
+        viewStudents: true,
+        editStudents: false,
+        viewAttendance: true,
+        markAttendance: true,
+        viewFees: true,
+        collectFees: false,
+        manageFeeStructure: false,
+        viewEnquiries: true,
+        manageEnquiries: false,
+        viewReports: false,
+        fullAccess: false
+      };
+    }
   }
 
   markSalaryPaid(id: number) {

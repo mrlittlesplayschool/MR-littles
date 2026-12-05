@@ -129,10 +129,10 @@
         <div class="form-field">
           <label>Assigned Program</label>
           <select [(ngModel)]="newTeacher.program">
-            <option>Playgroup</option>
-            <option>Nursery</option>
-            <option>Junior KG</option>
-            <option>Senior KG</option>
+            <option>Little Explorers</option>
+            <option>Little Juniors</option>
+            <option>Little Seniors</option>
+            <option>DayCare</option>
             <option>All</option>
           </select>
         </div>
@@ -219,6 +219,96 @@
             {{ copyLabel }}
           </button>
         </div>
+      </div>
+
+      <!-- ── Section: Permissions ── -->
+      <div class="form-section-label" style="margin-top:20px">
+        🔐 Dashboard Permissions
+        <span class="section-hint">Control what this teacher can access</span>
+      </div>
+      
+      <!-- Full Access Toggle -->
+      <div class="permission-master">
+        <label class="perm-toggle-label">
+          <input type="checkbox" 
+            [(ngModel)]="newTeacher.permissions.fullAccess"
+            (change)="toggleFullAccess()">
+          <span class="perm-name">
+            <strong>🌟 Full Access (Owner Level)</strong>
+            <small>Grant all permissions to this teacher</small>
+          </span>
+        </label>
+      </div>
+
+      <!-- Individual Permissions Grid -->
+      <div class="permissions-grid" [class.disabled]="newTeacher.permissions.fullAccess">
+        
+        <div class="perm-group">
+          <div class="perm-group-title">👨‍🎓 Students</div>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.viewStudents"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">View Students</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.editStudents"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">Add/Edit Students</span>
+          </label>
+        </div>
+
+        <div class="perm-group">
+          <div class="perm-group-title">📋 Attendance</div>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.viewAttendance"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">View Attendance</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.markAttendance"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">Mark Attendance</span>
+          </label>
+        </div>
+
+        <div class="perm-group">
+          <div class="perm-group-title">💰 Fees</div>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.viewFees"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">View Fees</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.collectFees"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">Collect Fees</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.manageFeeStructure"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">Manage Fee Structure</span>
+          </label>
+        </div>
+
+        <div class="perm-group">
+          <div class="perm-group-title">📞 Enquiries & Reports</div>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.viewEnquiries"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">View Enquiries</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.manageEnquiries"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">Manage Enquiries</span>
+          </label>
+          <label class="perm-toggle-label">
+            <input type="checkbox" [(ngModel)]="newTeacher.permissions.viewReports"
+              [disabled]="newTeacher.permissions.fullAccess">
+            <span class="perm-name">View Reports</span>
+          </label>
+        </div>
+
       </div>
 
     </div><!-- /.modal-body -->

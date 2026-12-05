@@ -26,6 +26,8 @@ export class OwnerLayoutComponent {
     { icon: '✅',  label: 'Attendance', route: '/dashboard/attendance'                },
     { icon: '💰',  label: 'Fees',       route: '/dashboard/fees'                      },
     { icon: '⚙️',  label: 'Fee Structure', route: '/dashboard/fee-structure', ownerOnly: true },
+    { icon: '💸',  label: 'Expenses',   route: '/dashboard/expenses', ownerOnly: true },
+    { icon: '📊',  label: 'Analytics',  route: '/dashboard/analytics', ownerOnly: true },
     { icon: '👩‍🏫', label: 'Teachers',   route: '/dashboard/teachers', ownerOnly: true },
     { icon: '📋',  label: 'Enquiries',  route: '/dashboard/enquiries'                 },
   ];

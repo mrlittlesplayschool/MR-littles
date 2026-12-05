@@ -27,17 +27,24 @@ export class FeeStructureComponent implements OnInit {
   loading = signal(true);
   saving = signal(false);
   
-  programs = ['Playgroup', 'Nursery', 'Junior KG', 'Senior KG'];
-  planTypes = ['Monthly', '6 Months', 'Yearly'];
+  programs = ['Little Explorers', 'Little Juniors', 'Little Seniors', 'DayCare'];
+  planTypes = ['3 Months', '6 Months', 'Yearly'];
   currentYear = this.getCurrentAcademicYear();
   
-  selectedProgram = 'Playgroup';
+  // School terms
+  terms = [
+    { name: 'Term 1', months: ['June', 'July', 'August'], duration: 3 },
+    { name: 'Term 2', months: ['September', 'October', 'November', 'December'], duration: 4 },
+    { name: 'Term 3', months: ['January', 'February', 'March', 'April'], duration: 4 }
+  ];
+  
+  selectedProgram = 'Little Explorers';
   
   // Form data for each plan type
   planData: Record<string, { amount: number; discount: number }> = {
-    'Monthly': { amount: 0, discount: 0 },
-    '6 Months': { amount: 0, discount: 0 },
-    'Yearly': { amount: 0, discount: 0 }
+    '3 Months': { amount: 0, discount: 0 },
+    '6 Months': { amount: 0, discount: 5 },  // Default 5% discount for 6 months
+    'Yearly': { amount: 0, discount: 10 }     // Default 10% discount for yearly
   };
 
   ngOnInit() {
@@ -95,20 +102,22 @@ export class FeeStructureComponent implements OnInit {
     const data = this.planData[planType];
     if (!data.amount) return 0;
     
-    const months = planType === 'Monthly' ? 1 : planType === '6 Months' ? 6 : 12;
-    return Math.round(data.amount / months);
+    const months = planType === '3 Months' ? 3 : planType === '6 Months' ? 6 : 12;
+    const discountedAmount = data.amount * (1 - data.discount / 100);
+    return Math.round(discountedAmount / months);
   }
 
   calculateSavings(planType: string): number {
-    if (planType === 'Monthly') return 0;
+    if (planType === '3 Months') return 0;
     
-    const monthlyAmount = this.planData['Monthly'].amount;
+    const threeMonthAmount = this.planData['3 Months'].amount;
     const planAmount = this.planData[planType].amount;
     const months = planType === '6 Months' ? 6 : 12;
     
-    if (!monthlyAmount || !planAmount) return 0;
+    if (!threeMonthAmount || !planAmount) return 0;
     
-    return (monthlyAmount * months) - planAmount;
+    const regularCost = (threeMonthAmount / 3) * months;
+    return Math.round(regularCost - planAmount);
   }
 
   saveFeeStructure() {

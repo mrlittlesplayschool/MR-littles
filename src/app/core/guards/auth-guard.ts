@@ -8,6 +8,7 @@ export const authGuard: CanActivateFn = () => {
 
   if (auth.isLoggedIn()) return true;
 
-  router.navigate(['/owner-login']);
+  // 🔒 SECURITY: Redirect to teacher login (owner uses secret URL)
+  router.navigate(['/teacher-login']);
   return false;
 };

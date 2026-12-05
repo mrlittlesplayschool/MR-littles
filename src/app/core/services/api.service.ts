@@ -68,4 +68,30 @@ export class ApiService {
   saveFeeStructures(data: any[]) { return this.http.post<any>(`${this.apiUrl}/fee-structures/bulk`, data); }
   updateFeeStructure(id: number, data: any) { return this.http.put<any>(`${this.apiUrl}/fee-structures/${id}`, data); }
   deleteFeeStructure(id: number) { return this.http.delete<any>(`${this.apiUrl}/fee-structures/${id}`); }
+
+  // ── Generic CRUD methods for new features
+  get(endpoint: string, params?: any) {
+    let url = `${this.apiUrl}/${endpoint}`;
+    if (params) {
+      const queryParams = new URLSearchParams(params).toString();
+      if (queryParams) url += `?${queryParams}`;
+    }
+    return this.http.get<any>(url, { headers: noCache });
+  }
+
+  post(endpoint: string, data: any) {
+    return this.http.post<any>(`${this.apiUrl}/${endpoint}`, data);
+  }
+
+  put(endpoint: string, data: any) {
+    return this.http.put<any>(`${this.apiUrl}/${endpoint}`, data);
+  }
+
+  delete(endpoint: string) {
+    return this.http.delete<any>(`${this.apiUrl}/${endpoint}`);
+  }
+
+  patch(endpoint: string, data: any) {
+    return this.http.patch<any>(`${this.apiUrl}/${endpoint}`, data);
+  }
 }

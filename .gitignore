@@ -49,3 +49,8 @@ Thumbs.db
 # Environment files (if any secrets)
 .env
 .env.local
+
+# 🔒 SECURITY: Keep owner access instructions private
+OWNER_ACCESS_INSTRUCTIONS.md
+owner-credentials.txt
+admin-*.md

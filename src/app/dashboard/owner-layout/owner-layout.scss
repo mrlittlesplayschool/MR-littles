@@ -294,6 +294,13 @@
   scrollbar-width: thin;
   scrollbar-color: var(--rim) transparent;
   min-height: 0; /* Fix for flex scrolling */
+  width: 100%;
+  height: 100%;
+  
+  /* Ensure children can expand fully */
+  > * {
+    min-height: 100%;
+  }
 }
 
 /* Sidebar overlay */

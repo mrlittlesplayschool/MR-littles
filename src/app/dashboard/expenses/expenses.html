@@ -1,0 +1,220 @@
+<!-- EXPENSES MODULE -->
+<div class="page">
+
+  <div class="page-hdr">
+    <div>
+      <h1 class="page-title">Expenses</h1>
+      <p class="page-sub">Track and manage all school expenses</p>
+    </div>
+    <button class="btn-add" (click)="openAdd()">+ Add Expense</button>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-grid">
+    <div class="sum-card glass" style="border-left: 4px solid var(--sun)">
+      <div class="sum-icon" style="background:rgba(255,179,71,.12)">💰</div>
+      <div>
+        <div class="sum-label">This Month</div>
+        <div class="sum-val">{{ fmt(monthlyExpenses()) }}</div>
+      </div>
+    </div>
+    <div class="sum-card glass" style="border-left: 4px solid var(--sky)">
+      <div class="sum-icon" style="background:rgba(94,196,255,.12)">📊</div>
+      <div>
+        <div class="sum-label">This Year</div>
+        <div class="sum-val">{{ fmt(totalExpenses()) }}</div>
+      </div>
+    </div>
+    <div class="sum-card glass" style="border-left: 4px solid var(--rose)">
+      <div class="sum-icon" style="background:rgba(255,107,107,.12)">📝</div>
+      <div>
+        <div class="sum-label">Total Records</div>
+        <div class="sum-val">{{ expenses().length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="card glass" *ngIf="categoryBreakdown().length > 0">
+    <h3 class="card-title">This Month by Category</h3>
+    <div class="category-grid">
+      <div class="cat-item" *ngFor="let cat of categoryBreakdown()">
+        <div class="cat-icon" [style.background]="getCategoryColor(cat.category) + '22'">
+          {{ getCategoryIcon(cat.category) }}
+        </div>
+        <div>
+          <div class="cat-name">{{ cat.category }}</div>
+          <div class="cat-amount" [style.color]="getCategoryColor(cat.category)">
+            {{ fmt(cat.total_amount) }}
+          </div>
+          <div class="cat-count">{{ cat.count }} transactions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card glass filter-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" [(ngModel)]="search" placeholder="Search description, vendor...">
+    </div>
+    <select [(ngModel)]="filterCategory" (change)="loadExpenses()" class="filter-select">
+      <option value="">All Categories</option>
+      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+    </select>
+    <button class="btn-ghost" *ngIf="filterCategory || search" 
+      (click)="filterCategory=''; search=''; loadExpenses()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Expenses table -->
+  <div class="card glass">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Vendor</th>
+            <th>Payment</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading()">
+            <td colspan="8" class="text-center">Loading expenses...</td>
+          </tr>
+          <tr *ngIf="!loading() && filtered.length === 0">
+            <td colspan="8" class="text-center">No expenses found</td>
+          </tr>
+          <tr *ngFor="let exp of filtered">
+            <td>{{ formatDate(exp.date) }}</td>
+            <td>
+              <span class="badge" [style.background]="getCategoryColor(exp.category) + '22'"
+                [style.color]="getCategoryColor(exp.category)">
+                {{ getCategoryIcon(exp.category) }} {{ exp.category }}
+              </span>
+            </td>
+            <td>
+              <div class="exp-desc">{{ exp.description }}</div>
+              <div class="exp-sub" *ngIf="exp.subcategory">{{ exp.subcategory }}</div>
+            </td>
+            <td>{{ exp.vendor_name || '—' }}</td>
+            <td>
+              <span class="badge badge-blue" *ngIf="exp.payment_method">
+                {{ exp.payment_method }}
+              </span>
+              <span *ngIf="!exp.payment_method">—</span>
+            </td>
+            <td class="amount-cell">{{ fmt(exp.amount) }}</td>
+            <td>
+              <span class="badge" 
+                [class.badge-green]="exp.status === 'Paid'"
+                [class.badge-yellow]="exp.status === 'Pending'"
+                [class.badge-blue]="exp.status === 'Approved'">
+                {{ exp.status }}
+              </span>
+            </td>
+            <td class="action-cell">
+              <button class="icon-btn" (click)="openEdit(exp)" title="Edit">✏️</button>
+              <button class="icon-btn danger" (click)="deleteExpense(exp.id!)" title="Delete">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADD / EDIT MODAL
+══════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
+
+<div class="modal glass" *ngIf="showForm" (click)="$event.stopPropagation()">
+  <div class="modal-hdr">
+    <h2 class="modal-title">{{ editMode ? 'Edit Expense' : 'Add New Expense' }}</h2>
+    <button class="modal-close" (click)="closeForm()">✕</button>
+  </div>
+
+  <div class="modal-body">
+    <div class="form-grid">
+      
+      <div class="form-field">
+        <label>Category *</label>
+        <select [(ngModel)]="newExpense.category">
+          <option *ngFor="let cat of categories" [value]="cat">
+            {{ getCategoryIcon(cat) }} {{ cat }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Subcategory</label>
+        <input [(ngModel)]="newExpense.subcategory" placeholder="e.g., Teacher Salary, Water Bill">
+      </div>
+
+      <div class="form-field span-2">
+        <label>Description *</label>
+        <input [(ngModel)]="newExpense.description" placeholder="Brief description of expense">
+      </div>
+
+      <div class="form-field">
+        <label>Amount (₹) *</label>
+        <input type="number" [(ngModel)]="newExpense.amount" placeholder="0">
+      </div>
+
+      <div class="form-field">
+        <label>Date *</label>
+        <input type="date" [(ngModel)]="newExpense.date">
+      </div>
+
+      <div class="form-field">
+        <label>Payment Method</label>
+        <select [(ngModel)]="newExpense.payment_method">
+          <option value="">-- Select --</option>
+          <option *ngFor="let method of paymentMethods" [value]="method">{{ method }}</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Vendor Name</label>
+        <input [(ngModel)]="newExpense.vendor_name" placeholder="Vendor or supplier name">
+      </div>
+
+      <div class="form-field">
+        <label>Bill/Invoice Number</label>
+        <input [(ngModel)]="newExpense.bill_number" placeholder="Reference number">
+      </div>
+
+      <div class="form-field">
+        <label>Status</label>
+        <select [(ngModel)]="newExpense.status">
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+        </select>
+      </div>
+
+      <div class="form-field span-2">
+        <label>Notes</label>
+        <textarea [(ngModel)]="newExpense.notes" rows="3" 
+          placeholder="Additional notes or remarks..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-ghost" (click)="closeForm()">Cancel</button>
+    <button class="btn-add" (click)="saveExpense()" [disabled]="saving()">
+      {{ editMode ? '💾 Save Changes' : '✅ Add Expense' }}
+    </button>
+  </div>
+</div>
