@@ -94,7 +94,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   getCurrentMonth(): string {
-    return new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    return new Date().toLocaleString('en-US', { month: 'long' });
   }
 
   loadExpenses() {
@@ -181,8 +181,9 @@ export class ExpensesComponent implements OnInit {
   }
 
   saveExpense() {
-    if (!this.newExpense.description || !this.newExpense.amount) {
-      alert('❌ Please fill in description and amount.');
+    if (!this.newExpense.description || !this.newExpense.amount || 
+        !this.newExpense.month || !this.newExpense.academic_year) {
+      alert('❌ Please fill in all required fields (Description, Amount, Month, Academic Year).');
       return;
     }
 
