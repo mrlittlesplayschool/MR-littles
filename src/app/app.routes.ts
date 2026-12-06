@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
+import { permissionGuard } from './core/guards/permission-guard';
 
 export const routes: Routes = [
 
@@ -47,16 +48,22 @@ export const routes: Routes = [
       },
       {
         path: 'students',
+        canActivate: [permissionGuard],
+        data: { permission: 'studentsView' },
         loadComponent: () => import('./dashboard/students/students')
           .then(m => m.StudentsComponent)
       },
       {
         path: 'attendance',
+        canActivate: [permissionGuard],
+        data: { permission: 'attendanceView' },
         loadComponent: () => import('./dashboard/attendance/attendance')
           .then(m => m.AttendanceComponent)
       },
       {
         path: 'fees',
+        canActivate: [permissionGuard],
+        data: { permission: 'feesView' },
         loadComponent: () => import('./dashboard/fees/fees')
           .then(m => m.FeesComponent)
       },
@@ -90,6 +97,8 @@ export const routes: Routes = [
       },
       {
         path: 'enquiries',
+        canActivate: [permissionGuard],
+        data: { permission: 'enquiriesView' },
         loadComponent: () => import('./dashboard/enquiries/enquiries')
           .then(m => m.EnquiriesComponent)
       },

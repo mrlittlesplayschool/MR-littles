@@ -79,13 +79,33 @@ export class TeachersComponent implements OnInit {
           salaryStatus: t.salary_status || 'Pending',
           salaryMonth:  t.salary_month,
           joinDate:     t.join_date ? new Date(t.join_date).toLocaleDateString('en-IN') : '—',
-          avatar:       t.name?.charAt(0)?.toUpperCase() || '?'
+          avatar:       t.name?.charAt(0)?.toUpperCase() || '?',
+          permissions:  t.permissions || this.getDefaultPermissions()
         }));
         this.teachers.set(mapped);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
     });
+  }
+
+  getDefaultPermissions() {
+    return {
+      studentsView: true,
+      studentsEdit: false,
+      attendanceView: true,
+      attendanceEdit: false,
+      feesView: true,
+      feesEdit: false,
+      feeStructureView: true,
+      feeStructureEdit: false,
+      enquiriesView: true,
+      enquiriesEdit: false,
+      teachersView: false,
+      teachersEdit: false,
+      reportsView: false,
+      fullAccess: false
+    };
   }
 
   get filtered() {
@@ -139,23 +159,35 @@ export class TeachersComponent implements OnInit {
   openEdit(t: any) {
     this.editMode = true;
     this.editId   = t.id;
+    
+    // Use NEW permission structure (studentsView, not viewStudents)
+    const perms = t.permissions || this.getDefaultPermissions();
+    
     this.newTeacher = {
-      name: t.name, role: t.role, program: t.program,
-      salary: t.salary, phone: t.phone, email: t.email,
-      password: '', confirmPassword: '',
+      name: t.name, 
+      role: t.role, 
+      program: t.program,
+      salary: t.salary, 
+      phone: t.phone, 
+      email: t.email,
+      password: '', 
+      confirmPassword: '',
       salary_month: t.salaryMonth || '',
-      permissions: t.permissions || {
-        viewStudents: true,
-        editStudents: false,
-        viewAttendance: true,
-        markAttendance: true,
-        viewFees: true,
-        collectFees: false,
-        manageFeeStructure: false,
-        viewEnquiries: true,
-        manageEnquiries: false,
-        viewReports: false,
-        fullAccess: false
+      permissions: {
+        studentsView: perms.studentsView ?? true,
+        studentsEdit: perms.studentsEdit ?? false,
+        attendanceView: perms.attendanceView ?? true,
+        attendanceEdit: perms.attendanceEdit ?? false,
+        feesView: perms.feesView ?? true,
+        feesEdit: perms.feesEdit ?? false,
+        feeStructureView: perms.feeStructureView ?? true,
+        feeStructureEdit: perms.feeStructureEdit ?? false,
+        enquiriesView: perms.enquiriesView ?? true,
+        enquiriesEdit: perms.enquiriesEdit ?? false,
+        teachersView: perms.teachersView ?? false,
+        teachersEdit: perms.teachersEdit ?? false,
+        reportsView: perms.reportsView ?? false,
+        fullAccess: perms.fullAccess ?? false
       }
     };
     this.generatedPassword   = '';
@@ -215,10 +247,23 @@ export class TeachersComponent implements OnInit {
   saveTeacher() {
     const { name, email, password, confirmPassword, permissions } = this.newTeacher;
 
-    if (!name || !email) {
-      this.showToast('Name and email are required.', 'error');
+    // Validation
+    if (!name?.trim()) {
+      this.showToast('Name is required.', 'error');
       return;
     }
+    if (!email?.trim()) {
+      this.showToast('Email is required.', 'error');
+      return;
+    }
+    
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      this.showToast('Please enter a valid email address.', 'error');
+      return;
+    }
+    
     if (!this.editMode && !password) {
       this.showToast('Please set a password for this teacher.', 'error');
       return;
@@ -227,27 +272,50 @@ export class TeachersComponent implements OnInit {
       this.showToast('Passwords do not match.', 'error');
       return;
     }
+    
+    // Password strength check for new passwords
+    if (password && password.length < 8) {
+      this.showToast('Password must be at least 8 characters long.', 'error');
+      return;
+    }
 
     const payload: any = {
-      name:         name,
-      email:        email,
+      name:         name.trim(),
+      email:        email.trim().toLowerCase(),
       role:         this.newTeacher.role,
       program:      this.newTeacher.program,
       phone:        this.newTeacher.phone,
       salary:       this.newTeacher.salary,
       salary_month: this.newTeacher.salary_month,
-      permissions:  permissions  // Include permissions in payload
+      permissions:  permissions
     };
     if (password) payload.password = password;
 
-    this.api.createTeacher(payload).subscribe({
+    const request = this.editMode 
+      ? this.api.updateTeacher(this.editId!, payload)
+      : this.api.createTeacher(payload);
+
+    request.subscribe({
       next: () => {
         const verb = this.editMode ? 'updated' : 'created';
         this.showToast(`${name}'s account ${verb} successfully.`, 'success');
         this.closeForm();
         this.loadTeachers();
       },
-      error: err => this.showToast(err?.error?.error || 'Failed to save teacher.', 'error')
+      error: err => {
+        // Handle specific error messages
+        const errorMsg = err?.error?.error || 'Failed to save teacher.';
+        
+        if (errorMsg.includes('duplicate key') || errorMsg.includes('unique constraint')) {
+          this.showToast('This email address is already registered. Please use a different email.', 'error');
+        } else if (errorMsg.includes('null value') && errorMsg.includes('name')) {
+          this.showToast('Teacher name is required.', 'error');
+        } else if (errorMsg.includes('null value') && errorMsg.includes('email')) {
+          this.showToast('Email address is required.', 'error');
+        } else {
+          this.showToast(errorMsg, 'error');
+        }
+      }
     });
   }
 

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 
 @Component({
   selector: 'app-owner-layout',
@@ -13,6 +14,7 @@ import { AuthService } from '../../core/services/auth';
 export class OwnerLayoutComponent {
 
   private auth  = inject(AuthService);
+  private permissionService = inject(PermissionService);
   public  router = inject(Router);
 
   sidebarOpen = signal(false);
@@ -22,18 +24,27 @@ export class OwnerLayoutComponent {
 
   navItems = [
     { icon: '⬡',  label: 'Overview',   route: '/dashboard/overview'                  },
-    { icon: '👦',  label: 'Students',   route: '/dashboard/students'                  },
-    { icon: '✅',  label: 'Attendance', route: '/dashboard/attendance'                },
-    { icon: '💰',  label: 'Fees',       route: '/dashboard/fees'                      },
+    { icon: '👦',  label: 'Students',   route: '/dashboard/students', permission: 'studentsView' },
+    { icon: '✅',  label: 'Attendance', route: '/dashboard/attendance', permission: 'attendanceView' },
+    { icon: '💰',  label: 'Fees',       route: '/dashboard/fees', permission: 'feesView' },
     { icon: '⚙️',  label: 'Fee Structure', route: '/dashboard/fee-structure', ownerOnly: true },
     { icon: '💸',  label: 'Expenses',   route: '/dashboard/expenses', ownerOnly: true },
     { icon: '📊',  label: 'Analytics',  route: '/dashboard/analytics', ownerOnly: true },
     { icon: '👩‍🏫', label: 'Teachers',   route: '/dashboard/teachers', ownerOnly: true },
-    { icon: '📋',  label: 'Enquiries',  route: '/dashboard/enquiries'                 },
+    { icon: '📋',  label: 'Enquiries',  route: '/dashboard/enquiries', permission: 'enquiriesView' },
   ];
 
   get visibleNavItems() {
-    return this.navItems.filter(i => !i['ownerOnly'] || this.isOwner);
+    if (this.isOwner) {
+      return this.navItems; // Owner sees everything
+    }
+    
+    // Teacher - filter by permissions
+    return this.navItems.filter(item => {
+      if (item.ownerOnly) return false;
+      if (!item['permission']) return true; // No permission required (like Overview)
+      return this.permissionService.hasPermission(item['permission']);
+    });
   }
 
   get portalLabel() { return this.isOwner ? 'Owner Portal' : 'Teacher Portal'; }

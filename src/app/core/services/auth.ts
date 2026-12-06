@@ -2,18 +2,21 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { PermissionService } from './permission.service';
 
 export interface User {
   id:    number;
   name:  string;
   email: string;
   role:  'owner' | 'teacher';
+  permissions?: any;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http   = inject(HttpClient);
   private router = inject(Router);
+  private permissionService = inject(PermissionService);
   private apiUrl = environment.apiUrl;
 
   // ── Token helpers ──────────────────────────────
@@ -64,6 +67,12 @@ export class AuthService {
     }
 
     this.saveSession(res.token, res.user);
+    
+    // Load teacher permissions
+    if (res.user.permissions) {
+      this.permissionService.savePermissions(res.user.permissions);
+    }
+    
     this.router.navigate(['/dashboard/overview']);
   }
 
@@ -71,6 +80,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('ml_token');
     localStorage.removeItem('ml_auth_user');
+    this.permissionService.clearPermissions();
     // Navigation handled by the calling component
   }
 }
