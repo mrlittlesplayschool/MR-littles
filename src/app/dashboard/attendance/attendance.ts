@@ -26,7 +26,7 @@ export class AttendanceComponent implements OnInit {
 
   selectedDate    = new Date().toISOString().split('T')[0];
   selectedProgram = 'All';
-  programs        = ['All', 'Playgroup', 'Nursery', 'Junior KG', 'Senior KG'];
+  programs        = ['All', 'Little Explorers', 'Little Juniors', 'Little Seniors', 'DayCare'];
 
   // Check permissions
   get isOwner() { return this.auth.getUserRole() === 'owner'; }

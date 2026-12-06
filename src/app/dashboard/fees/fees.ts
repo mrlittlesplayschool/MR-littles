@@ -119,10 +119,10 @@ export class FeesComponent implements OnInit {
 
   getProgramColor(program: string): string {
     const colors: Record<string, string> = {
-      'Playgroup':  'rgba(232, 130, 12, 0.15)',
-      'Nursery':    'rgba(224, 70, 124, 0.15)',
-      'Junior KG':  'rgba(26, 143, 209, 0.15)',
-      'Senior KG':  'rgba(34, 160, 90, 0.15)',
+      'Little Explorers': 'rgba(232, 130, 12, 0.15)',
+      'Little Juniors':   'rgba(224, 70, 124, 0.15)',
+      'Little Seniors':   'rgba(26, 143, 209, 0.15)',
+      'DayCare':          'rgba(34, 160, 90, 0.15)',
     };
     return colors[program] || 'rgba(148, 163, 184, 0.15)';
   }

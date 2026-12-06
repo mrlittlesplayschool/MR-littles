@@ -35,7 +35,7 @@ export class HomeComponent {
 
   /* ── Marquee items ── */
   marqueeItems = [
-    'Playgroup', 'Nursery', 'Junior KG', 'Senior KG',
+    'Little Explorers', 'Little Juniors', 'Little Seniors', 'DayCare',
     'Art & Craft', 'Music & Dance', 'Outdoor Play',
     'Admissions Open 2026–27', 'Story Time'
   ];

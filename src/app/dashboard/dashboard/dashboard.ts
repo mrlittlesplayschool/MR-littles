@@ -140,8 +140,8 @@ async loadAll() {
     });
 
     const colorMap: Record<string, string> = {
-      'Playgroup': 'var(--sun)',  'Nursery':   'var(--rose)',
-      'Junior KG': 'var(--sky)', 'Senior KG': 'var(--leaf)',
+      'Little Explorers': 'var(--sun)',  'Little Juniors':   'var(--rose)',
+      'Little Seniors': 'var(--sky)',   'DayCare': 'var(--leaf)',
       'LKG': 'var(--sky)',       'UKG':       'var(--leaf)'
     };
 

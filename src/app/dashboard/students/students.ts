@@ -43,12 +43,10 @@ export class StudentsComponent implements OnInit {
   };
 
   programColors: Record<string, string> = {
-    'Playgroup':  '#f093fb',
-    'Nursery':    '#4facfe',
-    'Junior KG':  '#43e97b',
-    'Senior KG':  '#fa709a',
-    'LKG':        '#43e97b',
-    'UKG':        '#fa709a',
+    'Little Explorers': '#f093fb',  // Pink/Purple
+    'Little Juniors':   '#4facfe',  // Blue
+    'Little Seniors':   '#43e97b',  // Green
+    'DayCare':          '#fa709a',  // Orange/Pink
   };
 
   ngOnInit() { this.loadStudents(); }
