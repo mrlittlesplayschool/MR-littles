@@ -68,7 +68,7 @@
         <span>📅 {{ e.date }}</span>
       </div>
       <div class="enq-msg">{{ e.message }}</div>
-      <div class="enq-actions">
+      <div class="enq-actions" *ngIf="canEdit">
         <a [href]="'tel:' + e.phone" class="btn-ghost" style="padding:6px 14px;font-size:.75rem" (click)="$event.stopPropagation()">📞 Call</a>
         <select class="filter-select" style="padding:6px 10px;font-size:.75rem"
           [(ngModel)]="e.status"
@@ -76,6 +76,9 @@
           (click)="$event.stopPropagation()">
           <option>New</option><option>Contacted</option><option>Converted</option><option>Not Interested</option>
         </select>
+      </div>
+      <div class="enq-actions" *ngIf="!canEdit">
+        <span class="view-only-badge">View Only - Status: {{ e.status }}</span>
       </div>
     </div>
   </div>

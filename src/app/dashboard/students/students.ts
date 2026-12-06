@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 import { DatepickerComponent } from '../../shared/datepicker/Datepicker.component';
 
 @Component({
@@ -13,6 +15,8 @@ import { DatepickerComponent } from '../../shared/datepicker/Datepicker.componen
 })
 export class StudentsComponent implements OnInit {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  private permissionService = inject(PermissionService);
 
   students  = signal<any[]>([]);
   loading   = signal(true);
@@ -21,6 +25,11 @@ export class StudentsComponent implements OnInit {
   editId: number | null = null;
   search    = '';
   filterPrg = '';
+
+  // Check permissions
+  get isOwner() { return this.auth.getUserRole() === 'owner'; }
+  get canEdit() { return this.isOwner || this.permissionService.canEditStudents(); }
+  get canView() { return this.isOwner || this.permissionService.canViewStudents(); }
 
   // Matches HTML exactly: newStudent.name, newStudent.parentName etc.
   newStudent = {

@@ -33,11 +33,14 @@
 
   <!-- Bulk actions + save -->
   <div class="card glass filter-bar">
-    <button class="btn-ghost" (click)="markAll('present')">✅ Mark All Present</button>
-    <button class="btn-ghost" (click)="markAll('absent')">❌ Mark All Absent</button>
-    <button [class]="saved ? 'btn-save saved' : 'btn-save'" (click)="saveAttendance()">
+    <button class="btn-ghost" *ngIf="canEdit" (click)="markAll('present')">✅ Mark All Present</button>
+    <button class="btn-ghost" *ngIf="canEdit" (click)="markAll('absent')">❌ Mark All Absent</button>
+    <button *ngIf="canEdit" [class]="saved ? 'btn-save saved' : 'btn-save'" (click)="saveAttendance()">
       {{ saved ? '✅ Saved!' : '💾 Save Attendance' }}
     </button>
+    <div *ngIf="!canEdit" class="view-only-message">
+      📋 View Only Mode - You cannot mark attendance
+    </div>
   </div>
 
   <!-- Attendance list -->
@@ -50,7 +53,7 @@
         <div>{{ s.name }}</div>
         <div style="font-size:.68rem;color:var(--chalk-3)">{{ s.id }}</div>
       </div>
-      <div class="att-status-group">
+      <div class="att-status-group" *ngIf="canEdit">
         <button class="status-btn"
           [class.active-present]="s.status === 'present'"
           (click)="setStatus(s.id, 'present')">
@@ -66,6 +69,11 @@
           (click)="setStatus(s.id, 'absent')">
           Absent
         </button>
+      </div>
+      <div class="att-status-display" *ngIf="!canEdit">
+        <span class="status-badge" [class.badge-present]="s.status === 'present'" [class.badge-late]="s.status === 'late'" [class.badge-absent]="s.status === 'absent'">
+          {{ s.status || 'Not Marked' }}
+        </span>
       </div>
     </div>
   </div>

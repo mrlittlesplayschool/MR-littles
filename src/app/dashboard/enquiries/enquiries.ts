@@ -2,6 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 
 @Component({
   selector: 'app-enquiries',
@@ -12,6 +14,8 @@ import { ApiService } from '../../core/services/api.service';
 })
 export class EnquiriesComponent implements OnInit {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  private permissionService = inject(PermissionService);
 
   enquiries    = signal<any[]>([]);
   loading      = signal(true);
@@ -24,6 +28,11 @@ export class EnquiriesComponent implements OnInit {
     parent_name: '', phone: '', child_name: '',
     child_age: '', program: '', message: '', source: 'Website'
   };
+
+  // Check permissions
+  get isOwner() { return this.auth.getUserRole() === 'owner'; }
+  get canEdit() { return this.isOwner || this.permissionService.canEditEnquiries(); }
+  get canView() { return this.isOwner || this.permissionService.canViewEnquiries(); }
 
   ngOnInit() { this.loadEnquiries(); }
 

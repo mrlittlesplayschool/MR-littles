@@ -813,3 +813,6 @@ ul  { list-style: none; }
     overflow: visible !important;
   }
 }
+
+// Import view-only mode styles
+@import './styles-view-only.scss';

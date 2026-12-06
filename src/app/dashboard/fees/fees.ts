@@ -2,6 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 
 @Component({
   selector: 'app-fees',
@@ -12,6 +14,8 @@ import { ApiService } from '../../core/services/api.service';
 })
 export class FeesComponent implements OnInit {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  private permissionService = inject(PermissionService);
 
   fees              = signal<any[]>([]);
   loading           = signal(true);
@@ -24,6 +28,11 @@ export class FeesComponent implements OnInit {
   payAmount         = 0;
   paymentMethod     = 'Cash';
   paymentNotes      = '';
+
+  // Check permissions
+  get isOwner() { return this.auth.getUserRole() === 'owner'; }
+  get canEdit() { return this.isOwner || this.permissionService.canEditFees(); }
+  get canView() { return this.isOwner || this.permissionService.canViewFees(); }
 
   ngOnInit() { this.loadData(); }
 

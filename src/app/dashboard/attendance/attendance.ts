@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 import { DatepickerComponent } from '../../shared/datepicker/Datepicker.component';
 
 @Component({
@@ -13,6 +15,8 @@ import { DatepickerComponent } from '../../shared/datepicker/Datepicker.componen
 })
 export class AttendanceComponent implements OnInit {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  private permissionService = inject(PermissionService);
 
   // students array with status + avatar built in — matches HTML exactly
   allStudents: any[] = []; // Store all students
@@ -23,6 +27,11 @@ export class AttendanceComponent implements OnInit {
   selectedDate    = new Date().toISOString().split('T')[0];
   selectedProgram = 'All';
   programs        = ['All', 'Playgroup', 'Nursery', 'Junior KG', 'Senior KG'];
+
+  // Check permissions
+  get isOwner() { return this.auth.getUserRole() === 'owner'; }
+  get canEdit() { return this.isOwner || this.permissionService.canEditAttendance(); }
+  get canView() { return this.isOwner || this.permissionService.canViewAttendance(); }
 
   ngOnInit() { this.loadData(); }
 

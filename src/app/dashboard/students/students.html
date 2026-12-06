@@ -6,7 +6,7 @@
       <h1 class="page-title">Students</h1>
       <p class="page-sub">{{ filtered.length }} students enrolled</p>
     </div>
-    <button class="btn-add" (click)="openAdd()">+ Add Student</button>
+    <button class="btn-add" *ngIf="canEdit" (click)="openAdd()">+ Add Student</button>
   </div>
 
   <!-- Filter bar -->
@@ -67,11 +67,14 @@
             </td>
             <td data-label="Join Date">{{ s.joinDate }}</td>
             <td data-label="Fee Status"><span class="badge" [class]="feeClass(s.feeStatus)">{{ s.feeStatus }}</span></td>
-            <td data-label="Actions">
+            <td data-label="Actions" *ngIf="canEdit">
               <div class="action-btns">
                 <button class="icon-btn" (click)="openEdit(s)" title="Edit">✏️</button>
                 <button class="icon-btn danger" (click)="deleteStudent(s.id)" title="Delete">🗑️</button>
               </div>
+            </td>
+            <td data-label="Actions" *ngIf="!canEdit">
+              <span class="view-only-badge">View Only</span>
             </td>
           </tr>
         </tbody>
