@@ -5,17 +5,35 @@ export type TeacherRole =
   | 'Admin Staff';
 
 export interface TeacherPermissions {
-  viewStudents: boolean;
-  editStudents: boolean;
-  viewAttendance: boolean;
-  markAttendance: boolean;
-  viewFees: boolean;
-  collectFees: boolean;
-  manageFeeStructure: boolean;  // New: Can add/edit fee structures
-  viewEnquiries: boolean;
-  manageEnquiries: boolean;
-  viewReports: boolean;
-  fullAccess: boolean;           // Owner-level access
+  // Students Module
+  studentsView: boolean;
+  studentsEdit: boolean;
+  
+  // Attendance Module
+  attendanceView: boolean;
+  attendanceEdit: boolean;
+  
+  // Fees Module
+  feesView: boolean;
+  feesEdit: boolean;
+  
+  // Fee Structure Module
+  feeStructureView: boolean;
+  feeStructureEdit: boolean;
+  
+  // Enquiries Module
+  enquiriesView: boolean;
+  enquiriesEdit: boolean;
+  
+  // Teachers Module
+  teachersView: boolean;
+  teachersEdit: boolean;
+  
+  // Reports/Analytics
+  reportsView: boolean;
+  
+  // Full Access (Owner Level)
+  fullAccess: boolean;
 }
 
 export interface Teacher {

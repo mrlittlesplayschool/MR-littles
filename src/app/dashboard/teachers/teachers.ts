@@ -35,16 +35,19 @@ export class TeachersComponent implements OnInit {
     password: '', confirmPassword: '',
     salary_month: '',
     permissions: {
-      viewStudents: true,
-      editStudents: false,
-      viewAttendance: true,
-      markAttendance: true,
-      viewFees: true,
-      collectFees: false,
-      manageFeeStructure: false,
-      viewEnquiries: true,
-      manageEnquiries: false,
-      viewReports: false,
+      studentsView: true,
+      studentsEdit: false,
+      attendanceView: true,
+      attendanceEdit: false,
+      feesView: true,
+      feesEdit: false,
+      feeStructureView: true,
+      feeStructureEdit: false,
+      enquiriesView: true,
+      enquiriesEdit: false,
+      teachersView: false,
+      teachersEdit: false,
+      reportsView: false,
       fullAccess: false
     }
   };
@@ -111,16 +114,19 @@ export class TeachersComponent implements OnInit {
       password: '', confirmPassword: '',
       salary_month: '',
       permissions: {
-        viewStudents: true,
-        editStudents: false,
-        viewAttendance: true,
-        markAttendance: true,
-        viewFees: true,
-        collectFees: false,
-        manageFeeStructure: false,
-        viewEnquiries: true,
-        manageEnquiries: false,
-        viewReports: false,
+        studentsView: true,
+        studentsEdit: false,
+        attendanceView: true,
+        attendanceEdit: false,
+        feesView: true,
+        feesEdit: false,
+        feeStructureView: true,
+        feeStructureEdit: false,
+        enquiriesView: true,
+        enquiriesEdit: false,
+        teachersView: false,
+        teachersEdit: false,
+        reportsView: false,
         fullAccess: false
       }
     };
@@ -250,22 +256,38 @@ export class TeachersComponent implements OnInit {
     const isFullAccess = this.newTeacher.permissions.fullAccess;
     if (isFullAccess) {
       // Grant all permissions
-      Object.keys(this.newTeacher.permissions).forEach(key => {
-        this.newTeacher.permissions[key as keyof typeof this.newTeacher.permissions] = true;
-      });
+      this.newTeacher.permissions = {
+        studentsView: true,
+        studentsEdit: true,
+        attendanceView: true,
+        attendanceEdit: true,
+        feesView: true,
+        feesEdit: true,
+        feeStructureView: true,
+        feeStructureEdit: true,
+        enquiriesView: true,
+        enquiriesEdit: true,
+        teachersView: true,
+        teachersEdit: true,
+        reportsView: true,
+        fullAccess: true
+      };
     } else {
       // Reset to default permissions
       this.newTeacher.permissions = {
-        viewStudents: true,
-        editStudents: false,
-        viewAttendance: true,
-        markAttendance: true,
-        viewFees: true,
-        collectFees: false,
-        manageFeeStructure: false,
-        viewEnquiries: true,
-        manageEnquiries: false,
-        viewReports: false,
+        studentsView: true,
+        studentsEdit: false,
+        attendanceView: true,
+        attendanceEdit: false,
+        feesView: true,
+        feesEdit: false,
+        feeStructureView: true,
+        feeStructureEdit: false,
+        enquiriesView: true,
+        enquiriesEdit: false,
+        teachersView: false,
+        teachersEdit: false,
+        reportsView: false,
         fullAccess: false
       };
     }
