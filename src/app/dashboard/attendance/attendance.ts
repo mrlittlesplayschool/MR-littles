@@ -85,12 +85,28 @@ export class AttendanceComponent implements OnInit {
   }
 
   setStatus(studentId: number, status: string) {
-    const s = this.students.find(st => st.id === studentId);
-    if (s) s.status = status;
+    // Update status in both allStudents and filtered students
+    const student = this.allStudents.find(st => st.id === studentId);
+    if (student) {
+      student.status = status;
+    }
+    // Also update in filtered list for immediate UI update
+    const filteredStudent = this.students.find(st => st.id === studentId);
+    if (filteredStudent) {
+      filteredStudent.status = status;
+    }
   }
 
   markAll(status: string) {
-    this.students.forEach(s => s.status = status);
+    // Mark all currently visible students
+    this.students.forEach(s => {
+      s.status = status;
+      // Also update in allStudents
+      const student = this.allStudents.find(st => st.id === s.id);
+      if (student) {
+        student.status = status;
+      }
+    });
   }
 
   statusColor(status: string): string {
@@ -103,27 +119,32 @@ export class AttendanceComponent implements OnInit {
   }
 
   saveAttendance() {
-    // Validate that at least one student has a status
-    const hasStatus = this.students.some(s => s.status);
-    if (!hasStatus) {
-      alert('Please mark attendance for at least one student.');
+    // Only save students who have a status marked (present, absent, or late)
+    const studentsToSave = this.allStudents.filter(s => s.status && s.status.trim() !== '');
+    
+    if (studentsToSave.length === 0) {
+      alert('Please mark attendance for at least one student before saving.');
       return;
     }
 
-    const records = this.students.map(s => ({
+    const records = studentsToSave.map(s => ({
       student_id: s.id,
-      status: s.status || 'absent',
+      status: s.status,
       remark: ''
     }));
+
+    console.log('Saving attendance for date:', this.selectedDate);
+    console.log('Records to save:', records);
 
     this.api.saveAttendance(this.selectedDate, records).subscribe({
       next: () => {
         this.saved = true;
+        console.log('✅ Attendance saved successfully for', records.length, 'students on', this.selectedDate);
         setTimeout(() => this.saved = false, 3000);
       },
       error: err => {
-        console.error('Save attendance error:', err);
-        const errorMsg = err?.error?.error || err?.error?.message || 'Failed to save attendance.';
+        console.error('❌ Save attendance error:', err);
+        const errorMsg = err?.error?.error || err?.error?.message || 'Failed to save attendance. Please try again.';
         alert(errorMsg);
       }
     });
