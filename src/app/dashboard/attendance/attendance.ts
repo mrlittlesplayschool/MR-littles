@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
@@ -17,6 +17,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private permissionService = inject(PermissionService);
+  private cdr = inject(ChangeDetectorRef);
 
   // students array with status + avatar built in — matches HTML exactly
   allStudents: any[] = []; // Store all students
@@ -105,6 +106,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
     if (filteredStudent) {
       filteredStudent.status = status;
     }
+    // Trigger change detection
+    this.cdr.markForCheck();
   }
 
   markAll(status: string) {
@@ -117,6 +120,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
         student.status = status;
       }
     });
+    // Trigger change detection
+    this.cdr.markForCheck();
   }
 
   statusColor(status: string): string {
@@ -148,6 +153,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
 
     this.api.saveAttendance(this.selectedDate, records).subscribe({
       next: (response) => {
+        console.log('✅ API Response received:', response);
+        
         // Clear any existing timeout
         if (this.saveTimeout) {
           clearTimeout(this.saveTimeout);
@@ -155,12 +162,20 @@ export class AttendanceComponent implements OnInit, OnDestroy {
         
         // Set saved state to true
         this.saved = true;
+        console.log('✅ Setting saved = true');
+        
+        // Force Angular to detect the change
+        this.cdr.detectChanges();
+        console.log('✅ Change detection triggered');
+        
         console.log('✅ Attendance saved successfully for', records.length, 'students on', this.selectedDate);
         
         // Reset saved state after 3 seconds
         this.saveTimeout = setTimeout(() => {
           this.saved = false;
+          this.cdr.detectChanges(); // Trigger change detection when resetting too
           this.saveTimeout = null;
+          console.log('⏰ Saved state reset after 3 seconds');
         }, 3000);
       },
       error: err => {
@@ -168,6 +183,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
         const errorMsg = err?.error?.error || err?.error?.message || 'Failed to save attendance. Please try again.';
         alert(errorMsg);
         this.saved = false; // Ensure button returns to normal state on error
+        this.cdr.detectChanges(); // Trigger change detection on error too
       }
     });
   }
