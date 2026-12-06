@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
@@ -13,7 +13,7 @@ import { DatepickerComponent } from '../../shared/datepicker/Datepicker.componen
   templateUrl: './attendance.html',
   styleUrl: './attendance.scss'
 })
-export class AttendanceComponent implements OnInit {
+export class AttendanceComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private permissionService = inject(PermissionService);
@@ -23,6 +23,7 @@ export class AttendanceComponent implements OnInit {
   students: any[] = [];     // Filtered students for display
   loading   = signal(true);
   saved     = false;
+  saveTimeout: any = null; // For auto-hiding saved state
 
   selectedDate    = new Date().toISOString().split('T')[0];
   selectedProgram = 'All';
@@ -33,7 +34,11 @@ export class AttendanceComponent implements OnInit {
   get canEdit() { return this.isOwner || this.permissionService.canEditAttendance(); }
   get canView() { return this.isOwner || this.permissionService.canViewAttendance(); }
 
-  ngOnInit() { this.loadData(); }
+  ngOnInit() { 
+    // Start with 'All' tab selected
+    this.selectedProgram = 'All';
+    this.loadData(); 
+  }
 
   loadData() {
     this.loading.set(true);
@@ -74,9 +79,14 @@ export class AttendanceComponent implements OnInit {
     } else {
       this.students = this.allStudents.filter(s => s.program === this.selectedProgram);
     }
+    console.log(`Filtered to ${this.selectedProgram}: ${this.students.length} students`);
   }
 
-  onDateChange() { this.loadData(); }
+  onDateChange() { 
+    console.log('Date changed to:', this.selectedDate);
+    this.saved = false; // Reset saved state when date changes
+    this.loadData(); 
+  }
 
   // Called when program tab clicked
   selectProgram(p: string) {
@@ -137,15 +147,27 @@ export class AttendanceComponent implements OnInit {
     console.log('Records to save:', records);
 
     this.api.saveAttendance(this.selectedDate, records).subscribe({
-      next: () => {
+      next: (response) => {
+        // Clear any existing timeout
+        if (this.saveTimeout) {
+          clearTimeout(this.saveTimeout);
+        }
+        
+        // Set saved state to true
         this.saved = true;
         console.log('✅ Attendance saved successfully for', records.length, 'students on', this.selectedDate);
-        setTimeout(() => this.saved = false, 3000);
+        
+        // Reset saved state after 3 seconds
+        this.saveTimeout = setTimeout(() => {
+          this.saved = false;
+          this.saveTimeout = null;
+        }, 3000);
       },
       error: err => {
         console.error('❌ Save attendance error:', err);
         const errorMsg = err?.error?.error || err?.error?.message || 'Failed to save attendance. Please try again.';
         alert(errorMsg);
+        this.saved = false; // Ensure button returns to normal state on error
       }
     });
   }
@@ -153,4 +175,11 @@ export class AttendanceComponent implements OnInit {
   get presentCount() { return this.students.filter(s => s.status === 'present').length; }
   get absentCount()  { return this.students.filter(s => s.status === 'absent').length; }
   get lateCount()    { return this.students.filter(s => s.status === 'late').length; }
+
+  ngOnDestroy() {
+    // Clean up timeout when component is destroyed
+    if (this.saveTimeout) {
+      clearTimeout(this.saveTimeout);
+    }
+  }
 }
