@@ -59,17 +59,25 @@ export class PermissionService {
   hasPermission(permission: string): boolean {
     const perms = this.getPermissions();
     
+    console.log('🔍 Checking permission:', permission);
+    console.log('📦 Current permissions:', perms);
+    
     if (!perms) {
+      console.log('❌ No permissions found');
       return false;
     }
 
     // Full access grants everything
     if (perms.fullAccess) {
+      console.log('✅ Full access granted');
       return true;
     }
 
     // Check specific permission
-    return (perms as any)[permission] === true;
+    const hasAccess = (perms as any)[permission] === true;
+    console.log(`${hasAccess ? '✅' : '❌'} Permission ${permission}:`, hasAccess);
+    
+    return hasAccess;
   }
 
   // Convenience methods for common checks

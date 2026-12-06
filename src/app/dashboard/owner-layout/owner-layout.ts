@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth';
@@ -11,7 +11,7 @@ import { PermissionService } from '../../core/services/permission.service';
   templateUrl: './owner-layout.html',
   styleUrl:    './owner-layout.scss'
 })
-export class OwnerLayoutComponent {
+export class OwnerLayoutComponent implements OnInit {
 
   private auth  = inject(AuthService);
   private permissionService = inject(PermissionService);
@@ -23,16 +23,28 @@ export class OwnerLayoutComponent {
   isOwner = this.auth.getUserRole() === 'owner';
 
   navItems = [
-    { icon: '⬡',  label: 'Overview',   route: '/dashboard/overview'                  },
+    { icon: '⬡',  label: 'Overview',   route: '/dashboard/overview', alwaysShow: true },
     { icon: '👦',  label: 'Students',   route: '/dashboard/students', permission: 'studentsView' },
     { icon: '✅',  label: 'Attendance', route: '/dashboard/attendance', permission: 'attendanceView' },
     { icon: '💰',  label: 'Fees',       route: '/dashboard/fees', permission: 'feesView' },
     { icon: '⚙️',  label: 'Fee Structure', route: '/dashboard/fee-structure', ownerOnly: true },
     { icon: '💸',  label: 'Expenses',   route: '/dashboard/expenses', ownerOnly: true },
-    { icon: '📊',  label: 'Analytics',  route: '/dashboard/analytics', ownerOnly: true },
+    { icon: '📊',  label: 'Analytics',  route: '/dashboard/analytics', permission: 'reportsView' },
     { icon: '👩‍🏫', label: 'Teachers',   route: '/dashboard/teachers', ownerOnly: true },
     { icon: '📋',  label: 'Enquiries',  route: '/dashboard/enquiries', permission: 'enquiriesView' },
   ];
+
+  ngOnInit() {
+    // Load permissions for teacher on component init
+    if (!this.isOwner) {
+      this.permissionService.loadPermissions();
+      
+      // Debug: Log permissions
+      const perms = this.permissionService.getPermissions();
+      console.log('🔐 Teacher Permissions Loaded:', perms);
+      console.log('🔍 Visible Nav Items:', this.visibleNavItems.length);
+    }
+  }
 
   get visibleNavItems() {
     if (this.isOwner) {
@@ -40,11 +52,32 @@ export class OwnerLayoutComponent {
     }
     
     // Teacher - filter by permissions
-    return this.navItems.filter(item => {
-      if (item.ownerOnly) return false;
-      if (!item['permission']) return true; // No permission required (like Overview)
-      return this.permissionService.hasPermission(item['permission']);
+    const filtered = this.navItems.filter(item => {
+      // Always show items marked as alwaysShow (like Overview)
+      if (item['alwaysShow']) {
+        return true;
+      }
+      
+      // Hide owner-only items
+      if (item['ownerOnly']) {
+        return false;
+      }
+      
+      // If no permission specified, show it
+      if (!item['permission']) {
+        return true;
+      }
+      
+      // Check if teacher has the required permission
+      const hasAccess = this.permissionService.hasPermission(item['permission']);
+      
+      // Debug log
+      console.log(`📋 ${item.label}: permission='${item['permission']}', hasAccess=${hasAccess}`);
+      
+      return hasAccess;
     });
+    
+    return filtered;
   }
 
   get portalLabel() { return this.isOwner ? 'Owner Portal' : 'Teacher Portal'; }
