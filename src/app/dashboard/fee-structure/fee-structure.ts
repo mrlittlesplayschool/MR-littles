@@ -17,7 +17,7 @@ interface FeeStructure {
   selector: 'app-fee-structure',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './fee-structure.html',
+  templateUrl: './fee-structure-2027.html',
   styleUrl: './fee-structure.scss'
 })
 export class FeeStructureComponent implements OnInit {
@@ -28,23 +28,58 @@ export class FeeStructureComponent implements OnInit {
   saving = signal(false);
   
   programs = ['Little Explorers', 'Little Juniors', 'Little Seniors', 'DayCare'];
-  planTypes = ['3 Months', '6 Months', 'Yearly'];
+  planTypes = ['Admission Fee', 'Admission Kit', 'Term I Fee', 'Total Payment'];
+  daycareTypes = ['Monthly Fee', 'Annual Fee'];
   currentYear = this.getCurrentAcademicYear();
   
-  // School terms
-  terms = [
-    { name: 'Term 1', months: ['June', 'July', 'August'], duration: 3 },
-    { name: 'Term 2', months: ['September', 'October', 'November', 'December'], duration: 4 },
-    { name: 'Term 3', months: ['January', 'February', 'March', 'April'], duration: 4 }
-  ];
+  // 2027 Fee Structure Information
+  feeInfo = {
+    'Little Explorers': {
+      'Admission Fee': 4500,
+      'Admission Kit': 4500,
+      'Term I Fee': 10900,
+      'Total Payment': 19900,
+      ageRange: '1.5 - 2.5 years',
+      mascot: 'Mr. Benny (Blue)',
+      termPeriod: 'January - April 2027'
+    },
+    'Little Juniors': {
+      'Admission Fee': 4500,
+      'Admission Kit': 4800,
+      'Term I Fee': 11900,
+      'Total Payment': 21200,
+      ageRange: '2.5 - 4 years',
+      mascot: 'Mr. Ruddy (Red)',
+      termPeriod: 'January - April 2027'
+    },
+    'Little Seniors': {
+      'Admission Fee': 4500,
+      'Admission Kit': 4800,
+      'Term I Fee': 11900,
+      'Total Payment': 21200,
+      ageRange: '4 - 6 years',
+      mascot: 'Mr. Greenz (Green)',
+      termPeriod: 'January - April 2027'
+    },
+    'DayCare': {
+      'Monthly Fee': 2500,
+      'Annual Fee': 27000,
+      ageRange: '1.5 - 6 years',
+      mascot: 'All Programs',
+      termPeriod: 'Full Year (12:30 PM - 5:00 PM)'
+    }
+  };
   
   selectedProgram = 'Little Explorers';
   
   // Form data for each plan type
   planData: Record<string, { amount: number; discount: number }> = {
-    '3 Months': { amount: 0, discount: 0 },
-    '6 Months': { amount: 0, discount: 5 },  // Default 5% discount for 6 months
-    'Yearly': { amount: 0, discount: 10 }     // Default 10% discount for yearly
+    'Admission Fee': { amount: 4500, discount: 0 },
+    'Admission Kit': { amount: 4500, discount: 0 },
+    'Term I Fee': { amount: 10900, discount: 0 },
+    'Total Payment': { amount: 19900, discount: 0 },
+    'Monthly Fee': { amount: 2500, discount: 0 },
+    'Annual Fee': { amount: 27000, discount: 10 }
   };
 
   ngOnInit() {
@@ -96,33 +131,57 @@ export class FeeStructureComponent implements OnInit {
   selectProgram(program: string) {
     this.selectedProgram = program;
     this.loadProgramData();
+    // Auto-load program-specific amounts
+    const info = this.feeInfo[program as keyof typeof this.feeInfo];
+    if (info) {
+      if (program === 'DayCare') {
+        this.planData['Monthly Fee'] = { amount: info['Monthly Fee'], discount: 0 };
+        this.planData['Annual Fee'] = { amount: info['Annual Fee'], discount: 10 };
+      } else {
+        this.planData['Admission Fee'] = { amount: info['Admission Fee'], discount: 0 };
+        this.planData['Admission Kit'] = { amount: info['Admission Kit'], discount: 0 };
+        this.planData['Term I Fee'] = { amount: info['Term I Fee'], discount: 0 };
+        this.planData['Total Payment'] = { amount: info['Total Payment'], discount: 0 };
+      }
+    }
+  }
+
+  get currentPlanTypes(): string[] {
+    return this.selectedProgram === 'DayCare' ? this.daycareTypes : this.planTypes;
+  }
+
+  get programInfo() {
+    return this.feeInfo[this.selectedProgram as keyof typeof this.feeInfo];
   }
 
   calculateEffectiveMonthly(planType: string): number {
+    // For 2027 structure, show monthly equivalent
     const data = this.planData[planType];
     if (!data.amount) return 0;
     
-    const months = planType === '3 Months' ? 3 : planType === '6 Months' ? 6 : 12;
-    const discountedAmount = data.amount * (1 - data.discount / 100);
-    return Math.round(discountedAmount / months);
+    if (planType === 'Monthly Fee') return data.amount;
+    if (planType === 'Annual Fee') return Math.round(data.amount / 12);
+    if (planType === 'Term I Fee') return Math.round(data.amount / 4); // 4 months (Jan-Apr)
+    if (planType === 'Total Payment') {
+      // Total payment covers admission + kit + term
+      return Math.round(data.amount / 4); // Roughly 4 months
+    }
+    
+    return 0;
   }
 
   calculateSavings(planType: string): number {
-    if (planType === '3 Months') return 0;
-    
-    const threeMonthAmount = this.planData['3 Months'].amount;
-    const planAmount = this.planData[planType].amount;
-    const months = planType === '6 Months' ? 6 : 12;
-    
-    if (!threeMonthAmount || !planAmount) return 0;
-    
-    const regularCost = (threeMonthAmount / 3) * months;
-    return Math.round(regularCost - planAmount);
+    if (planType === 'Annual Fee' && this.selectedProgram === 'DayCare') {
+      const monthlyAnnual = this.planData['Monthly Fee'].amount * 12;
+      return monthlyAnnual - this.planData['Annual Fee'].amount;
+    }
+    return 0;
   }
 
   saveFeeStructure() {
     // Validate that at least one amount is entered
-    const hasData = this.planTypes.some(planType => this.planData[planType].amount > 0);
+    const planTypesToCheck = this.selectedProgram === 'DayCare' ? this.daycareTypes : this.planTypes;
+    const hasData = planTypesToCheck.some(planType => this.planData[planType]?.amount > 0);
     
     if (!hasData) {
       alert('❌ Please enter at least one fee amount before saving.');
@@ -131,74 +190,42 @@ export class FeeStructureComponent implements OnInit {
     
     this.saving.set(true);
     
-    const structures: FeeStructure[] = this.planTypes.map(planType => ({
+    const structures: FeeStructure[] = planTypesToCheck.map(planType => ({
       program: this.selectedProgram,
       plan_type: planType,
-      amount: Number(this.planData[planType].amount) || 0,
-      discount_percentage: Number(this.planData[planType].discount) || 0,
+      amount: Number(this.planData[planType]?.amount) || 0,
+      discount_percentage: Number(this.planData[planType]?.discount) || 0,
       academic_year: this.currentYear,
       is_active: true
     }));
 
-    console.log('=== SAVING FEE STRUCTURES ===');
+    console.log('=== SAVING FEE STRUCTURES (2027 Model) ===');
     console.log('Program:', this.selectedProgram);
     console.log('Academic Year:', this.currentYear);
     console.log('Structures:', JSON.stringify(structures, null, 2));
-    console.log('API URL:', 'https://mr-littles-api-production.up.railway.app/api/fee-structures/bulk');
 
     this.api.saveFeeStructures(structures).subscribe({
       next: (response) => {
         console.log('=== SAVE SUCCESS ===');
         console.log('Response:', response);
         this.saving.set(false);
-        alert(`✅ Fee structure saved for ${this.selectedProgram} (${this.currentYear})!`);
+        alert(`✅ Fee structure saved for ${this.selectedProgram} (${this.currentYear})!\n\nStructure: 2027 Model with ${planTypesToCheck.length} fee types.`);
         this.loadFeeStructures();
       },
       error: (err) => {
         console.error('=== SAVE ERROR ===');
-        console.error('Full error object:', err);
-        console.error('Status:', err.status);
-        console.error('Status Text:', err.statusText);
-        console.error('Error body:', err.error);
-        console.error('Message:', err.message);
-        console.error('URL:', err.url);
-        
+        console.error('Full error:', err);
         this.saving.set(false);
         
         let errorMsg = 'Failed to save fee structure.';
-        let detailedError = '';
+        if (err?.error?.error) errorMsg = err.error.error;
+        else if (err?.error?.message) errorMsg = err.error.message;
+        else if (err?.message) errorMsg = err.message;
         
-        // Try to extract the actual error message
-        if (err?.error) {
-          if (typeof err.error === 'string') {
-            detailedError = err.error;
-          } else if (err.error.error) {
-            detailedError = err.error.error;
-          } else if (err.error.message) {
-            detailedError = err.error.message;
-          }
-        }
-        
-        if (err.message) {
-          errorMsg = err.message;
-        }
-        
-        console.error('Extracted error message:', errorMsg);
-        console.error('Detailed error:', detailedError);
-        
-        // Show appropriate error based on status
         if (err.status === 0) {
-          alert('❌ Cannot connect to server!\n\nPlease check:\n1. Backend is running\n2. Internet connection\n3. Try refreshing the page');
-        } else if (err.status === 401) {
-          alert('❌ Authentication failed!\n\nYour session may have expired.\nPlease logout and login again.');
-        } else if (err.status === 403) {
-          alert('❌ Permission denied!\n\nOnly owners can save fee structures.\nPlease check your account role.');
-        } else if (err.status === 400) {
-          alert(`❌ Invalid data!\n\n${detailedError || errorMsg}\n\nPlease check the console for details.`);
-        } else if (err.status === 500) {
-          alert(`❌ Server error!\n\n${detailedError || errorMsg}\n\nPlease check the backend logs.`);
+          alert('❌ Cannot connect to server!\n\nPlease check:\n1. Backend is running\n2. Internet connection\n3. CORS settings');
         } else {
-          alert(`❌ Error: ${detailedError || errorMsg}\n\nStatus: ${err.status || 'Unknown'}\n\nCheck browser console for details.`);
+          alert(`❌ Error: ${errorMsg}\n\nStatus: ${err.status || 'Unknown'}\n\nCheck console for details.`);
         }
       }
     });
@@ -221,5 +248,62 @@ export class FeeStructureComponent implements OnInit {
 
   fmt(amount: number): string {
     return '₹' + (amount || 0).toLocaleString('en-IN');
+  }
+
+  getIcon(planType: string): string {
+    const icons: Record<string, string> = {
+      'Admission Fee': '🎓',
+      'Admission Kit': '🎒',
+      'Term I Fee': '📅',
+      'Total Payment': '💎',
+      'Monthly Fee': '📆',
+      'Annual Fee': '🏆'
+    };
+    return icons[planType] || '📋';
+  }
+
+  getIconBackground(planType: string): string {
+    const backgrounds: Record<string, string> = {
+      'Admission Fee': 'rgba(26, 143, 209, 0.15)',
+      'Admission Kit': 'rgba(232, 130, 12, 0.15)',
+      'Term I Fee': 'rgba(224, 70, 124, 0.15)',
+      'Total Payment': 'rgba(34, 160, 90, 0.15)',
+      'Monthly Fee': 'rgba(26, 143, 209, 0.15)',
+      'Annual Fee': 'rgba(34, 160, 90, 0.15)'
+    };
+    return backgrounds[planType] || 'rgba(148, 163, 184, 0.15)';
+  }
+
+  getDescription(planType: string): string {
+    const descriptions: Record<string, string> = {
+      'Admission Fee': 'One-time fee for all programs',
+      'Admission Kit': 'Uniforms + Bag + ID + Materials',
+      'Term I Fee': 'January - April 2027',
+      'Total Payment': 'Complete package (all inclusive)',
+      'Monthly Fee': 'Pay per month',
+      'Annual Fee': 'Full year advance (10% discount)'
+    };
+    return descriptions[planType] || '';
+  }
+
+  getProgramAmount(planType: string): number {
+    const info = this.feeInfo[this.selectedProgram as keyof typeof this.feeInfo];
+    return info ? (info as any)[planType] || 0 : 0;
+  }
+
+  getPaymentDue(planType: string): string {
+    if (planType === 'Monthly Fee') return 'Every month';
+    if (planType === 'Annual Fee') return 'At the time of admission (yearly)';
+    return 'At the time of admission';
+  }
+
+  getNotes(planType: string): string {
+    if (planType === 'Admission Fee') return 'One-time, 1.5-6 years';
+    if (planType === 'Admission Kit') return 'Opening offer till April 2028';
+    if (planType === 'Term I Fee') return '4 months (Jan-Apr)';
+    if (planType === 'Total Payment') return 'Best value - all inclusive';
+    if (planType === 'Monthly Fee') return 'Flexible payment';
+    if (planType === 'Annual Fee') return 'Save ₹3,000 (10% discount)';
+    return '';
   }
 }

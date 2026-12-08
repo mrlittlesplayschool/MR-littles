@@ -121,10 +121,16 @@
         <div class="form-field">
           <label>Fee Payment Plan *</label>
           <select [(ngModel)]="newStudent.feePlan" required>
-            <option value="Monthly">Monthly</option>
-            <option value="6 Months">6 Months (Save 4-5%)</option>
-            <option value="Yearly">Yearly (Save 7-11%)</option>
+            <option value="Total Payment">Total Payment (₹19,900 - ₹21,200)</option>
+            <option value="Admission Fee">Admission Fee Only (₹4,500)</option>
+            <option value="Admission Kit">Admission Kit (₹4,500 - ₹4,800)</option>
+            <option value="Term I Fee">Term I Fee (₹10,900 - ₹11,900)</option>
+            <option value="Daycare Monthly">Daycare Monthly (₹2,500/month)</option>
+            <option value="Daycare Annual">Daycare Annual (₹27,000/year - 10% off)</option>
           </select>
+          <small style="color: var(--chalk-3); font-size: 0.75rem; margin-top: 4px; display: block;">
+            💡 Total Payment includes Admission + Kit + Term I Fee. Opening offer valid till April 2028.
+          </small>
         </div>
         <div class="form-field">
           <label>Parent / Guardian Name</label>

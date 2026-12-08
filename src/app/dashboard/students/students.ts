@@ -39,8 +39,18 @@ export class StudentsComponent implements OnInit {
     parentName: '',
     phone:      '',
     address:    '',
-    feePlan:    'Monthly'
+    feePlan:    'Total Payment'
   };
+
+  // New 2027 Fee Plan Options
+  feePlans = [
+    { value: 'Admission Fee', label: 'Admission Fee (₹4,500)' },
+    { value: 'Admission Kit', label: 'Admission Kit (₹4,500 - ₹4,800)' },
+    { value: 'Term I Fee', label: 'Term I Fee (₹10,900 - ₹11,900)' },
+    { value: 'Total Payment', label: 'Total Payment (₹19,900 - ₹21,200)' },
+    { value: 'Daycare Monthly', label: 'Daycare Monthly (₹2,500/month)' },
+    { value: 'Daycare Annual', label: 'Daycare Annual (₹27,000/year)' }
+  ];
 
   programColors: Record<string, string> = {
     'Little Explorers': '#f093fb',  // Pink/Purple
