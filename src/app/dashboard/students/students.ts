@@ -42,14 +42,17 @@ export class StudentsComponent implements OnInit {
     feePlan:    'Total Payment'
   };
 
-  // New 2027 Fee Plan Options
+  // 2027 Fee Plan Options (Complete List)
   feePlans = [
-    { value: 'Admission Fee', label: 'Admission Fee (₹4,500)' },
+    { value: 'Total Payment', label: 'Total Payment (₹19,900 - ₹21,200)', recommended: true },
+    { value: 'Admission Fee', label: 'Admission Fee Only (₹4,500)' },
     { value: 'Admission Kit', label: 'Admission Kit (₹4,500 - ₹4,800)' },
     { value: 'Term I Fee', label: 'Term I Fee (₹10,900 - ₹11,900)' },
-    { value: 'Total Payment', label: 'Total Payment (₹19,900 - ₹21,200)' },
-    { value: 'Daycare Monthly', label: 'Daycare Monthly (₹2,500/month)' },
-    { value: 'Daycare Annual', label: 'Daycare Annual (₹27,000/year)' }
+    { value: 'Playschool + Daycare Monthly', label: 'Playschool + Daycare Monthly (₹5,225 - ₹5,475)', combo: true },
+    { value: 'Playschool + Daycare Term', label: 'Playschool + Daycare Term I (₹19,900 - ₹20,900)', combo: true },
+    { value: 'Playschool + Daycare Annual', label: 'Playschool + Daycare Annual (₹46,900 - ₹48,200)', combo: true, savings: true },
+    { value: 'Daycare Monthly', label: 'Daycare Only Monthly (₹2,500/month)' },
+    { value: 'Daycare Annual', label: 'Daycare Only Annual (₹27,000/year - Save ₹3,000)', savings: true }
   ];
 
   programColors: Record<string, string> = {
