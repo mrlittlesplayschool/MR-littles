@@ -13,6 +13,17 @@ interface FeeStructure {
   is_active: boolean;
 }
 
+interface ProgramFees {
+  [key: string]: number | string;
+  ageRange: string;
+  mascot: string;
+  termPeriod: string;
+}
+
+interface FeeInfoType {
+  [program: string]: ProgramFees;
+}
+
 @Component({
   selector: 'app-fee-structure',
   standalone: true,
@@ -33,7 +44,7 @@ export class FeeStructureComponent implements OnInit {
   currentYear = this.getCurrentAcademicYear();
   
   // 2027 Fee Structure Information
-  feeInfo = {
+  feeInfo: FeeInfoType = {
     'Little Explorers': {
       'Admission Fee': 4500,
       'Admission Kit': 4500,
@@ -132,16 +143,41 @@ export class FeeStructureComponent implements OnInit {
     this.selectedProgram = program;
     this.loadProgramData();
     // Auto-load program-specific amounts
-    const info = this.feeInfo[program as keyof typeof this.feeInfo];
+    const info = this.feeInfo[program];
     if (info) {
       if (program === 'DayCare') {
-        this.planData['Monthly Fee'] = { amount: info['Monthly Fee'], discount: 0 };
-        this.planData['Annual Fee'] = { amount: info['Annual Fee'], discount: 10 };
+        const monthlyFee = info['Monthly Fee'];
+        const annualFee = info['Annual Fee'];
+        this.planData['Monthly Fee'] = { 
+          amount: typeof monthlyFee === 'number' ? monthlyFee : 0, 
+          discount: 0 
+        };
+        this.planData['Annual Fee'] = { 
+          amount: typeof annualFee === 'number' ? annualFee : 0, 
+          discount: 10 
+        };
       } else {
-        this.planData['Admission Fee'] = { amount: info['Admission Fee'], discount: 0 };
-        this.planData['Admission Kit'] = { amount: info['Admission Kit'], discount: 0 };
-        this.planData['Term I Fee'] = { amount: info['Term I Fee'], discount: 0 };
-        this.planData['Total Payment'] = { amount: info['Total Payment'], discount: 0 };
+        const admissionFee = info['Admission Fee'];
+        const admissionKit = info['Admission Kit'];
+        const term1Fee = info['Term I Fee'];
+        const totalPayment = info['Total Payment'];
+        
+        this.planData['Admission Fee'] = { 
+          amount: typeof admissionFee === 'number' ? admissionFee : 0, 
+          discount: 0 
+        };
+        this.planData['Admission Kit'] = { 
+          amount: typeof admissionKit === 'number' ? admissionKit : 0, 
+          discount: 0 
+        };
+        this.planData['Term I Fee'] = { 
+          amount: typeof term1Fee === 'number' ? term1Fee : 0, 
+          discount: 0 
+        };
+        this.planData['Total Payment'] = { 
+          amount: typeof totalPayment === 'number' ? totalPayment : 0, 
+          discount: 0 
+        };
       }
     }
   }
@@ -150,8 +186,8 @@ export class FeeStructureComponent implements OnInit {
     return this.selectedProgram === 'DayCare' ? this.daycareTypes : this.planTypes;
   }
 
-  get programInfo() {
-    return this.feeInfo[this.selectedProgram as keyof typeof this.feeInfo];
+  get programInfo(): ProgramFees | undefined {
+    return this.feeInfo[this.selectedProgram];
   }
 
   calculateEffectiveMonthly(planType: string): number {
@@ -287,8 +323,10 @@ export class FeeStructureComponent implements OnInit {
   }
 
   getProgramAmount(planType: string): number {
-    const info = this.feeInfo[this.selectedProgram as keyof typeof this.feeInfo];
-    return info ? (info as any)[planType] || 0 : 0;
+    const info = this.feeInfo[this.selectedProgram];
+    if (!info) return 0;
+    const value = info[planType];
+    return typeof value === 'number' ? value : 0;
   }
 
   getPaymentDue(planType: string): string {
