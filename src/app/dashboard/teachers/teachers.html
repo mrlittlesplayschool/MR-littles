@@ -87,7 +87,42 @@
       }
     </div>
   }
+  <!-- ═══ Owners ═══ -->
+  <section class="ui-card owners">
+    <div class="owners-head">
+      <div>
+        <h2>Owners</h2>
+        <p>Full access to everything. They sign in on the owner login with <b>Sign in with Google</b>.</p>
+      </div>
+      @if (!ownerFormOpen) {
+        <button type="button" class="ui-btn ui-btn--sm" (click)="ownerFormOpen = true; ownerError = ''">+ Add owner</button>
+      }
+    </div>
+
+    @if (ownerFormOpen) {
+      <form class="owner-form" (ngSubmit)="saveOwner()" novalidate autocomplete="off">
+        <input class="ui-input" name="on" [(ngModel)]="ownerForm.name" placeholder="Name" aria-label="Owner name">
+        <input class="ui-input" type="email" name="oe" [(ngModel)]="ownerForm.email" placeholder="name@gmail.com" aria-label="Owner Gmail">
+        <button type="submit" class="ui-btn ui-btn--primary ui-btn--sm" [disabled]="ownerSaving">{{ ownerSaving ? 'Adding…' : 'Add owner' }}</button>
+        <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="ownerFormOpen = false">Cancel</button>
+      </form>
+      @if (ownerError) { <div class="form-error" role="alert">{{ ownerError }}</div> }
+    }
+
+    <ul class="owner-list">
+      @for (o of owners(); track o.id) {
+        <li>
+          <span class="ui-avatar" [style.--c]="avatarColor(o.name)">{{ initials(o.name) }}</span>
+          <span class="who"><b>{{ o.name }}@if (o.is_you) { <small class="you">You</small> }</b><small>{{ o.email }}</small></span>
+          @if (!o.is_you && owners().length > 1) {
+            <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="removeOwner(o)">Remove</button>
+          }
+        </li>
+      }
+    </ul>
+  </section>
 </div>
+
 
 @if (showForm) {
   <div class="ui-backdrop" (click)="showForm = false"></div>

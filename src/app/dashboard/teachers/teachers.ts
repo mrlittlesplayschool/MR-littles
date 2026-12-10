@@ -80,7 +80,46 @@ export class TeachersComponent implements OnInit {
     return ACCESS.filter(a => p[a.key]).map(a => a.label);
   }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() { this.load(); this.loadOwners(); }
+
+  // ── Owners (full access, sign in with Google) ──
+  owners = signal<any[]>([]);
+  ownerForm = { name: '', email: '' };
+  ownerFormOpen = false;
+  ownerError = '';
+  ownerSaving = false;
+
+  loadOwners() {
+    this.api.getOwners().subscribe({ next: l => this.owners.set(l), error: () => {} });
+  }
+
+  saveOwner() {
+    const name = this.ownerForm.name.trim(), email = this.ownerForm.email.trim().toLowerCase();
+    if (!name) { this.ownerError = 'Enter their name.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { this.ownerError = 'Enter a valid Gmail address.'; return; }
+    this.ownerSaving = true; this.ownerError = '';
+    this.api.addOwner({ name, email }).subscribe({
+      next: () => {
+        this.ownerSaving = false; this.ownerFormOpen = false; this.ownerForm = { name: '', email: '' };
+        this.ui.ok(`${name} is now an owner. They sign in with Google using ${email}.`);
+        this.loadOwners();
+      },
+      error: err => { this.ownerSaving = false; this.ownerError = err?.error?.error || 'Could not add the owner.'; this.cdr.markForCheck(); }
+    });
+  }
+
+  async removeOwner(o: any) {
+    const ok = await this.ui.confirm({
+      title: `Remove ${o.name} as owner?`,
+      message: `${o.email} loses all access straight away. Anything they recorded is kept.`,
+      confirmLabel: 'Remove owner', danger: true,
+    });
+    if (!ok) return;
+    this.api.removeOwner(o.id).subscribe({
+      next: () => { this.owners.update(l => l.filter(x => x.id !== o.id)); this.ui.ok(`${o.name} is no longer an owner.`); },
+      error: err => this.ui.errorFrom(err, 'Could not remove the owner.')
+    });
+  }
 
   load() {
     this.loading.set(true);

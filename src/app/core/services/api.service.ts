@@ -63,6 +63,9 @@ export class ApiService {
   updateSalary(id: number, salary_month: string) {
     return this.http.put<any>(`${this.apiUrl}/teachers/${id}/salary`, { salary_month });
   }
+  getOwners()              { return this.http.get<any[]>(`${this.apiUrl}/owners`, { headers: noCache }); }
+  addOwner(body: { name: string; email: string }) { return this.http.post<any>(`${this.apiUrl}/owners`, body); }
+  removeOwner(id: number)  { return this.http.delete<any>(`${this.apiUrl}/owners/${id}`); }
   deleteTeacher(id: number){ return this.http.delete<any>(`${this.apiUrl}/teachers/${id}`); }
 
   // ── Enquiries

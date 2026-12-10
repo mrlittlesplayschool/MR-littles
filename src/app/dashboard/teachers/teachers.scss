@@ -41,3 +41,16 @@
   input { accent-color: var(--c); width: 16px; height: 16px; margin: 0; }
   &.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
 }
+
+/* Owners */
+.owners { margin-top: 18px; }
+.owners-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.owners-head h2 { margin: 0; font-size: 1.05rem; }
+.owners-head p { margin: 4px 0 0; color: var(--ui-muted); font-size: .86rem; }
+.owner-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.owner-form .ui-input { flex: 1 1 200px; }
+.owner-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.owner-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ui-line-2, #f1efeb); }
+.owner-list .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.owner-list .who small { color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; }
+.you { margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #e8f6ee; color: #1f9a55 !important; font-size: .7rem; font-weight: 700; }
