@@ -1,0 +1,295 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
+
+interface PaymentItem {
+  name: string;
+  amount: number;
+  paid: boolean;
+  required: boolean;
+}
+
+interface DaycareOption {
+  type: 'monthly' | 'yearly' | 'none';
+  amount: number;
+  paid: boolean;
+}
+
+@Component({
+  selector: 'app-student-admission',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './student-admission.html',
+  styleUrl: './student-admission.scss'
+})
+export class StudentAdmissionComponent {
+  private api = inject(ApiService);
+
+  // Student Details
+  studentData = {
+    name: '',
+    parentName: '',
+    age: '',
+    address: '',
+    phone: '',
+    emergencyPhone: '',
+    program: '',
+    year: '2027',
+    term: 'Term 1 (JAN - APRIL)',
+  };
+
+  // Programs with fees
+  programs = [
+    { 
+      name: 'Little Explorers', 
+      fees: { admission: 4500, kit: 4500, term: 10900 },
+      ageRange: '1.5 - 2.5 years'
+    },
+    { 
+      name: 'Little Juniors', 
+      fees: { admission: 4500, kit: 4800, term: 11900 },
+      ageRange: '2.5 - 4 years'
+    },
+    { 
+      name: 'Little Seniors', 
+      fees: { admission: 4500, kit: 4800, term: 11900 },
+      ageRange: '4 - 6 years'
+    }
+  ];
+
+  // Payment tracking
+  payments: PaymentItem[] = [
+    { name: 'Admission Fee', amount: 0, paid: false, required: true },
+    { name: 'Admission Kit', amount: 0, paid: false, required: true },
+    { name: 'Term 1 Fee', amount: 0, paid: false, required: true }
+  ];
+
+  // Daycare options
+  daycare: DaycareOption = {
+    type: 'none',
+    amount: 0,
+    paid: false
+  };
+
+  daycareOptions = [
+    { value: 'none', label: 'No Daycare', amount: 0 },
+    { value: 'monthly', label: 'Daycare Monthly (₹2,500)', amount: 2500 },
+    { value: 'yearly', label: 'Daycare Yearly (₹27,000 - Save ₹3,000)', amount: 27000 }
+  ];
+
+  saving = signal(false);
+  showReceipt = signal(false);
+  receiptData: any = null;
+
+  get selectedProgram() {
+    return this.programs.find(p => p.name === this.studentData.program);
+  }
+
+  onProgramChange() {
+    const program = this.selectedProgram;
+    if (program) {
+      this.payments[0].amount = program.fees.admission;
+      this.payments[1].amount = program.fees.kit;
+      this.payments[2].amount = program.fees.term;
+    }
+  }
+
+  onDaycareChange() {
+    const selected = this.daycareOptions.find(d => d.value === this.daycare.type);
+    if (selected) {
+      this.daycare.amount = selected.amount;
+      this.daycare.paid = false; // Reset payment status
+    }
+  }
+
+  get totalFees(): number {
+    const playscoolTotal = this.payments.reduce((sum, p) => sum + p.amount, 0);
+    const daycareTotal = this.daycare.type !== 'none' ? this.daycare.amount : 0;
+    return playscoolTotal + daycareTotal;
+  }
+
+  get totalPaid(): number {
+    const playscoolPaid = this.payments
+      .filter(p => p.paid)
+      .reduce((sum, p) => sum + p.amount, 0);
+    const daycarePaid = this.daycare.paid ? this.daycare.amount : 0;
+    return playscoolPaid + daycarePaid;
+  }
+
+  get totalRemaining(): number {
+    return this.totalFees - this.totalPaid;
+  }
+
+  get allRequiredPaid(): boolean {
+    return this.payments.every(p => !p.required || p.paid);
+  }
+
+  validateForm(): boolean {
+    // Required fields
+    if (!this.studentData.name.trim()) {
+      alert('❌ Student name is required');
+      return false;
+    }
+
+    if (!this.studentData.parentName.trim()) {
+      alert('❌ Parent name is required');
+      return false;
+    }
+
+    if (!this.studentData.age.trim()) {
+      alert('❌ Student age is required');
+      return false;
+    }
+
+    if (!this.studentData.phone.trim()) {
+      alert('❌ Parent phone number is required');
+      return false;
+    }
+
+    if (!this.studentData.emergencyPhone.trim()) {
+      alert('❌ Emergency phone number is required');
+      return false;
+    }
+
+    if (!this.studentData.program) {
+      alert('❌ Please select a program');
+      return false;
+    }
+
+    // Validate phone numbers
+    const phoneRegex = /^[6-9]\d{9}$/;
+    const cleanPhone = this.studentData.phone.replace(/[\s\-\(\)]/g, '');
+    const cleanEmergency = this.studentData.emergencyPhone.replace(/[\s\-\(\)]/g, '');
+
+    if (!phoneRegex.test(cleanPhone)) {
+      alert('❌ Invalid phone number. Please enter a 10-digit number starting with 6-9');
+      return false;
+    }
+
+    if (!phoneRegex.test(cleanEmergency)) {
+      alert('❌ Invalid emergency phone number. Please enter a 10-digit number starting with 6-9');
+      return false;
+    }
+
+    if (cleanPhone === cleanEmergency) {
+      alert('⚠️ Warning: Phone number and emergency number are the same');
+    }
+
+    // Check if at least one payment is made
+    const anyPaid = this.payments.some(p => p.paid) || this.daycare.paid;
+    if (!anyPaid) {
+      const confirm = window.confirm(
+        '⚠️ No payments marked as paid.\n\n' +
+        'Do you want to continue without any payment?\n' +
+        'This student will be added with pending payment status.'
+      );
+      if (!confirm) return false;
+    }
+
+    // Check if all required items are paid
+    if (!this.allRequiredPaid) {
+      const unpaid = this.payments
+        .filter(p => p.required && !p.paid)
+        .map(p => p.name)
+        .join(', ');
+      
+      const confirm = window.confirm(
+        `⚠️ Required items not paid: ${unpaid}\n\n` +
+        'Note: Parents must pay all three (Admission Fee + Kit + Term Fee) within 1 month.\n\n' +
+        'Do you want to continue?'
+      );
+      if (!confirm) return false;
+    }
+
+    return true;
+  }
+
+  async saveAdmission() {
+    if (!this.validateForm()) return;
+
+    this.saving.set(true);
+
+    // Calculate DOB from age
+    const ageMatch = this.studentData.age.match(/(\d+\.?\d*)/);
+    const ageYears = ageMatch ? parseFloat(ageMatch[1]) : 2;
+    const dob = new Date();
+    dob.setFullYear(dob.getFullYear() - Math.floor(ageYears));
+    
+    // Determine fee plan based on what's selected
+    let feePlan = 'Term I Fee';
+    if (this.daycare.type === 'monthly') {
+      feePlan = 'Playschool + Daycare Monthly';
+    } else if (this.daycare.type === 'yearly') {
+      feePlan = 'Playschool + Daycare Annual';
+    } else if (this.allRequiredPaid) {
+      feePlan = 'Total Payment';
+    }
+
+    // Prepare student payload
+    const studentPayload = {
+      name: this.studentData.name.trim(),
+      parent_name: this.studentData.parentName.trim(),
+      phone: this.studentData.phone.trim(),
+      emergency_phone: this.studentData.emergencyPhone.trim(),
+      age: this.studentData.age,
+      address: this.studentData.address.trim(),
+      program: this.studentData.program,
+      dob: dob.toISOString().split('T')[0],
+      fee_plan: feePlan,
+      academic_year: this.studentData.year,
+      term: this.studentData.term,
+      // Payment details
+      admission_fee_paid: this.payments[0].paid,
+      kit_fee_paid: this.payments[1].paid,
+      term_fee_paid: this.payments[2].paid,
+      daycare_type: this.daycare.type,
+      daycare_paid: this.daycare.paid,
+      total_fees: this.totalFees,
+      total_paid: this.totalPaid,
+      remaining: this.totalRemaining
+    };
+
+    this.api.createStudent(studentPayload).subscribe({
+      next: (response: any) => {
+        this.saving.set(false);
+        this.receiptData = {
+          ...studentPayload,
+          admissionDate: new Date().toLocaleDateString('en-IN'),
+          id: response.data?.id || 'NEW'
+        };
+        this.showReceipt.set(true);
+      },
+      error: (err) => {
+        this.saving.set(false);
+        console.error('Admission error:', err);
+        alert('❌ Failed to save admission: ' + (err.error?.message || err.message));
+      }
+    });
+  }
+
+  printReceipt() {
+    window.print();
+  }
+
+  closeReceipt() {
+    this.showReceipt.set(false);
+    this.resetForm();
+  }
+
+  resetForm() {
+    this.studentData = {
+      name: '',
+      parentName: '',
+      age: '',
+      address: '',
+      phone: '',
+      emergencyPhone: '',
+      program: '',
+      year: '2027',
+      term: 'Term 1 (JAN - APRIL)',
+    };
+    this.payments.forEach(p => p.paid = false);
+    this.daycare = { type: 'none', amount: 0, paid: false };
+  }
+}
