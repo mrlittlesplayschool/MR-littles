@@ -10,6 +10,7 @@ import { UiService } from '../../core/services/ui.service';
 import {
   PROGRAMS, avatarColor, cleanPhone, downloadCsv, initials, niceDate, programColor, rupees, rupeesShort, todayISO,
 } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 type View = '' | 'due' | 'overdue' | 'paid';
 
@@ -24,7 +25,7 @@ const BILL_ITEMS = [
 @Component({
   selector: 'app-fees',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [DateField, FormsModule, RouterLink],
   templateUrl: './fees.html',
   styleUrl: './fees.scss'
 })

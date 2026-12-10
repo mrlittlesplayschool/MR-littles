@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth';
 import { PermissionService } from '../../core/services/permission.service';
 import { UiService } from '../../core/services/ui.service';
 import { PROGRAMS, avatarColor, initials, programColor, todayISO } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 type Mark = '' | 'present' | 'late' | 'absent' | 'leave';
 type Mode = 'children' | 'staff';
@@ -22,7 +23,7 @@ interface Row {
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [FormsModule],
+  imports: [DateField, FormsModule],
   templateUrl: './attendance.html',
   styleUrl: './attendance.scss'
 })

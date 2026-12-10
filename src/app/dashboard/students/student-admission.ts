@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { todayISO } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 interface PaymentItem {
   name: string;
@@ -22,11 +23,13 @@ interface DaycareOption {
 @Component({
   selector: 'app-student-admission',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DateField, CommonModule, FormsModule],
   templateUrl: './student-admission.html',
   styleUrl: './student-admission.scss'
 })
 export class StudentAdmissionComponent implements OnInit {
+  /** Date-of-birth calendar opens around a typical playschool age (3 years ago). */
+  readonly dobOpenAt = (() => { const d = new Date(); return `${d.getFullYear() - 3}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; })();
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
   private ui = inject(UiService);

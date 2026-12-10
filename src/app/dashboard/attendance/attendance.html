@@ -15,7 +15,7 @@
     </div>
     <div class="ui-head-actions daynav">
       <button type="button" class="ui-btn ui-btn--icon" (click)="shift(-1)" aria-label="Previous day">‹</button>
-      <input class="ui-input" type="date" [max]="today" [ngModel]="date()" (ngModelChange)="changeDate($event)" aria-label="Date">
+      <app-date-field class="daypick" [max]="today" [ngModel]="date()" (ngModelChange)="changeDate($event)" label="Attendance date" />
       <button type="button" class="ui-btn ui-btn--icon" (click)="shift(1)" [disabled]="date() >= today" aria-label="Next day">›</button>
       @if (date() !== today) { <button type="button" class="ui-btn ui-btn--sm" (click)="changeDate(today)">Today</button> }
     </div>

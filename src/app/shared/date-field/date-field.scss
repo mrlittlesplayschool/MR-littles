@@ -1,0 +1,122 @@
+:host {
+  --df-accent: var(--ui-accent, #e8820c);
+  --df-text: var(--ui-text, #1a1c24);
+  --df-muted: var(--ui-muted, #6b7080);
+  --df-faint: var(--ui-faint, #9a9eab);
+  --df-line: var(--ui-line, #e9e6e1);
+  position: relative;
+  display: block;
+  min-width: 0;
+  font-family: var(--f-body, 'Instrument Sans', system-ui, sans-serif);
+}
+
+// ── The box you tap ──
+.df-trigger {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; height: 40px; padding: 0 12px;
+  border: 1px solid var(--df-line); border-radius: 10px;
+  background: var(--ui-field, #faf9f7); color: var(--df-text);
+  font: 400 .9rem/1.2 var(--f-body, system-ui); text-align: left; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+
+  &:hover:not(:disabled) { border-color: #dcd7cf; }
+  &:focus-visible, :host(.is-open) & {
+    outline: none; border-color: var(--df-accent); background: #fff;
+    box-shadow: 0 0 0 3px rgba(232, 130, 12, .14);
+  }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+}
+:host(.lg) .df-trigger { height: 46px; padding: 0 14px; font-size: .95rem; }
+.df-ic { flex: none; color: var(--df-accent); }
+.df-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+  &.empty { color: var(--df-faint); } }
+.df-chev { flex: none; color: var(--df-faint); transition: transform .2s; :host(.is-open) & { transform: rotate(180deg); } }
+
+// ── The calendar ──
+.df-scrim { display: none; }
+.df-panel {
+  position: fixed; z-index: 1200;
+  width: 296px; height: 372px; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid var(--df-line); border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(26, 28, 36, .05), 0 18px 44px rgba(26, 28, 36, .14);
+  animation: df-in .16s ease-out;
+
+}
+@keyframes df-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.df-sheet-title { display: none; }
+
+.df-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.df-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; padding: 6px 8px; margin-left: -8px; border-radius: 8px;
+  font: 600 .98rem/1 var(--f-body, system-ui); color: var(--df-text); cursor: pointer;
+  &:hover { background: #f5f3ef; }
+  svg { color: var(--df-muted); transition: transform .2s; &.flip { transform: rotate(180deg); } }
+}
+.df-nav { display: flex; gap: 2px;
+  button {
+    display: grid; place-items: center; width: 32px; height: 32px;
+    border: 0; border-radius: 9px; background: none; color: var(--df-text); cursor: pointer;
+    &:hover:not(:disabled) { background: #f5f3ef; }
+    &:disabled { color: #d6d3cd; cursor: default; }
+  }
+}
+
+.df-week, .df-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.df-week span { padding: 4px 0 8px; text-align: center; font-size: .7rem; font-weight: 600; letter-spacing: .04em; color: var(--df-faint); }
+.df-days { gap: 2px; }
+.df-day {
+  position: relative; aspect-ratio: 1; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: none; padding: 0;
+  font: 500 .86rem/1 var(--f-body, system-ui); color: var(--df-text); font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background .12s, color .12s;
+
+  &:hover:not(:disabled):not(.sel) { background: #fdf1e2; }
+  &:focus-visible { outline: 2px solid var(--df-accent); outline-offset: 1px; }
+  &.out { color: #c3c0ba; }
+  &.today:not(.sel) { color: var(--df-accent); font-weight: 700;
+    &::after { content: ''; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--df-accent); } }
+  &.sel { background: linear-gradient(135deg, var(--df-accent), var(--ui-accent-2, #f3a33a)); color: #fff; font-weight: 600;
+          box-shadow: 0 4px 10px rgba(232, 130, 12, .3); }
+  &:disabled { color: #dcd9d4; cursor: not-allowed; text-decoration: line-through; text-decoration-color: #ebe8e3; }
+}
+
+.df-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 2px 0 4px;
+  button {
+    height: 44px; border: 1px solid transparent; border-radius: 10px; background: #faf9f7;
+    font: 500 .88rem/1 var(--f-body, system-ui); color: var(--df-text); cursor: pointer;
+    &:hover:not(:disabled):not(.sel) { background: #fdf1e2; border-color: #f6dcb9; }
+    &:focus-visible { outline: 2px solid var(--df-accent); outline-offset: 1px; }
+    &.sel { background: var(--df-accent); color: #fff; font-weight: 600; }
+    &:disabled { color: #d3d0ca; background: transparent; cursor: not-allowed; }
+  }
+}
+
+.df-foot { display: flex; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid #f1efeb; min-height: 20px; }
+.df-grow { flex: 1; }
+.df-link {
+  border: 0; background: none; padding: 6px 10px; border-radius: 8px;
+  font: 600 .82rem/1 var(--f-body, system-ui); color: var(--df-accent); cursor: pointer;
+  &:hover { background: #fdf1e2; }
+  &.muted { color: var(--df-muted); margin-left: -10px; &:hover { background: #f5f3ef; } }
+}
+
+// ── Phones: the calendar slides up from the bottom, big enough for thumbs ──
+@media (max-width: 520px) {
+  .df-scrim { display: block; position: fixed; inset: 0; z-index: 1199; background: rgba(26, 28, 36, .38); animation: df-fade .15s; }
+  .df-panel {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0;
+    width: auto; height: auto; padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+    border: 0; border-radius: 22px 22px 0 0;
+    animation: df-up .22s cubic-bezier(.2, .8, .2, 1);
+    &::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 99px; background: #e3e0da; }
+  }
+  .df-sheet-title { display: block; margin-bottom: 4px; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--df-accent); }
+  .df-title { font-size: 1.1rem; }
+  .df-nav button { width: 40px; height: 40px; }
+  .df-day { font-size: .98rem; border-radius: 12px; }
+  .df-grid button { height: 52px; font-size: .95rem; }
+  .df-link { padding: 10px 14px; font-size: .9rem; }
+}
+@keyframes df-up { from { transform: translateY(100%); } }
+@keyframes df-fade { from { opacity: 0; } }

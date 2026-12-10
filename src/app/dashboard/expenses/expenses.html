@@ -110,7 +110,7 @@
         <label class="ui-field"><span>Amount <i class="req">*</i></span>
           <span class="ui-prefix"><span>₹</span><input class="ui-input" type="number" min="1" name="a" [(ngModel)]="form.amount"></span></label>
         <label class="ui-field"><span>Date <i class="req">*</i></span>
-          <input class="ui-input" type="date" name="dt" [max]="today" [(ngModel)]="form.date"></label>
+          <app-date-field name="dt" [max]="today" [(ngModel)]="form.date" label="Date paid" /></label>
         <label class="ui-field"><span>Paid by</span>
           <select class="ui-select" name="m" [(ngModel)]="form.payment_method">@for (m of methods; track m) { <option [value]="m">{{ m }}</option> }</select></label>
         <label class="ui-field"><span>Paid to</span>

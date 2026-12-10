@@ -171,7 +171,7 @@
             @if (errors['name']) { <span class="err">{{ errors['name'] }}</span> }
           </label>
           <label class="ui-field"><span>Date of birth</span>
-            <input class="ui-input" type="date" name="dob" [max]="maxDob" [(ngModel)]="form.dob">
+            <app-date-field name="dob" [max]="maxDob" [(ngModel)]="form.dob" label="Date of birth" [weekday]="false" startView="year" [openAt]="dobOpenAt" [showToday]="false" placeholder="Pick date of birth" />
           </label>
           <label class="ui-field"><span>Program</span>
             <select class="ui-select" name="program" [(ngModel)]="form.program">

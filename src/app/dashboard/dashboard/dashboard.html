@@ -197,7 +197,7 @@
           <input class="ui-input" name="title" [(ngModel)]="newEvent.title" placeholder="e.g. Annual Day rehearsal" autofocus>
         </label>
         <label class="ui-field"><span>Date <i class="req">*</i></span>
-          <input class="ui-input" type="date" name="date" [min]="minDate" [(ngModel)]="newEvent.event_date">
+          <app-date-field name="date" [min]="minDate" [(ngModel)]="newEvent.event_date" label="Event date" />
         </label>
         <label class="ui-field"><span>Type</span>
           <select class="ui-select" name="tag" [(ngModel)]="newEvent.tag">

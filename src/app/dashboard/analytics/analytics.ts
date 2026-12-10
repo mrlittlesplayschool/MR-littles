@@ -4,13 +4,14 @@ import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { programColor, rupees, rupeesShort, todayISO } from '../../core/school';
 import { ChartPoint, MonthChartComponent } from '../../shared/month-chart/month-chart';
+import { DateField } from '../../shared/date-field/date-field';
 
 type Preset = 'month' | '3m' | '12m' | 'ay' | 'custom';
 
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [FormsModule, MonthChartComponent],
+  imports: [DateField, FormsModule, MonthChartComponent],
   templateUrl: './analytics.html',
   styleUrl: './analytics.scss'
 })

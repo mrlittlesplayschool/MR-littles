@@ -9,6 +9,7 @@ import {
   PROGRAMS, avatarColor, cleanPhone, downloadCsv, feeBadge, initials, isMobile, niceDate,
   programColor, rupees, todayISO,
 } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 const STATUSES = ['Active', 'Inactive', 'Graduated', 'Withdrawn'];
 
@@ -21,11 +22,13 @@ const STATUSES = ['Active', 'Inactive', 'Graduated', 'Withdrawn'];
 @Component({
   selector: 'app-students',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [DateField, FormsModule, RouterLink],
   templateUrl: './students.html',
   styleUrl: './students.scss'
 })
 export class StudentsComponent implements OnInit {
+  /** Date-of-birth calendar opens around a typical playschool age (3 years ago). */
+  readonly dobOpenAt = (() => { const d = new Date(); return `${d.getFullYear() - 3}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; })();
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private perms = inject(PermissionService);

@@ -10,13 +10,14 @@ import { UiService } from '../../core/services/ui.service';
 import {
   PROGRAMS, avatarColor, initials, niceDate, programColor, rupees, rupeesShort, todayISO,
 } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 const EVENT_TAGS = ['Event', 'Holiday', 'Meeting', 'Finance', 'Other'];
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [DateField, RouterLink, FormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })

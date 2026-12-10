@@ -239,7 +239,7 @@
           @if (suggestedAmount(); as s) { <span class="hint">From the fee structure: {{ rupees(s) }}</span> }
         </label>
         <label class="ui-field"><span>Due date</span>
-          <input class="ui-input" type="date" name="due" [min]="today" [(ngModel)]="bill.due_date">
+          <app-date-field name="due" [min]="today" [(ngModel)]="bill.due_date" label="Due date" />
           <span class="hint">Leave empty for 15 days from today.</span>
         </label>
         <label class="ui-field span-2"><span>Description @if (bill.item === 'other') {<i class="req">*</i>}</span>

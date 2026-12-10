@@ -19,9 +19,9 @@
     </div>
     @if (preset() === 'custom') {
       <div class="custom">
-        <input class="ui-input" type="date" [(ngModel)]="from" [max]="to" aria-label="From">
+        <app-date-field [(ngModel)]="from" [max]="to" label="From" [weekday]="false" />
         <span>to</span>
-        <input class="ui-input" type="date" [(ngModel)]="to" aria-label="To">
+        <app-date-field [(ngModel)]="to" [min]="from" label="To" [weekday]="false" />
         <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="applyCustom()">Apply</button>
       </div>
     }

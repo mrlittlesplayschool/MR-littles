@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { downloadCsv, niceDate, rupees, rupeesShort, todayISO } from '../../core/school';
+import { DateField } from '../../shared/date-field/date-field';
 
 const CATEGORIES: { name: string; icon: string; color: string }[] = [
   { name: 'Salary',      icon: '👩‍🏫', color: '#e8820c' },
@@ -21,7 +22,7 @@ const METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
 @Component({
   selector: 'app-expenses',
   standalone: true,
-  imports: [FormsModule],
+  imports: [DateField, FormsModule],
   templateUrl: './expenses.html',
   styleUrl: './expenses.scss'
 })
