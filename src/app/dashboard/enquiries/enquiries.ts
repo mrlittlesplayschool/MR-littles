@@ -71,7 +71,7 @@ export class EnquiriesComponent implements OnInit {
   whatsapp(e: any) {
     const p = cleanPhone(e.phone);
     if (p.length !== 10) return null;
-    const text = `Hello ${e.parent_name || ''}, thank you for your interest in MR. Littles Playschool` +
+    const text = `Hello ${e.parent_name || ''}, thank you for your interest in MR.Littles Playschool` +
       `${e.child_name ? ' for ' + e.child_name : ''}. When would be a good time to visit us?`;
     return `https://wa.me/91${p}?text=${encodeURIComponent(text)}`;
   }

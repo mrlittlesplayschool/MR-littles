@@ -136,7 +136,7 @@ export class FeesComponent implements OnInit {
   whatsappLink(f: any) {
     const phone = cleanPhone(f.phone);
     if (phone.length !== 10) return null;
-    const text = `Hello ${f.parent_name || ''}, this is MR. Littles Playschool. ` +
+    const text = `Hello ${f.parent_name || ''}, this is MR.Littles Playschool. ` +
       `A reminder that ${rupees(f.balance)} is due for ${f.student_name} (${f.label}${f.month ? ', ' + f.month : ''})` +
       `${f.due ? ', due on ' + niceDate(f.due) : ''}. Thank you!`;
     return `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
