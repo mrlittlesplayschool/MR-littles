@@ -316,6 +316,7 @@ textarea { resize: vertical; min-height: 64px; }
 }
 
 .pay-row {
+  position: relative; // keeps the hidden checkbox inside this row (see below)
   display: grid;
   grid-template-columns: auto 1fr auto auto;
   align-items: center;
@@ -326,7 +327,19 @@ textarea { resize: vertical; min-height: 64px; }
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 
-  input { position: absolute; opacity: 0; pointer-events: none; }
+  // Visually hidden but still keyboard-focusable. It must sit inside the row:
+  // when it was positioned against the page, clicking a switch focused it and
+  // the browser scrolled the layout up to reach it, leaving a blank, stuck page.
+  input {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
 
   &:hover { border-color: #d8d4cc; }
   &:has(input:focus-visible) { outline: 3px solid rgba(232, 130, 12, 0.35); outline-offset: 2px; }
