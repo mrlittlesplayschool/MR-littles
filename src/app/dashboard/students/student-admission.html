@@ -1,425 +1,312 @@
-<div class="admission-container">
-  <!-- Modern Header with Logo Placeholder -->
-  <div class="admission-header">
-    <div class="school-branding">
-      <div class="logo-wrapper">
-        <img src="/assets/logo.png" alt="Mr. Littles Logo" class="school-logo" />
+<div class="adm">
+
+  <!-- ═══════════════ FORM ═══════════════ -->
+  <ng-container *ngIf="!showReceipt()">
+
+    <header class="adm-head">
+      <div>
+        <span class="adm-eyebrow">Admissions · {{ studentData.year }}</span>
+        <h1>New student admission</h1>
+        <p>Fill in the child's and parent's details, pick a program, and mark what's been paid today.</p>
       </div>
-      <div class="school-info">
-        <h1>Mr. Littles Play School</h1>
-        <p class="subtitle">New Student Admission - {{studentData.year}}</p>
-      </div>
-    </div>
-  </div>
+      <ol class="adm-steps" aria-label="Progress">
+        <li [class.done]="childStepDone"><span>1</span>Child</li>
+        <li [class.done]="parentStepDone"><span>2</span>Parent</li>
+        <li [class.done]="feeStepDone"><span>3</span>Fees</li>
+      </ol>
+    </header>
 
-  <!-- Main Form -->
-  <div class="admission-form" *ngIf="!showReceipt()">
-    
-    <!-- Student Information -->
-    <section class="form-section">
-      <div class="section-header">
-        <span class="section-icon">👦</span>
-        <h2>Student Information</h2>
-      </div>
-      
-      <div class="form-grid">
-        <div class="form-field">
-          <label>Student Full Name <span class="required">*</span></label>
-          <input 
-            type="text" 
-            [(ngModel)]="studentData.name" 
-            placeholder="Enter full name"
-            class="input-modern"
-          />
-        </div>
+    <div class="adm-grid">
 
-        <div class="form-field">
-          <label>Date of Birth <span class="required">*</span></label>
-          <input 
-            type="date" 
-            [(ngModel)]="studentData.dob" 
-            (change)="onDobChange()"
-            class="input-modern"
-            max="{{today}}"
-          />
-          <span class="help-text" *ngIf="calculatedAge">
-            Age: <strong>{{calculatedAge}}</strong>
-          </span>
-        </div>
+      <!-- ── Left: the form ── -->
+      <div class="adm-form">
 
-        <div class="form-field full">
-          <label>Program <span class="required">*</span></label>
-          <select 
-            [(ngModel)]="studentData.program" 
-            (change)="onProgramChange()"
-            class="select-modern"
-          >
-            <option value="">— Select Program —</option>
-            <option *ngFor="let prog of programs" [value]="prog.name">
-              {{prog.name}} ({{prog.ageRange}})
-            </option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <!-- Parent Information -->
-    <section class="form-section">
-      <div class="section-header">
-        <span class="section-icon">👨‍👩‍👧</span>
-        <h2>Parent / Guardian Details</h2>
-      </div>
-      
-      <div class="form-grid">
-        <div class="form-field">
-          <label>Parent Name <span class="required">*</span></label>
-          <input 
-            type="text" 
-            [(ngModel)]="studentData.parentName" 
-            placeholder="Full name"
-            class="input-modern"
-          />
-        </div>
-
-        <div class="form-field">
-          <label>Primary Phone <span class="required">*</span></label>
-          <input 
-            type="tel" 
-            [(ngModel)]="studentData.phone" 
-            placeholder="10-digit mobile"
-            maxlength="10"
-            class="input-modern"
-          />
-        </div>
-
-        <div class="form-field">
-          <label>Emergency Contact <span class="required">*</span></label>
-          <input 
-            type="tel" 
-            [(ngModel)]="studentData.emergencyPhone" 
-            placeholder="Alternate number"
-            maxlength="10"
-            class="input-modern"
-          />
-        </div>
-
-        <div class="form-field full">
-          <label>Residential Address</label>
-          <textarea 
-            [(ngModel)]="studentData.address" 
-            placeholder="Complete address"
-            class="textarea-modern"
-            rows="2"
-          ></textarea>
-        </div>
-      </div>
-    </section>
-
-    <!-- Academic Details -->
-    <section class="form-section compact">
-      <div class="section-header">
-        <span class="section-icon">📅</span>
-        <h2>Academic Session</h2>
-      </div>
-      
-      <div class="form-grid cols-2">
-        <div class="form-field">
-          <label>Academic Year</label>
-          <input 
-            type="text" 
-            [(ngModel)]="studentData.year" 
-            readonly
-            class="input-modern readonly"
-          />
-        </div>
-
-        <div class="form-field">
-          <label>Current Term</label>
-          <input 
-            type="text" 
-            [(ngModel)]="studentData.term" 
-            readonly
-            class="input-modern readonly"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- Fee Structure & Payment -->
-    <section class="form-section fee-section" *ngIf="studentData.program">
-      <div class="section-header">
-        <span class="section-icon">💰</span>
-        <h2>Fee Structure & Payment Status</h2>
-      </div>
-      
-      <!-- Alert Notice -->
-      <div class="alert-box warning">
-        <span class="alert-icon">⚠️</span>
-        <div class="alert-content">
-          <strong>Package Requirement:</strong> 
-          Admission Fee + Kit + Term Fee must be paid together within 1 month
-        </div>
-      </div>
-
-      <!-- Playschool Package -->
-      <div class="payment-group">
-        <h3 class="group-title">Required Package</h3>
-        
-        <div class="payment-items">
-          <div class="payment-row" *ngFor="let payment of payments">
-            <label class="payment-checkbox">
-              <input 
-                type="checkbox" 
-                [(ngModel)]="payment.paid"
-              />
-              <span class="checkmark"></span>
-              <div class="payment-info">
-                <span class="payment-name">{{payment.name}}</span>
-                <span class="payment-required" *ngIf="payment.required">Required</span>
-              </div>
-            </label>
-            <div class="payment-right">
-              <span class="payment-amount">₹{{payment.amount.toLocaleString('en-IN')}}</span>
-              <span class="payment-badge" [class.paid]="payment.paid">
-                {{payment.paid ? 'Paid' : 'Pending'}}
-              </span>
+        <!-- Step 1 · Child -->
+        <section class="card">
+          <div class="card-head">
+            <span class="step-num" [class.done]="childStepDone">{{ childStepDone ? '✓' : '1' }}</span>
+            <div>
+              <h2>Child</h2>
+              <p>Basic details and the program they're joining</p>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Daycare Options -->
-      <div class="payment-group">
-        <h3 class="group-title">Daycare (Optional)</h3>
-        
-        <div class="form-field">
-          <select 
-            [(ngModel)]="daycare.type" 
-            (change)="onDaycareChange()"
-            class="select-modern"
-          >
-            <option *ngFor="let opt of daycareOptions" [value]="opt.value">
-              {{opt.label}}
-            </option>
-          </select>
-        </div>
-
-        <div class="payment-items" *ngIf="daycare.type !== 'none'">
-          <div class="payment-row">
-            <label class="payment-checkbox">
-              <input 
-                type="checkbox" 
-                [(ngModel)]="daycare.paid"
-              />
-              <span class="checkmark"></span>
-              <div class="payment-info">
-                <span class="payment-name">Daycare Payment</span>
-              </div>
+          <div class="fields">
+            <label class="field span-2">
+              <span class="field-label">Full name <em>*</em></span>
+              <input type="text" [(ngModel)]="studentData.name" placeholder="e.g. Kavin Saravanan" autocomplete="off" />
             </label>
-            <div class="payment-right">
-              <span class="payment-amount">₹{{daycare.amount.toLocaleString('en-IN')}}</span>
-              <span class="payment-badge" [class.paid]="daycare.paid">
-                {{daycare.paid ? 'Paid' : 'Pending'}}
-              </span>
+
+            <label class="field">
+              <span class="field-label">Date of birth <em>*</em></span>
+              <input type="date" [(ngModel)]="studentData.dob" (change)="onDobChange()" max="{{ today }}" />
+            </label>
+
+            <div class="field">
+              <span class="field-label">Age</span>
+              <div class="age-chip" [class.empty]="!calculatedAge">
+                {{ calculatedAge || 'Picks up from date of birth' }}
+              </div>
             </div>
           </div>
-        </div>
+
+          <span class="field-label block">Program <em>*</em></span>
+          <div class="tiles" role="radiogroup" aria-label="Program">
+            <button type="button" class="tile"
+                    *ngFor="let prog of programs"
+                    role="radio"
+                    [attr.aria-checked]="studentData.program === prog.name"
+                    [class.selected]="studentData.program === prog.name"
+                    (click)="selectProgram(prog.name)">
+              <span class="tile-check" aria-hidden="true"></span>
+              <span class="tile-title">{{ prog.name }}</span>
+              <span class="tile-sub">{{ prog.ageRange }}</span>
+              <span class="tile-price">₹{{ (prog.fees.admission + prog.fees.kit + prog.fees.term).toLocaleString('en-IN') }}
+                <small>package</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 2 · Parent -->
+        <section class="card">
+          <div class="card-head">
+            <span class="step-num" [class.done]="parentStepDone">{{ parentStepDone ? '✓' : '2' }}</span>
+            <div>
+              <h2>Parent / guardian</h2>
+              <p>Who we contact about this child</p>
+            </div>
+          </div>
+
+          <div class="fields">
+            <label class="field span-2">
+              <span class="field-label">Parent name <em>*</em></span>
+              <input type="text" [(ngModel)]="studentData.parentName" placeholder="Full name" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">Mobile <em>*</em></span>
+              <div class="input-prefix">
+                <span>+91</span>
+                <input type="tel" inputmode="numeric" [(ngModel)]="studentData.phone" placeholder="98400 12345" maxlength="10" />
+              </div>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Emergency contact <em>*</em></span>
+              <div class="input-prefix">
+                <span>+91</span>
+                <input type="tel" inputmode="numeric" [(ngModel)]="studentData.emergencyPhone" placeholder="Another number" maxlength="10" />
+              </div>
+            </label>
+
+            <label class="field span-2">
+              <span class="field-label">Home address</span>
+              <textarea [(ngModel)]="studentData.address" placeholder="House no., street, area" rows="2"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 3 · Fees -->
+        <section class="card">
+          <div class="card-head">
+            <span class="step-num" [class.done]="feeStepDone">{{ feeStepDone ? '✓' : '3' }}</span>
+            <div>
+              <h2>Fees &amp; payment</h2>
+              <p>{{ studentData.term }} · tick each item that's been paid</p>
+            </div>
+          </div>
+
+          <div class="empty-fees" *ngIf="!studentData.program">
+            <span aria-hidden="true">↑</span>
+            Choose a program above to see its fees
+          </div>
+
+          <ng-container *ngIf="studentData.program">
+            <div class="notice">
+              Admission fee, kit and term fee are one package — the balance must be cleared within 1 month.
+            </div>
+
+            <div class="pay-list">
+              <label class="pay-row" *ngFor="let payment of payments" [class.paid]="payment.paid">
+                <input type="checkbox" [(ngModel)]="payment.paid" />
+                <span class="toggle" aria-hidden="true"></span>
+                <span class="pay-name">{{ payment.name }}</span>
+                <span class="pay-amt">₹{{ payment.amount.toLocaleString('en-IN') }}</span>
+                <span class="pill" [class.ok]="payment.paid">{{ payment.paid ? 'Paid' : 'Due' }}</span>
+              </label>
+            </div>
+
+            <span class="field-label block">Daycare <small>(optional · 12:30 – 5:00 PM)</small></span>
+            <div class="segmented" role="radiogroup" aria-label="Daycare">
+              <button type="button" *ngFor="let opt of daycareOptions"
+                      role="radio"
+                      [attr.aria-checked]="daycare.type === opt.value"
+                      [class.selected]="daycare.type === opt.value"
+                      (click)="selectDaycare(opt.value)">
+                <strong>{{ opt.value === 'none' ? 'None' : opt.value === 'monthly' ? 'Monthly' : 'Yearly' }}</strong>
+                <small *ngIf="opt.amount">₹{{ opt.amount.toLocaleString('en-IN') }}{{ opt.value === 'yearly' ? ' · save ₹3,000' : '/mo' }}</small>
+                <small *ngIf="!opt.amount">Playschool only</small>
+              </button>
+            </div>
+
+            <div class="pay-list" *ngIf="daycare.type !== 'none'">
+              <label class="pay-row" [class.paid]="daycare.paid">
+                <input type="checkbox" [(ngModel)]="daycare.paid" />
+                <span class="toggle" aria-hidden="true"></span>
+                <span class="pay-name">{{ daycareLabel }}</span>
+                <span class="pay-amt">₹{{ daycare.amount.toLocaleString('en-IN') }}</span>
+                <span class="pill" [class.ok]="daycare.paid">{{ daycare.paid ? 'Paid' : 'Due' }}</span>
+              </label>
+            </div>
+          </ng-container>
+        </section>
       </div>
 
-      <!-- Payment Summary -->
-      <div class="payment-summary-card">
-        <div class="summary-row">
-          <span class="summary-label">Total Fees</span>
-          <span class="summary-value">₹{{totalFees.toLocaleString('en-IN')}}</span>
-        </div>
-        <div class="summary-row highlight-paid">
-          <span class="summary-label">Amount Paid</span>
-          <span class="summary-value">₹{{totalPaid.toLocaleString('en-IN')}}</span>
-        </div>
-        <div class="summary-row highlight-due">
-          <span class="summary-label">Balance Due</span>
-          <span class="summary-value total">₹{{totalRemaining.toLocaleString('en-IN')}}</span>
-        </div>
-      </div>
-    </section>
+      <!-- ── Right: live summary ── -->
+      <aside class="adm-summary">
+        <div class="card summary">
+          <div class="who">
+            <div class="avatar" [class.empty]="!studentData.name.trim()">{{ initials }}</div>
+            <div class="who-text">
+              <strong>{{ studentData.name.trim() || 'New student' }}</strong>
+              <span>{{ studentData.program || 'No program yet' }}<ng-container *ngIf="calculatedAge"> · {{ calculatedAge }}</ng-container></span>
+            </div>
+          </div>
 
-    <!-- Action Buttons -->
-    <div class="form-actions">
-      <button 
-        class="btn btn-primary" 
-        (click)="saveAdmission()"
-        [disabled]="saving()"
-      >
-        <span *ngIf="!saving()">Complete Admission</span>
-        <span *ngIf="saving()">
-          <span class="spinner"></span> Saving...
-        </span>
-      </button>
-      <button 
-        class="btn btn-secondary" 
-        (click)="resetForm()"
-        [disabled]="saving()"
-      >
-        Reset Form
-      </button>
+          <dl class="meta">
+            <div><dt>Session</dt><dd>{{ studentData.year }} · {{ studentData.term }}</dd></div>
+            <div><dt>Parent</dt><dd>{{ studentData.parentName.trim() || '—' }}</dd></div>
+            <div><dt>Mobile</dt><dd>{{ studentData.phone || '—' }}</dd></div>
+          </dl>
+
+          <div class="breakdown" *ngIf="studentData.program">
+            <div class="line" *ngFor="let p of payments">
+              <span>{{ p.name }}</span>
+              <span [class.paid]="p.paid">₹{{ p.amount.toLocaleString('en-IN') }}</span>
+            </div>
+            <div class="line" *ngIf="daycare.type !== 'none'">
+              <span>{{ daycareLabel }}</span>
+              <span [class.paid]="daycare.paid">₹{{ daycare.amount.toLocaleString('en-IN') }}</span>
+            </div>
+          </div>
+
+          <div class="totals">
+            <div class="line"><span>Total fees</span><strong>₹{{ totalFees.toLocaleString('en-IN') }}</strong></div>
+            <div class="line ok"><span>Paid today</span><strong>₹{{ totalPaid.toLocaleString('en-IN') }}</strong></div>
+
+            <div class="progress" role="progressbar" [attr.aria-valuenow]="paidPercent" aria-valuemin="0" aria-valuemax="100">
+              <span [style.width.%]="paidPercent"></span>
+            </div>
+
+            <div class="balance">
+              <span>Balance due</span>
+              <strong [class.zero]="totalFees > 0 && totalRemaining === 0">₹{{ totalRemaining.toLocaleString('en-IN') }}</strong>
+            </div>
+          </div>
+
+          <button class="btn-primary" (click)="saveAdmission()" [disabled]="saving()">
+            <span class="spinner" *ngIf="saving()"></span>
+            {{ saving() ? 'Saving…' : 'Complete admission' }}
+          </button>
+          <button class="btn-ghost" (click)="resetForm()" [disabled]="saving()">Clear form</button>
+        </div>
+      </aside>
     </div>
-  </div>
+  </ng-container>
 
-  <!-- Receipt View (Print Ready) -->
-  <div class="receipt-wrapper" *ngIf="showReceipt()">
-    <div class="receipt" id="receipt-print">
-      
-      <!-- Receipt Header -->
-      <div class="receipt-header">
-        <img src="/assets/logo.png" alt="Logo" class="receipt-logo" />
-        <div class="receipt-title">
-          <h1>Mr. Littles Play School</h1>
-          <p>Admission Receipt</p>
-          <p class="receipt-date">{{receiptData.admissionDate}}</p>
-        </div>
-      </div>
-
-      <hr class="receipt-divider" />
-
-      <!-- Student Info -->
-      <div class="receipt-section">
-        <h3>Student Details</h3>
-        <table class="info-table">
-          <tr>
-            <td class="label">Name:</td>
-            <td class="value">{{receiptData.name}}</td>
-          </tr>
-          <tr>
-            <td class="label">Age:</td>
-            <td class="value">{{receiptData.age || 'N/A'}}</td>
-          </tr>
-          <tr>
-            <td class="label">Program:</td>
-            <td class="value">{{receiptData.program}}</td>
-          </tr>
-          <tr>
-            <td class="label">Academic Session:</td>
-            <td class="value">{{receiptData.academic_year}} | {{receiptData.term}}</td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Parent Info -->
-      <div class="receipt-section">
-        <h3>Parent/Guardian Details</h3>
-        <table class="info-table">
-          <tr>
-            <td class="label">Name:</td>
-            <td class="value">{{receiptData.parent_name}}</td>
-          </tr>
-          <tr>
-            <td class="label">Phone:</td>
-            <td class="value">{{receiptData.phone}}</td>
-          </tr>
-          <tr>
-            <td class="label">Emergency:</td>
-            <td class="value">{{receiptData.emergency_phone}}</td>
-          </tr>
-          <tr *ngIf="receiptData.address">
-            <td class="label">Address:</td>
-            <td class="value">{{receiptData.address}}</td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Fee Breakdown -->
-      <div class="receipt-section">
-        <h3>Fee Structure & Payment</h3>
-        <table class="fee-table">
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th class="text-right">Amount</th>
-              <th class="text-center">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Admission Fee</td>
-              <td class="text-right">₹{{payments[0].amount.toLocaleString('en-IN')}}</td>
-              <td class="text-center">
-                <span [class]="receiptData.admission_fee_paid ? 'badge-paid' : 'badge-pending'">
-                  {{receiptData.admission_fee_paid ? 'Paid' : 'Pending'}}
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <td>Admission Kit</td>
-              <td class="text-right">₹{{payments[1].amount.toLocaleString('en-IN')}}</td>
-              <td class="text-center">
-                <span [class]="receiptData.kit_fee_paid ? 'badge-paid' : 'badge-pending'">
-                  {{receiptData.kit_fee_paid ? 'Paid' : 'Pending'}}
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <td>Term 1 Fee</td>
-              <td class="text-right">₹{{payments[2].amount.toLocaleString('en-IN')}}</td>
-              <td class="text-center">
-                <span [class]="receiptData.term_fee_paid ? 'badge-paid' : 'badge-pending'">
-                  {{receiptData.term_fee_paid ? 'Paid' : 'Pending'}}
-                </span>
-              </td>
-            </tr>
-            <tr *ngIf="receiptData.daycare_type !== 'none'">
-              <td>Daycare ({{receiptData.daycare_type}})</td>
-              <td class="text-right">₹{{daycare.amount.toLocaleString('en-IN')}}</td>
-              <td class="text-center">
-                <span [class]="receiptData.daycare_paid ? 'badge-paid' : 'badge-pending'">
-                  {{receiptData.daycare_paid ? 'Paid' : 'Pending'}}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td><strong>Total Fees</strong></td>
-              <td class="text-right"><strong>₹{{receiptData.total_fees.toLocaleString('en-IN')}}</strong></td>
-              <td></td>
-            </tr>
-            <tr class="paid-row">
-              <td><strong>Amount Paid</strong></td>
-              <td class="text-right"><strong>₹{{receiptData.total_paid.toLocaleString('en-IN')}}</strong></td>
-              <td></td>
-            </tr>
-            <tr class="due-row">
-              <td><strong>Balance Due</strong></td>
-              <td class="text-right"><strong>₹{{receiptData.remaining.toLocaleString('en-IN')}}</strong></td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <!-- Notes -->
-      <div class="receipt-section notes">
-        <h4>Important Notes:</h4>
-        <ul>
-          <li>Package fees (Admission + Kit + Term) must be cleared within 1 month</li>
-          <li>Keep this receipt for future reference</li>
-          <li>Contact school office for payment queries</li>
-        </ul>
-      </div>
-
-      <!-- Footer -->
-      <div class="receipt-footer">
-        <p><strong>Thank you for choosing Mr. Littles Play School!</strong></p>
+  <!-- ═══════════════ RECEIPT ═══════════════ -->
+  <div class="receipt-wrap" *ngIf="showReceipt()">
+    <div class="success no-print">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <div>
+        <strong>{{ receiptData.name }} is admitted</strong>
+        <span>Student no. {{ receiptData.id }} · print the receipt for the parent</span>
       </div>
     </div>
 
-    <!-- Print Actions -->
+    <article class="receipt" id="receipt-print">
+      <header class="r-head">
+        <div class="r-brand">
+          <span class="r-mark">ML</span>
+          <div>
+            <h1>Mr. Littles Play School</h1>
+            <p>Avadi, Chennai</p>
+          </div>
+        </div>
+        <div class="r-doc">
+          <span>Admission receipt</span>
+          <strong>No. {{ receiptData.id }}</strong>
+          <small>{{ receiptData.admissionDate }}</small>
+        </div>
+      </header>
+
+      <div class="r-cols">
+        <section>
+          <h3>Student</h3>
+          <dl>
+            <div><dt>Name</dt><dd>{{ receiptData.name }}</dd></div>
+            <div><dt>Age</dt><dd>{{ receiptData.age || '—' }}</dd></div>
+            <div><dt>Program</dt><dd>{{ receiptData.program }}</dd></div>
+            <div><dt>Session</dt><dd>{{ receiptData.academic_year }} · {{ receiptData.term }}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Parent / guardian</h3>
+          <dl>
+            <div><dt>Name</dt><dd>{{ receiptData.parent_name }}</dd></div>
+            <div><dt>Mobile</dt><dd>{{ receiptData.phone }}</dd></div>
+            <div><dt>Emergency</dt><dd>{{ receiptData.emergency_phone }}</dd></div>
+            <div *ngIf="receiptData.address"><dt>Address</dt><dd>{{ receiptData.address }}</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <table class="r-table">
+        <thead>
+          <tr><th>Item</th><th class="num">Amount</th><th class="ctr">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Admission Fee</td>
+            <td class="num">₹{{ payments[0].amount.toLocaleString('en-IN') }}</td>
+            <td class="ctr"><span class="pill" [class.ok]="receiptData.admission_fee_paid">{{ receiptData.admission_fee_paid ? 'Paid' : 'Due' }}</span></td>
+          </tr>
+          <tr>
+            <td>Admission Kit</td>
+            <td class="num">₹{{ payments[1].amount.toLocaleString('en-IN') }}</td>
+            <td class="ctr"><span class="pill" [class.ok]="receiptData.kit_fee_paid">{{ receiptData.kit_fee_paid ? 'Paid' : 'Due' }}</span></td>
+          </tr>
+          <tr>
+            <td>Term 1 Fee</td>
+            <td class="num">₹{{ payments[2].amount.toLocaleString('en-IN') }}</td>
+            <td class="ctr"><span class="pill" [class.ok]="receiptData.term_fee_paid">{{ receiptData.term_fee_paid ? 'Paid' : 'Due' }}</span></td>
+          </tr>
+          <tr *ngIf="receiptData.daycare_type !== 'none'">
+            <td>Daycare ({{ receiptData.daycare_type }})</td>
+            <td class="num">₹{{ daycare.amount.toLocaleString('en-IN') }}</td>
+            <td class="ctr"><span class="pill" [class.ok]="receiptData.daycare_paid">{{ receiptData.daycare_paid ? 'Paid' : 'Due' }}</span></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Total fees</td><td class="num">₹{{ receiptData.total_fees.toLocaleString('en-IN') }}</td><td></td></tr>
+          <tr class="ok"><td>Amount paid</td><td class="num">₹{{ receiptData.total_paid.toLocaleString('en-IN') }}</td><td></td></tr>
+          <tr class="due"><td>Balance due</td><td class="num">₹{{ receiptData.remaining.toLocaleString('en-IN') }}</td><td></td></tr>
+        </tfoot>
+      </table>
+
+      <ul class="r-notes">
+        <li>Admission fee, kit and term fee must be cleared within 1 month of admission.</li>
+        <li>Please keep this receipt for your records.</li>
+        <li>For any payment questions, contact the school office.</li>
+      </ul>
+
+      <footer class="r-foot">Thank you for choosing Mr. Littles Play School</footer>
+    </article>
+
     <div class="receipt-actions no-print">
-      <button class="btn btn-primary" (click)="printReceipt()">
-        🖨️ Print Receipt
-      </button>
-      <button class="btn btn-secondary" (click)="closeReceipt()">
-        Done
-      </button>
+      <button class="btn-primary" (click)="printReceipt()">Print receipt</button>
+      <button class="btn-ghost" (click)="closeReceipt()">New admission</button>
     </div>
   </div>
 </div>

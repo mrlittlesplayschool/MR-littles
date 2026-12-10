@@ -168,6 +168,44 @@ export class StudentAdmissionComponent {
     return this.payments.every(p => !p.required || p.paid);
   }
 
+  // ── View helpers for the redesigned page ──
+  selectProgram(name: string) {
+    this.studentData.program = name;
+    this.onProgramChange();
+  }
+
+  selectDaycare(value: string) {
+    this.daycare.type = value as DaycareOption['type'];
+    this.onDaycareChange();
+  }
+
+  get initials(): string {
+    const parts = this.studentData.name.trim().split(/\s+/).filter(Boolean);
+    return parts.length ? (parts[0][0] + (parts[1]?.[0] ?? '')).toUpperCase() : '?';
+  }
+
+  get paidPercent(): number {
+    return this.totalFees ? Math.round((this.totalPaid / this.totalFees) * 100) : 0;
+  }
+
+  get daycareLabel(): string {
+    return this.daycare.type === 'monthly' ? 'Daycare (Monthly)'
+         : this.daycare.type === 'yearly' ? 'Daycare (Yearly)' : '';
+  }
+
+  get childStepDone(): boolean {
+    return !!(this.studentData.name.trim() && this.studentData.dob && this.studentData.program);
+  }
+
+  get parentStepDone(): boolean {
+    return !!(this.studentData.parentName.trim() && this.studentData.phone.trim()
+              && this.studentData.emergencyPhone.trim());
+  }
+
+  get feeStepDone(): boolean {
+    return !!this.studentData.program && this.totalPaid > 0;
+  }
+
   validateForm(): boolean {
     // Required fields
     if (!this.studentData.name.trim()) {
