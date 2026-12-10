@@ -21,7 +21,8 @@ const ACCESS = [
   { key: 'enquiriesEdit',  label: 'Handle enquiries',    hint: 'Add, update and delete', needs: 'enquiriesView' },
   { key: 'reportsView',    label: 'See analytics',       hint: 'Money in and out, admissions' },
 ];
-const ROLES = ['Class Teacher', 'Assistant Teacher', 'Caretaker', 'Coordinator', 'Office Staff'];
+/** Teachers sign in; care takers are on the payroll only (name, mobile, salary). */
+export const CARE_TAKER = 'Care Taker';
 
 function emptyPermissions(): Record<string, boolean> {
   return {
@@ -44,7 +45,7 @@ export class TeachersComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private ui = inject(UiService);
 
-  access = ACCESS; roles = ROLES; programs: readonly string[] = PROGRAMS;
+  access = ACCESS; CARE_TAKER = CARE_TAKER; programs: readonly string[] = PROGRAMS;
   rupees = rupees; initials = initials; avatarColor = avatarColor; programColor = programColor;
   Number = Number;
   thisMonth = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -58,11 +59,21 @@ export class TeachersComponent implements OnInit {
 
   filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.teachers().filter(t => !q || [t.name, t.email, t.role, t.program, t.phone].some(v => (v || '').toLowerCase().includes(q)));
+    return this.teachers().filter(t => !q || [t.name, t.email, t.staff_type, t.program, t.phone].some(v => (v || '').toLowerCase().includes(q)));
   });
   payroll = computed(() => this.teachers().reduce((s, t) => s + Number(t.salary || 0), 0));
   unpaid = computed(() => this.teachers().filter(t => t.salary_status !== 'Paid' && Number(t.salary) > 0));
   unpaidTotal = computed(() => this.unpaid().reduce((s, t) => s + Number(t.salary || 0), 0));
+
+  isCareTaker = (t: any) => t?.staff_type === CARE_TAKER;
+  /** "Little Explorers, Little Juniors" → ['Little Explorers', 'Little Juniors'] */
+  classesOf = (t: any): string[] => String(t?.program || '').split(',').map(x => x.trim()).filter(Boolean);
+  toggleClass(p: string, on: boolean) {
+    const set = new Set<string>(this.form.programs);
+    on ? set.add(p) : set.delete(p);
+    this.form.programs = this.programs.filter(x => set.has(x));   // keep the usual order
+  }
+  careTakers = computed(() => this.teachers().filter(t => this.isCareTaker(t)).length);
 
   accessSummary(t: any): string[] {
     const p = t.permissions || {};
@@ -84,7 +95,7 @@ export class TeachersComponent implements OnInit {
   }
 
   /** Shown after a salary is marked paid: email result + WhatsApp button. */
-  salaryResult = signal<{ name: string; amount: number; notify: NotifyResult | null } | null>(null);
+  salaryResult = signal<{ name: string; amount: number; notify: NotifyResult | null; careTaker: boolean } | null>(null);
 
   async markPaid(t: any) {
     const ok = await this.ui.confirm({
@@ -96,7 +107,7 @@ export class TeachersComponent implements OnInit {
     this.api.updateSalary(t.id, this.thisMonth).subscribe({
       next: (res: any) => {
         this.teachers.update(l => l.map(x => x.id === t.id ? { ...x, salary_status: 'Paid', salary_month: this.thisMonth } : x));
-        this.salaryResult.set({ name: t.name, amount: Number(t.salary), notify: res?.notify || null });
+        this.salaryResult.set({ name: t.name, amount: Number(t.salary), notify: res?.notify || null, careTaker: this.isCareTaker(t) });
       },
       error: err => this.ui.errorFrom(err, 'Could not record the salary.')
     });
@@ -105,8 +116,9 @@ export class TeachersComponent implements OnInit {
   async remove(t: any) {
     const ok = await this.ui.confirm({
       title: `Remove ${t.name}?`,
-      message: 'Their login stops working straight away. Attendance they marked is kept.',
-      confirmLabel: 'Remove teacher', danger: true,
+      message: this.isCareTaker(t) ? 'They’re removed from staff and payroll. Past salary expenses are kept.'
+        : 'Their login stops working straight away. Attendance they marked is kept.',
+      confirmLabel: 'Remove', danger: true,
     });
     if (!ok) return;
     this.api.deleteTeacher(t.id).subscribe({
@@ -127,7 +139,7 @@ export class TeachersComponent implements OnInit {
 
   openAdd() {
     this.editId = null;
-    this.form = { name: '', email: '', phone: '', role: 'Class Teacher', program: 'Little Explorers', salary: null, password: '' };
+    this.form = { type: 'Teacher', name: '', email: '', phone: '', programs: [] as string[], salary: null, password: '' };
     this.perms = emptyPermissions();
     this.changePassword = true;
     this.showPassword = false;
@@ -137,7 +149,7 @@ export class TeachersComponent implements OnInit {
 
   openEdit(t: any) {
     this.editId = t.id;
-    this.form = { name: t.name, email: t.email, phone: t.phone || '', role: t.role || 'Class Teacher', program: t.program || '', salary: Number(t.salary) || null, password: '' };
+    this.form = { type: t.staff_type || 'Teacher', name: t.name, email: t.email || '', phone: t.phone || '', programs: this.classesOf(t), salary: Number(t.salary) || null, password: '' };
     this.perms = { ...emptyPermissions(), ...(t.permissions || {}) };
     this.changePassword = false;
     this.showPassword = false;
@@ -166,6 +178,7 @@ export class TeachersComponent implements OnInit {
 
   save() {
     const f = this.form;
+    if (f.type === CARE_TAKER) return this.saveCareTaker();
     if (!f.name.trim()) { this.formError = 'Enter the teacher’s name.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) { this.formError = 'Enter a valid email — it’s their login.'; return; }
     if (f.phone && !isMobile(f.phone)) { this.formError = 'Enter a 10-digit mobile number.'; return; }
@@ -174,7 +187,7 @@ export class TeachersComponent implements OnInit {
 
     const body: any = {
       name: f.name.trim(), email: f.email.trim().toLowerCase(), phone: cleanPhone(f.phone) || null,
-      role: f.role, program: f.program || null, salary: f.salary === null || f.salary === '' ? 0 : Number(f.salary),
+      program: f.programs.length ? f.programs.join(', ') : '', salary: f.salary === null || f.salary === '' ? 0 : Number(f.salary),
       permissions: this.perms,
     };
     if (this.changePassword || !this.editId) body.password = f.password;
@@ -188,6 +201,28 @@ export class TeachersComponent implements OnInit {
         this.load();
       },
       error: err => { this.saving = false; this.formError = err?.error?.error || 'Could not save the teacher.'; this.cdr.markForCheck(); }
+    });
+  }
+
+  /** Care taker: name, mobile and salary only — no login, no email. */
+  private saveCareTaker() {
+    const f = this.form;
+    if (!f.name.trim()) { this.formError = 'Enter the care taker’s name.'; return; }
+    if (!isMobile(f.phone)) { this.formError = 'Enter a 10-digit mobile number.'; return; }
+    if (f.salary !== null && f.salary !== '' && Number(f.salary) < 0) { this.formError = 'Salary can’t be negative.'; return; }
+    const body = {
+      staff_type: CARE_TAKER, name: f.name.trim(), phone: cleanPhone(f.phone),
+      salary: f.salary === null || f.salary === '' ? 0 : Number(f.salary),
+    };
+    this.saving = true;
+    const req = this.editId ? this.api.updateTeacher(this.editId, body) : this.api.createTeacher(body);
+    req.subscribe({
+      next: () => {
+        this.saving = false; this.showForm = false;
+        this.ui.ok(this.editId ? 'Care taker updated.' : `${body.name} was added as a care taker.`);
+        this.load();
+      },
+      error: err => { this.saving = false; this.formError = err?.error?.error || 'Could not save the care taker.'; this.cdr.markForCheck(); }
     });
   }
 }

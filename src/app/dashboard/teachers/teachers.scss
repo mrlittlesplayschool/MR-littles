@@ -28,3 +28,16 @@
 
 .ui-modal.paid { width: min(440px, 100vw); }
 .ui-modal.paid app-notify-result ::ng-deep .nr-wa { width: 100%; }
+
+.type { margin-bottom: 4px; }
+
+.classes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.hint { font-weight: 400; color: var(--ui-muted); font-size: .75rem; margin-left: 4px; }
+.class-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--ui-line, #e7e4de);
+  font-size: .86rem; font-weight: 500; background: #fff; user-select: none;
+  input { accent-color: var(--c); width: 16px; height: 16px; margin: 0; }
+  &.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
+}

@@ -4,16 +4,16 @@
     <div>
       <div class="ui-eyebrow">Teachers</div>
       <h1>Staff</h1>
-      <p>Logins, classes, what each person can see, and monthly salaries.</p>
+      <p>Teachers and care takers, what each teacher can see, and monthly salaries.</p>
     </div>
     <div class="ui-head-actions">
       <a class="ui-btn" routerLink="/dashboard/attendance" [queryParams]="{ who: 'staff' }">Staff attendance</a>
-      <button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add teacher</button>
+      <button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add staff</button>
     </div>
   </header>
 
   <section class="ui-stats">
-    <div class="ui-stat" style="--c:#1a8fd1"><div class="ui-stat-label">Staff</div><div class="ui-stat-value">{{ teachers().length }}</div><div class="ui-stat-sub">With a login</div></div>
+    <div class="ui-stat" style="--c:#1a8fd1"><div class="ui-stat-label">Staff</div><div class="ui-stat-value">{{ teachers().length }}</div><div class="ui-stat-sub">{{ teachers().length - careTakers() }} teacher{{ teachers().length - careTakers() === 1 ? '' : 's' }} · {{ careTakers() }} care taker{{ careTakers() === 1 ? '' : 's' }}</div></div>
     <div class="ui-stat" style="--c:#e8820c"><div class="ui-stat-label">Monthly payroll</div><div class="ui-stat-value">{{ rupees(payroll()) }}</div><div class="ui-stat-sub">All salaries</div></div>
     <div class="ui-stat" [style.--c]="unpaid().length ? '#c2410c' : '#1f9a55'">
       <div class="ui-stat-label">To pay · {{ thisMonth }}</div>
@@ -33,9 +33,9 @@
     <div class="grid">@for (i of [1,2,3]; track i) { <div class="ui-card"><i class="ui-skel"></i><br><i class="ui-skel"></i></div> }</div>
   } @else if (!teachers().length) {
     <section class="ui-card"><div class="ui-empty">
-      <div class="ic">👩‍🏫</div><b>No teachers yet</b>
-      <p>Add a teacher to give them their own login for attendance and their class.</p>
-      <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="openAdd()">+ Add teacher</button>
+      <div class="ic">👩‍🏫</div><b>No staff yet</b>
+      <p>Add a teacher (with their own login) or a care taker (payroll only).</p>
+      <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="openAdd()">+ Add staff</button>
     </div></section>
   } @else {
     <div class="grid">
@@ -45,12 +45,17 @@
             <span class="ui-avatar ui-avatar--lg" [style.--c]="avatarColor(t.name)">{{ initials(t.name) }}</span>
             <div class="who">
               <b>{{ t.name }}</b>
-              <small>{{ t.role || 'Teacher' }}</small>
-              @if (t.program) { <span class="ui-tag" [style.--c]="programColor(t.program)">{{ t.program }}</span> }
+              <small>{{ isCareTaker(t) ? 'Care Taker' : 'Teacher' }}</small>
+              @if (!isCareTaker(t)) {
+                <span class="classes">
+                  @for (c of classesOf(t); track c) { <span class="ui-tag" [style.--c]="programColor(c)">{{ c }}</span> }
+                  @empty { <span class="ui-tag">All classes</span> }
+                </span>
+              }
             </div>
           </div>
           <dl class="ui-dl">
-            <dt>Login</dt><dd class="ellip">{{ t.email }}</dd>
+            @if (!isCareTaker(t)) { <dt>Login</dt><dd class="ellip">{{ t.email }}</dd> }
             <dt>Mobile</dt><dd>@if (t.phone) {<a [href]="'tel:' + t.phone">{{ t.phone }}</a>} @else {—}</dd>
             <dt>Salary</dt><dd>{{ Number(t.salary) ? rupees(t.salary) + ' / month' : 'Not set' }}</dd>
             <dt>{{ thisMonthName }}</dt><dd>
@@ -59,9 +64,13 @@
               } @else { <span class="faint">No attendance marked</span> }
             </dd>
           </dl>
-          <div class="access">
-            @for (a of accessSummary(t); track a) { <span class="chip">{{ a }}</span> } @empty { <span class="chip muted">Overview only</span> }
-          </div>
+          @if (isCareTaker(t)) {
+            <div class="access"><span class="chip muted">No login · payroll only</span></div>
+          } @else {
+            <div class="access">
+              @for (a of accessSummary(t); track a) { <span class="chip">{{ a }}</span> } @empty { <span class="chip muted">Overview only</span> }
+            </div>
+          }
           <div class="salary">
             @if (t.salary_status === 'Paid') {
               <span class="ui-badge ui-badge--ok ui-badge--dot">Paid for {{ thisMonth }}</span>
@@ -82,27 +91,44 @@
 
 @if (showForm) {
   <div class="ui-backdrop" (click)="showForm = false"></div>
-  <form class="ui-modal ui-modal--wide" role="dialog" aria-modal="true" [attr.aria-label]="editId ? 'Edit teacher' : 'Add teacher'" (ngSubmit)="save()" novalidate autocomplete="off">
+  <form class="ui-modal ui-modal--wide" role="dialog" aria-modal="true" [attr.aria-label]="editId ? 'Edit ' + form.name : 'Add staff'" (ngSubmit)="save()" novalidate autocomplete="off">
     <div class="ui-modal-head">
-      <div><h2>{{ editId ? 'Edit ' + form.name : 'Add a teacher' }}</h2><p>They sign in at the teacher login with this email and password.</p></div>
+      <div><h2>{{ editId ? 'Edit ' + form.name : (form.type === CARE_TAKER ? 'Add a care taker' : 'Add a teacher') }}</h2>
+        <p>{{ form.type === CARE_TAKER ? 'No login or email — just their name, mobile and salary.' : 'They sign in at the teacher login with this email and password.' }}</p></div>
       <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="showForm = false" aria-label="Close">×</button>
     </div>
     <div class="ui-modal-body">
+      @if (!editId) {
+        <div class="ui-section-title">Type</div>
+        <div class="ui-seg type" role="tablist" aria-label="Staff type">
+          <button type="button" role="tab" [class.on]="form.type === 'Teacher'" [attr.aria-selected]="form.type === 'Teacher'" (click)="form.type = 'Teacher'; formError = ''">Teacher</button>
+          <button type="button" role="tab" [class.on]="form.type === CARE_TAKER" [attr.aria-selected]="form.type === CARE_TAKER" (click)="form.type = CARE_TAKER; formError = ''">Care Taker</button>
+        </div>
+      }
       <div class="ui-section-title">Details</div>
       <div class="ui-form-grid">
         <label class="ui-field"><span>Full name <i class="req">*</i></span><input class="ui-input" name="n" [(ngModel)]="form.name"></label>
-        <label class="ui-field"><span>Email (login) <i class="req">*</i></span><input class="ui-input" type="email" name="e" [(ngModel)]="form.email" autocomplete="off"></label>
-        <label class="ui-field"><span>Mobile</span>
+        @if (form.type !== CARE_TAKER) {
+          <label class="ui-field"><span>Email (login) <i class="req">*</i></span><input class="ui-input" type="email" name="e" [(ngModel)]="form.email" autocomplete="off"></label>
+        }
+        <label class="ui-field"><span>Mobile @if (form.type === CARE_TAKER) {<i class="req">*</i>}</span>
           <span class="ui-prefix"><span>+91</span><input class="ui-input" name="p" inputmode="numeric" maxlength="10" [(ngModel)]="form.phone"></span></label>
         <label class="ui-field"><span>Monthly salary</span>
           <span class="ui-prefix"><span>₹</span><input class="ui-input" type="number" min="0" step="500" name="s" [(ngModel)]="form.salary"></span></label>
-        <label class="ui-field"><span>Role</span>
-          <select class="ui-select" name="r" [(ngModel)]="form.role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
-            @if (form.role && !roles.includes(form.role)) { <option [value]="form.role">{{ form.role }}</option> }</select></label>
-        <label class="ui-field"><span>Class</span>
-          <select class="ui-select" name="c" [(ngModel)]="form.program"><option value="">All classes</option>
-            @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }</select></label>
+        @if (form.type !== CARE_TAKER) {
+          <div class="ui-field span-2"><span>Classes <small class="hint">tick every class they take · none ticked = all classes</small></span>
+            <div class="class-picks">
+              @for (p of programs; track p) {
+                <label class="pick" [class.on]="form.programs.includes(p)" [style.--c]="programColor(p)">
+                  <input type="checkbox" [name]="'cls-' + p" [ngModel]="form.programs.includes(p)" (ngModelChange)="toggleClass(p, $event)">
+                  <span>{{ p }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        }
       </div>
+      @if (form.type !== CARE_TAKER) {
 
       <div class="ui-section-title">Password</div>
       @if (editId && !changePassword) {
@@ -128,11 +154,12 @@
         }
       </div>
       <p class="note">Raising new bills, prices, staff, salaries and expenses are always owner-only.</p>
+      }
       @if (formError) { <div class="form-error" role="alert">{{ formError }}</div> }
     </div>
     <div class="ui-modal-foot">
       <button type="button" class="ui-btn ui-btn--ghost" (click)="showForm = false">Cancel</button>
-      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : (editId ? 'Save changes' : 'Create login') }}</button>
+      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : (editId ? 'Save changes' : (form.type === CARE_TAKER ? 'Add care taker' : 'Create login')) }}</button>
     </div>
   </form>
 }
@@ -146,7 +173,7 @@
       <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="salaryResult.set(null)" aria-label="Close">×</button>
     </div>
     <div class="ui-modal-body">
-      @if (r.notify) { <app-notify-result [notify]="r.notify" who="message" thing="Salary message" /> }
+      @if (r.notify) { <app-notify-result [notify]="r.notify" who="message" thing="Salary message" [noEmail]="r.careTaker" /> }
     </div>
     <div class="ui-modal-foot">
       <button type="button" class="ui-btn ui-btn--primary" (click)="salaryResult.set(null)">Done</button>

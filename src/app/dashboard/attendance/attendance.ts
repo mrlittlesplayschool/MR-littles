@@ -104,7 +104,7 @@ export class AttendanceComponent implements OnInit {
         const byTeacher = new Map(records.map((r: any) => [r.teacher_id, r.status as Mark]));
         this.rows.set(teachers.map((t: any) => {
           const st = (byTeacher.get(t.id) || '') as Mark;
-          return { id: t.id, name: t.name, program: t.role || 'Staff', status: st, saved: st };
+          return { id: t.id, name: t.name, program: t.staff_type || 'Teacher', status: st, saved: st };
         }));
         this.loading.set(false);
       },
