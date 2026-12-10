@@ -14,6 +14,8 @@ export interface TeacherPermissions {
   teachersView: boolean;
   teachersEdit: boolean;
   reportsView: boolean;
+  admissionAdd: boolean;
+  feesCollect: boolean;
   fullAccess: boolean;
 }
 
@@ -55,29 +57,13 @@ export class PermissionService {
     return this.permissions;
   }
 
-  // Check if user has a specific permission
+  /**
+   * Whether the signed-in teacher has this switch turned on.
+   * Only the exact switch counts — the old "fullAccess" flag doesn't grant
+   * new abilities (like taking payments) that the owner never turned on.
+   */
   hasPermission(permission: string): boolean {
-    const perms = this.getPermissions();
-    
-    console.log('🔍 Checking permission:', permission);
-    console.log('📦 Current permissions:', perms);
-    
-    if (!perms) {
-      console.log('❌ No permissions found');
-      return false;
-    }
-
-    // Full access grants everything
-    if (perms.fullAccess) {
-      console.log('✅ Full access granted');
-      return true;
-    }
-
-    // Check specific permission
-    const hasAccess = (perms as any)[permission] === true;
-    console.log(`${hasAccess ? '✅' : '❌'} Permission ${permission}:`, hasAccess);
-    
-    return hasAccess;
+    return (this.getPermissions() as any)?.[permission] === true;
   }
 
   // Convenience methods for common checks

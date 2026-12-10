@@ -1,19 +1,21 @@
 import { ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { PROGRAMS, avatarColor, cleanPhone, initials, isMobile, programColor, rupees } from '../../core/school';
 
 /**
- * Access a teacher can be given. Only switches that the API actually honours
- * are shown (adding students, taking fees, prices, staff and expenses stay
- * with the owner).
+ * Access a teacher can be given. Each switch is checked by the API too.
+ * Raising bills, prices, staff and expenses stay with the owner.
  */
 const ACCESS = [
   { key: 'studentsView',   label: 'See students',        hint: 'Names, parents and phone numbers' },
-  { key: 'attendanceView', label: 'See attendance',      hint: '' },
+  { key: 'admissionAdd',   label: 'New admissions',      hint: 'Admit children and take the admission payment', needs: 'studentsView' },
+  { key: 'attendanceView', label: 'See attendance',      hint: 'Children’s attendance' },
   { key: 'attendanceEdit', label: 'Mark attendance',     hint: 'Needs “See attendance”', needs: 'attendanceView' },
-  { key: 'feesView',       label: 'See fees',            hint: 'Bills and balances (read-only)' },
+  { key: 'feesView',       label: 'See fees',            hint: 'Bills and balances' },
+  { key: 'feesCollect',    label: 'Collect fees',        hint: 'Record payments on bills. Needs “See fees”', needs: 'feesView' },
   { key: 'enquiriesView',  label: 'See enquiries',       hint: '' },
   { key: 'enquiriesEdit',  label: 'Handle enquiries',    hint: 'Add, update and delete', needs: 'enquiriesView' },
   { key: 'reportsView',    label: 'See analytics',       hint: 'Money in and out, admissions' },
@@ -25,14 +27,14 @@ function emptyPermissions(): Record<string, boolean> {
     studentsView: true, studentsEdit: false, attendanceView: true, attendanceEdit: true,
     feesView: false, feesEdit: false, feeStructureView: false, feeStructureEdit: false,
     enquiriesView: false, enquiriesEdit: false, teachersView: false, teachersEdit: false,
-    reportsView: false, fullAccess: false,
+    reportsView: false, admissionAdd: false, feesCollect: false, fullAccess: false,
   };
 }
 
 @Component({
   selector: 'app-teachers',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './teachers.html',
   styleUrl: './teachers.scss'
 })
@@ -47,6 +49,9 @@ export class TeachersComponent implements OnInit {
   thisMonth = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
   teachers = signal<any[]>([]);
+  /** This month's attendance per teacher id: { present, late, absent, leave }. */
+  monthAttendance = signal<Record<number, any>>({});
+  thisMonthName = new Date().toLocaleDateString('en-IN', { month: 'long' });
   loading = signal(true);
   search = signal('');
 
@@ -60,7 +65,6 @@ export class TeachersComponent implements OnInit {
 
   accessSummary(t: any): string[] {
     const p = t.permissions || {};
-    if (p.fullAccess) return ['Everything a teacher can have'];
     return ACCESS.filter(a => p[a.key]).map(a => a.label);
   }
 
@@ -71,6 +75,10 @@ export class TeachersComponent implements OnInit {
     this.api.getTeachers().subscribe({
       next: l => { this.teachers.set(l); this.loading.set(false); },
       error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load teachers.'); }
+    });
+    this.api.getStaffAttendanceSummary().subscribe({
+      next: r => this.monthAttendance.set(Object.fromEntries(r.rows.map(x => [x.teacher_id, x]))),
+      error: () => {}   // the cards still work without it
     });
   }
 
@@ -135,7 +143,7 @@ export class TeachersComponent implements OnInit {
     const a = ACCESS.find(x => x.key === key)!;
     if (on && a.needs) this.perms[a.needs] = true;                         // "mark" needs "see"
     if (!on) ACCESS.filter(x => x.needs === key).forEach(x => this.perms[x.key] = false);
-    this.perms['fullAccess'] = ACCESS.every(x => this.perms[x.key]);
+    this.perms['fullAccess'] = false;   // retired: every ability is its own switch now
   }
 
   generatePassword() {

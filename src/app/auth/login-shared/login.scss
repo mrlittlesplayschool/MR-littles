@@ -79,3 +79,9 @@
   .login { grid-template-columns: minmax(0, 1fr); }
   .brand-side { padding: 22px 20px; .pitch, .dots { display: none; } }
 }
+
+// Logo on the coloured panel
+.brand { flex-direction: column; align-items: flex-start; gap: 8px; }
+.brand .logo { display: block; width: 260px; max-width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
+.brand small { padding-left: 8px; font-size: .8rem; opacity: .9; }
+@media (max-width: 860px) { .brand .logo { width: 180px; } }

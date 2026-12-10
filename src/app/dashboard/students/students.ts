@@ -35,6 +35,8 @@ export class StudentsComponent implements OnInit {
   readonly isOwner = this.auth.getUserRole() === 'owner';
   readonly canEdit = this.isOwner;               // the API only lets the owner edit students
   readonly canSeeFees = this.isOwner || this.perms.hasPermission('feesView');
+  readonly canAdmit = this.isOwner || this.perms.hasPermission('admissionAdd');
+  readonly canCollect = this.isOwner || this.perms.hasPermission('feesCollect');
 
   programs: readonly string[] = PROGRAMS;
   Number = Number;

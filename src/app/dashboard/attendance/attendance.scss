@@ -1,6 +1,7 @@
 :host { display: block; }
 
 .daynav .ui-input { width: auto; }
+.mode { margin-top: 12px; }
 .pad { padding: 20px; display: grid; gap: 14px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; }
 .notice { padding: 11px 16px; border-radius: 12px; background: var(--ui-warn-bg); color: var(--ui-warn); font-size: .88rem; }
@@ -19,6 +20,7 @@
   .st-present { border-left-color: var(--ui-ok); }
   .st-late    { border-left-color: var(--ui-warn); }
   .st-absent  { border-left-color: var(--ui-due); }
+  .st-leave   { border-left-color: #6b5bd2; }
   .ui-who { min-width: 0; }
 }
 
@@ -38,6 +40,7 @@
   &.mark-present.on { background: var(--ui-ok); }
   &.mark-late.on    { background: #d08a1c; }
   &.mark-absent.on  { background: var(--ui-due); }
+  &.mark-leave.on   { background: #6b5bd2; }
 }
 
 .savebar {

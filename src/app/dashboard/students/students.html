@@ -8,7 +8,7 @@
     </div>
     <div class="ui-head-actions">
       <button type="button" class="ui-btn" (click)="exportCsv()" [disabled]="!filtered().length">Export CSV</button>
-      @if (isOwner) { <a class="ui-btn ui-btn--primary" routerLink="/dashboard/admission">+ New admission</a> }
+      @if (canAdmit) { <a class="ui-btn ui-btn--primary" routerLink="/dashboard/admission">+ New admission</a> }
     </div>
   </header>
 
@@ -46,7 +46,7 @@
         <div class="ic">🔍</div>
         <b>{{ students().length ? 'No students match' : 'No students yet' }}</b>
         <p>{{ students().length ? 'Try a different search or filter.' : 'Admit your first student to get started.' }}</p>
-        @if (!students().length && isOwner) { <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ New admission</a> }
+        @if (!students().length && canAdmit) { <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ New admission</a> }
       </div>
     } @else {
       <div class="ui-table-wrap">
@@ -120,7 +120,7 @@
             <div><small>Paid</small><b class="ok">{{ rupees(s.total_paid) }}</b></div>
             <div><small>Balance</small><b [class.due]="Number(s.remaining) > 0">{{ rupees(s.remaining) }}</b></div>
           </div>
-          @if (isOwner && firstOpenBill(s); as bill) {
+          @if (canCollect && firstOpenBill(s); as bill) {
             <a class="ui-btn ui-btn--ok ui-btn--block collect" routerLink="/dashboard/fees" [queryParams]="{ collect: bill.id }">Collect payment</a>
           }
         }

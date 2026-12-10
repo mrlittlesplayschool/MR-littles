@@ -3,11 +3,8 @@
   <!-- ═══ Sidebar ═══ -->
   <aside class="side" aria-label="Main navigation">
     <a class="brand" routerLink="/dashboard/overview">
-      <span class="brand-mark">ML</span>
-      <span>
-        <b>Mr. Littles</b>
-        <small>{{ portalLabel }}</small>
-      </span>
+      <img class="logo" src="assets/logo.png" alt="MR. Littles Playschool" width="720" height="236">
+      <small class="portal">{{ portalLabel }}</small>
     </a>
 
     <nav class="nav">
@@ -55,7 +52,7 @@
       <div class="top-title">{{ title() }}</div>
       <div class="top-right">
         <span class="top-date">{{ today }}</span>
-        @if (isOwner) {
+        @if (canAdmit) {
           <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ Admission</a>
         }
       </div>

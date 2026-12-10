@@ -4,13 +4,13 @@
     <div>
       <div class="ui-eyebrow">Overview</div>
       <h1>{{ greeting }}, {{ firstName }}</h1>
-      <p>Here's how Mr. Littles is doing today.</p>
+      <p>Here's how MR. Littles is doing today.</p>
     </div>
     <div class="ui-head-actions">
       @if (can('attendanceView')) {
         <a class="ui-btn" routerLink="/dashboard/attendance">Mark attendance</a>
       }
-      @if (isOwner) {
+      @if (canAdmit) {
         <a class="ui-btn ui-btn--primary" routerLink="/dashboard/admission">+ New admission</a>
       }
     </div>
@@ -81,7 +81,7 @@
                     <small>{{ f.program }} · due {{ niceDate(f.due_date) }}</small>
                   </span>
                   <span class="amt due">{{ rupees(f.balance) }}</span>
-                  @if (isOwner) {
+                  @if (canCollect) {
                     <a class="ui-btn ui-btn--sm" routerLink="/dashboard/fees" [queryParams]="{ collect: f.id }">Collect</a>
                   }
                 </li>
@@ -102,7 +102,7 @@
           } @else if (!recentAdmissions().length) {
             <div class="ui-empty">
               <div class="ic">🎒</div><b>No students yet</b><p>Admit your first student to see them here.</p>
-              @if (isOwner) { <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ New admission</a> }
+              @if (canAdmit) { <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ New admission</a> }
             </div>
           } @else {
             <ul class="rows">

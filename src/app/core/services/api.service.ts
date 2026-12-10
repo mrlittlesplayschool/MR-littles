@@ -31,6 +31,17 @@ export class ApiService {
   saveAttendance(date: string, records: any[]) {
     return this.http.post<any>(`${this.apiUrl}/attendance`, { date, records });
   }
+  // Staff attendance (owner only)
+  getStaffAttendance(date: string) {
+    return this.http.get<any[]>(`${this.apiUrl}/teachers/attendance?date=${date}`, { headers: noCache });
+  }
+  saveStaffAttendance(date: string, records: { teacher_id: number; status: string }[]) {
+    return this.http.post<any>(`${this.apiUrl}/teachers/attendance`, { date, records });
+  }
+  getStaffAttendanceSummary(month?: string) {
+    return this.http.get<{ month: string; rows: any[] }>(
+      `${this.apiUrl}/teachers/attendance/summary${month ? '?month=' + month : ''}`, { headers: noCache });
+  }
 
   // ── Fees
   getFees()               { return this.http.get<any[]>(`${this.apiUrl}/fees`, { headers: noCache }); }

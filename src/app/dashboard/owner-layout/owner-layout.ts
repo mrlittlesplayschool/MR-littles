@@ -58,7 +58,7 @@ export class OwnerLayoutComponent implements OnInit {
       { label: 'Enquiries',  route: '/dashboard/enquiries',  icon: ICONS.enquiries,  permission: 'enquiriesView' },
     ]},
     { title: 'Students', items: [
-      { label: 'New admission', route: '/dashboard/admission', icon: ICONS.admission, ownerOnly: true },
+      { label: 'New admission', route: '/dashboard/admission', icon: ICONS.admission, permission: 'admissionAdd' },
       { label: 'Students',      route: '/dashboard/students',  icon: ICONS.students,  permission: 'studentsView' },
       { label: 'Fees',          route: '/dashboard/fees',      icon: ICONS.fees,      permission: 'feesView' },
     ]},
@@ -71,12 +71,14 @@ export class OwnerLayoutComponent implements OnInit {
   ];
 
   visibleGroups: NavGroup[] = [];
+  canAdmit = this.isOwner;
 
   ngOnInit() {
     if (!this.isOwner) this.permissions.loadPermissions();
     this.visibleGroups = this.groups
       .map(g => ({ ...g, items: g.items.filter(i => this.canSee(i)) }))
       .filter(g => g.items.length);
+    this.canAdmit = this.isOwner || this.permissions.hasPermission('admissionAdd');
 
     this.updateTitle(this.router.url);
     this.router.events

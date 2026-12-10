@@ -55,8 +55,8 @@ export const routes: Routes = [
       },
       {
         path: 'admission',
-        canActivate: [roleGuard],
-        data: { role: 'owner' },
+        canActivate: [permissionGuard],
+        data: { permission: 'admissionAdd' },
         loadComponent: () => import('./dashboard/students/student-admission')
           .then(m => m.StudentAdmissionComponent)
       },

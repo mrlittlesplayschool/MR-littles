@@ -6,7 +6,10 @@
       <h1>Staff</h1>
       <p>Logins, classes, what each person can see, and monthly salaries.</p>
     </div>
-    <div class="ui-head-actions"><button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add teacher</button></div>
+    <div class="ui-head-actions">
+      <a class="ui-btn" routerLink="/dashboard/attendance" [queryParams]="{ who: 'staff' }">Staff attendance</a>
+      <button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add teacher</button>
+    </div>
   </header>
 
   <section class="ui-stats">
@@ -50,6 +53,11 @@
             <dt>Login</dt><dd class="ellip">{{ t.email }}</dd>
             <dt>Mobile</dt><dd>@if (t.phone) {<a [href]="'tel:' + t.phone">{{ t.phone }}</a>} @else {—}</dd>
             <dt>Salary</dt><dd>{{ Number(t.salary) ? rupees(t.salary) + ' / month' : 'Not set' }}</dd>
+            <dt>{{ thisMonthName }}</dt><dd>
+              @if (monthAttendance()[t.id]; as a) {
+                {{ a.present }} present@if (a.late) {<span> · {{ a.late }} late</span>}@if (a.absent) {<span class="bad"> · {{ a.absent }} absent</span>}@if (a.leave) {<span> · {{ a.leave }} leave</span>}
+              } @else { <span class="faint">No attendance marked</span> }
+            </dd>
           </dl>
           <div class="access">
             @for (a of accessSummary(t); track a) { <span class="chip">{{ a }}</span> } @empty { <span class="chip muted">Overview only</span> }
@@ -119,7 +127,7 @@
           </label>
         }
       </div>
-      <p class="note">New admissions, taking payments, prices, staff and expenses are always owner-only.</p>
+      <p class="note">Raising new bills, prices, staff, salaries and expenses are always owner-only.</p>
       @if (formError) { <div class="form-error" role="alert">{{ formError }}</div> }
     </div>
     <div class="ui-modal-foot">

@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
@@ -7,7 +8,8 @@ import { PermissionService } from '../../core/services/permission.service';
 import { UiService } from '../../core/services/ui.service';
 import { PROGRAMS, avatarColor, initials, programColor, todayISO } from '../../core/school';
 
-type Mark = '' | 'present' | 'late' | 'absent';
+type Mark = '' | 'present' | 'late' | 'absent' | 'leave';
+type Mode = 'children' | 'staff';
 
 interface Row {
   id: number;
@@ -29,15 +31,23 @@ export class AttendanceComponent implements OnInit {
   private auth = inject(AuthService);
   private perms = inject(PermissionService);
   private ui = inject(UiService);
+  private route = inject(ActivatedRoute);
 
-  readonly canEdit = this.auth.getUserRole() === 'owner' || this.perms.hasPermission('attendanceEdit');
+  readonly isOwner = this.auth.getUserRole() === 'owner';
+  readonly canEdit = this.isOwner || this.perms.hasPermission('attendanceEdit');
   programs: readonly string[] = PROGRAMS;
   initials = initials; avatarColor = avatarColor; programColor = programColor;
-  marks: { value: Mark; label: string; key: string }[] = [
+  private childMarks: { value: Mark; label: string; key: string }[] = [
     { value: 'present', label: 'Present', key: 'P' },
     { value: 'late',    label: 'Late',    key: 'L' },
     { value: 'absent',  label: 'Absent',  key: 'A' },
   ];
+  private staffMarks = [...this.childMarks, { value: 'leave' as Mark, label: 'Leave', key: 'Lv' }];
+
+  /** Children (students) or Staff (teachers — owner only). */
+  mode = signal<Mode>('children');
+  get marks() { return this.mode() === 'staff' ? this.staffMarks : this.childMarks; }
+  get who() { return this.mode() === 'staff' ? 'staff member' : 'student'; }
 
   today = todayISO();
   date = signal(todayISO());
@@ -64,10 +74,14 @@ export class AttendanceComponent implements OnInit {
   }
   get isSunday() { return new Date(this.date() + 'T00:00:00').getDay() === 0; }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    if (this.isOwner && this.route.snapshot.queryParamMap.get('who') === 'staff') this.mode.set('staff');
+    this.load();
+  }
 
   load() {
     this.loading.set(true);
+    if (this.mode() === 'staff') { this.loadStaff(); return; }
     forkJoin({ students: this.api.getStudents(), records: this.api.getAttendance(this.date()) }).subscribe({
       next: ({ students, records }) => {
         const byStudent = new Map(records.map((r: any) => [r.student_id, r.status as Mark]));
@@ -83,17 +97,43 @@ export class AttendanceComponent implements OnInit {
     });
   }
 
+  private loadStaff() {
+    forkJoin({ teachers: this.api.getTeachers(), records: this.api.getStaffAttendance(this.date()) }).subscribe({
+      next: ({ teachers, records }) => {
+        const byTeacher = new Map(records.map((r: any) => [r.teacher_id, r.status as Mark]));
+        this.rows.set(teachers.map((t: any) => {
+          const st = (byTeacher.get(t.id) || '') as Mark;
+          return { id: t.id, name: t.name, program: t.role || 'Staff', status: st, saved: st };
+        }));
+        this.loading.set(false);
+      },
+      error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load staff attendance.'); }
+    });
+  }
+
+  async switchMode(m: Mode) {
+    if (m === this.mode()) return;
+    if (!(await this.discardOk())) return;
+    this.mode.set(m);
+    this.program.set('');
+    this.search.set('');
+    this.rows.set([]);
+    this.load();
+  }
+
+  private async discardOk(): Promise<boolean> {
+    if (!this.dirty().length) return true;
+    return this.ui.confirm({
+      title: 'Discard unsaved marks?',
+      message: `You have ${this.dirty().length} unsaved change(s) for this day.`,
+      confirmLabel: 'Discard', danger: true,
+    });
+  }
+
   async changeDate(next: string) {
     if (!next || next === this.date()) return;
     if (next > this.today) { this.ui.error('You can’t mark attendance for a future date.'); return; }
-    if (this.dirty().length) {
-      const ok = await this.ui.confirm({
-        title: 'Discard unsaved marks?',
-        message: `You have ${this.dirty().length} unsaved change(s) for this day.`,
-        confirmLabel: 'Discard', danger: true,
-      });
-      if (!ok) return;
-    }
+    if (!(await this.discardOk())) return;
     this.date.set(next);
     this.load();
   }
@@ -124,13 +164,15 @@ export class AttendanceComponent implements OnInit {
       return;
     }
     this.saving.set(true);
-    const records = changed.map(r => ({ student_id: r.id, status: r.status, remark: '' }));
-    this.api.saveAttendance(this.date(), records).subscribe({
+    const req = this.mode() === 'staff'
+      ? this.api.saveStaffAttendance(this.date(), changed.map(r => ({ teacher_id: r.id, status: r.status })))
+      : this.api.saveAttendance(this.date(), changed.map(r => ({ student_id: r.id, status: r.status, remark: '' })));
+    req.subscribe({
       next: () => {
         this.saving.set(false);
         const savedIds = new Set(changed.map(r => r.id));
         this.rows.update(list => list.map(r => savedIds.has(r.id) ? { ...r, saved: r.status } : r));
-        this.ui.ok(`Attendance saved for ${changed.length} student${changed.length === 1 ? '' : 's'}.`);
+        this.ui.ok(`Attendance saved for ${changed.length} ${this.who}${changed.length === 1 ? '' : 's'}.`);
       },
       error: err => { this.saving.set(false); this.ui.errorFrom(err, 'Could not save attendance.'); }
     });

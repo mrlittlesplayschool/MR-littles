@@ -146,3 +146,16 @@
   .side, .top, .scrim { display: none !important; }
   .shell, .main, .content { display: block; height: auto; overflow: visible; padding: 0; background: #fff; }
 }
+
+// Logo in the sidebar
+.brand { flex-direction: column; align-items: flex-start; gap: 4px; }
+.brand { padding: 16px 16px 14px; }
+.brand .logo { display: block; width: 208px; max-width: 100%; height: auto; }
+.brand .portal { padding-left: 6px; font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ui-accent); }
+
+// Printing (e.g. the admission receipt): drop the sidebar and top bar
+@media print {
+  .side, .top, .scrim { display: none !important; }
+  .shell { display: block; height: auto; overflow: visible; background: #fff; }
+  .main, .content { display: block; height: auto; overflow: visible; padding: 0 !important; margin: 0 !important; }
+}

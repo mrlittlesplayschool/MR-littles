@@ -4,7 +4,14 @@
     <div>
       <div class="ui-eyebrow">Attendance</div>
       <h1>{{ dateLabel }}</h1>
-      <p>@if (canEdit) {Tap P, L or A for each child, then save.} @else {You can view attendance. Ask the owner if you need to mark it.}</p>
+      <p>@if (mode() === 'staff') {Mark each staff member, then save.}
+         @else if (canEdit) {Tap P, L or A for each child, then save.} @else {You can view attendance. Ask the owner if you need to mark it.}</p>
+      @if (isOwner) {
+        <div class="ui-seg mode" role="tablist" aria-label="Whose attendance">
+          <button type="button" role="tab" [class.on]="mode() === 'children'" [attr.aria-selected]="mode() === 'children'" (click)="switchMode('children')">Children</button>
+          <button type="button" role="tab" [class.on]="mode() === 'staff'" [attr.aria-selected]="mode() === 'staff'" (click)="switchMode('staff')">Staff</button>
+        </div>
+      }
     </div>
     <div class="ui-head-actions daynav">
       <button type="button" class="ui-btn ui-btn--icon" (click)="shift(-1)" aria-label="Previous day">‹</button>
@@ -18,6 +25,9 @@
     <div class="ui-stat" style="--c:#1f9a55"><div class="ui-stat-label">Present</div><div class="ui-stat-value">{{ count('present') }}</div></div>
     <div class="ui-stat" style="--c:#b7791f"><div class="ui-stat-label">Late</div><div class="ui-stat-value">{{ count('late') }}</div></div>
     <div class="ui-stat" style="--c:#c2410c"><div class="ui-stat-label">Absent</div><div class="ui-stat-value">{{ count('absent') }}</div></div>
+    @if (mode() === 'staff') {
+      <div class="ui-stat" style="--c:#6b5bd2"><div class="ui-stat-label">On leave</div><div class="ui-stat-value">{{ count('leave') }}</div></div>
+    }
     <div class="ui-stat" style="--c:#9a9eab"><div class="ui-stat-label">Not marked</div><div class="ui-stat-value">{{ count('') }}</div></div>
   </section>
 
@@ -27,6 +37,7 @@
 
   <section class="ui-card ui-card--flush">
     <div class="ui-toolbar">
+      @if (mode() === 'children') {
       <div class="ui-seg" aria-label="Program">
         <button type="button" [class.on]="!program()" (click)="program.set('')">All <span class="n">{{ countFor('') }}</span></button>
         @for (p of programs; track p) {
@@ -35,9 +46,10 @@
           </button>
         }
       </div>
+      }
       <label class="ui-search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input class="ui-input" type="search" placeholder="Find a child" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Find a child">
+        <input class="ui-input" type="search" [placeholder]="mode() === 'staff' ? 'Find a staff member' : 'Find a child'" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search">
       </label>
       @if (canEdit) {
         <button type="button" class="ui-btn ui-btn--sm" (click)="markRest('present')" [disabled]="loading()">Mark the rest present</button>
@@ -47,9 +59,13 @@
     @if (loading()) {
       <div class="pad">@for (i of [1,2,3,4,5]; track i) { <i class="ui-skel"></i> }</div>
     } @else if (!rows().length) {
-      <div class="ui-empty"><div class="ic">🎒</div><b>No active students</b><p>Students appear here once they're admitted.</p></div>
+      @if (mode() === 'staff') {
+        <div class="ui-empty"><div class="ic">👩‍🏫</div><b>No staff yet</b><p>Add teachers on the Teachers page to mark their attendance.</p></div>
+      } @else {
+        <div class="ui-empty"><div class="ic">🎒</div><b>No active students</b><p>Students appear here once they're admitted.</p></div>
+      }
     } @else if (!visible().length) {
-      <div class="ui-empty"><b>No one matches</b><p>Try another program or search.</p></div>
+      <div class="ui-empty"><b>No one matches</b><p>Try another search{{ mode() === 'children' ? ' or program' : '' }}.</p></div>
     } @else {
       <ul class="list">
         @for (r of visible(); track r.id) {

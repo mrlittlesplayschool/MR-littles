@@ -8,6 +8,8 @@
   b { font-size: 1rem; } small { color: var(--ui-muted); font-size: .8rem; } }
 .ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 .ui-dl dd a { color: var(--ui-info); text-decoration: none; }
+.ui-dl dd .bad { color: var(--ui-due); }
+.ui-dl dd .faint { color: var(--ui-faint); }
 .access { display: flex; flex-wrap: wrap; gap: 5px; }
 .chip { font-size: .72rem; padding: 3px 8px; border-radius: 7px; background: var(--ui-line-2); color: var(--ui-muted);
   &.muted { color: var(--ui-faint); } }

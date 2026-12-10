@@ -93,7 +93,7 @@
                 </td>
                 <td><span class="ui-badge" [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></td>
                 <td class="actions" (click)="$event.stopPropagation()">
-                  @if (isOwner && f.balance > 0) {
+                  @if (canCollect && f.balance > 0) {
                     <button type="button" class="ui-btn ui-btn--sm ui-btn--ok" (click)="openCollect(f)">Collect</button>
                   }
                 </td>
@@ -161,7 +161,7 @@
       @if (f.balance > 0 && whatsappLink(f); as wa) {
         <a class="ui-btn" [href]="wa" target="_blank" rel="noopener">WhatsApp reminder</a>
       }
-      @if (isOwner && f.balance > 0) {
+      @if (canCollect && f.balance > 0) {
         <button type="button" class="ui-btn ui-btn--ok" (click)="openCollect(f)">Collect</button>
       }
     </div>

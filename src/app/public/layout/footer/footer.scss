@@ -329,3 +329,6 @@
     gap: 8px;
   }
 }
+
+.f-logo-img { display: block; width: 200px; height: auto; transition: transform .25s; }
+.f-logo:hover .f-logo-img { transform: rotate(-2deg) scale(1.04); }

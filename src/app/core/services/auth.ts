@@ -75,10 +75,29 @@ export class AuthService {
     this.router.navigate(['/dashboard/overview']);
   }
 
+  /**
+   * Fetches the teacher's current permissions from the server, so switches
+   * the owner changed apply on the next page load. Runs once per app load.
+   */
+  private refreshed = false;
+  async refreshPermissions(): Promise<void> {
+    if (this.refreshed || this.getUserRole() !== 'teacher') return;
+    try {
+      const res: any = await firstValueFrom(this.http.get(`${this.apiUrl}/auth/me`));
+      const user = { ...this.getUser()!, ...res.user };
+      localStorage.setItem('ml_auth_user', JSON.stringify(user));
+      this.permissionService.savePermissions(res.user.permissions || {});
+      this.refreshed = true;
+    } catch {
+      // Offline or server down: keep the permissions saved at sign-in.
+    }
+  }
+
   // ── Logout ─────────────────────────────────────
   logout(): void {
     localStorage.removeItem('ml_token');
     localStorage.removeItem('ml_auth_user');
+    this.refreshed = false;
     this.permissionService.clearPermissions();
     // Navigation handled by the calling component
   }

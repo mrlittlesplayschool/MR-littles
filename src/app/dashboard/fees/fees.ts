@@ -5,6 +5,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
+import { PermissionService } from '../../core/services/permission.service';
 import { UiService } from '../../core/services/ui.service';
 import {
   PROGRAMS, avatarColor, cleanPhone, downloadCsv, initials, niceDate, programColor, rupees, rupeesShort, todayISO,
@@ -31,11 +32,13 @@ export class FeesComponent implements OnInit {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
   private auth = inject(AuthService);
+  private perms = inject(PermissionService);
   private ui = inject(UiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  readonly isOwner = this.auth.getUserRole() === 'owner';   // only the owner can take money or raise bills (API rule)
+  readonly isOwner = this.auth.getUserRole() === 'owner';   // only the owner raises or deletes bills (API rule)
+  readonly canCollect = this.isOwner || this.perms.hasPermission('feesCollect');
   programs: readonly string[] = PROGRAMS;
   methods = METHODS;
   billItems = BILL_ITEMS;
@@ -132,7 +135,7 @@ export class FeesComponent implements OnInit {
   whatsappLink(f: any) {
     const phone = cleanPhone(f.phone);
     if (phone.length !== 10) return null;
-    const text = `Hello ${f.parent_name || ''}, this is Mr. Littles Playschool. ` +
+    const text = `Hello ${f.parent_name || ''}, this is MR. Littles Playschool. ` +
       `A reminder that ${rupees(f.balance)} is due for ${f.student_name} (${f.label}${f.month ? ', ' + f.month : ''})` +
       `${f.due ? ', due on ' + niceDate(f.due) : ''}. Thank you!`;
     return `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;

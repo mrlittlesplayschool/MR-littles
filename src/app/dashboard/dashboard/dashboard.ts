@@ -29,6 +29,8 @@ export class DashboardComponent implements OnInit {
   readonly isOwner = this.auth.getUserRole() === 'owner';
   readonly firstName = (this.auth.getUser()?.name || '').split(' ')[0] || (this.isOwner ? 'there' : 'teacher');
   readonly can = (p: string) => this.isOwner || this.perms.hasPermission(p);
+  readonly canAdmit = this.can('admissionAdd');
+  readonly canCollect = this.can('feesCollect');
 
   loading = signal(true);
   students = signal<any[]>([]);

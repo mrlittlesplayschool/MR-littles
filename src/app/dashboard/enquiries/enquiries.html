@@ -64,7 +64,7 @@
                   @if (!['New','Contacted','Visit Scheduled','Visited','Converted','Not Interested'].includes(e.status)) { <option [value]="e.status">{{ e.status }}</option> }
                 </select>
               }
-              @if (isOwner && e.status !== 'Converted') {
+              @if (canAdmit && e.status !== 'Converted') {
                 <button type="button" class="ui-btn ui-btn--sm ui-btn--primary" (click)="admit(e)">Admit</button>
               }
               @if (canEdit) {

@@ -349,7 +349,10 @@ export class StudentAdmissionComponent implements OnInit {
         this.saving.set(false);
         this.receiptData = {
           ...studentPayload,
-          admissionDate: new Date().toLocaleDateString('en-IN'),
+          admissionDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+          dueDate: new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+          dobLabel: studentPayload.dob
+            ? new Date(studentPayload.dob + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
           id: response.data?.student?.id || 'NEW'
         };
         this.showReceipt.set(true);
