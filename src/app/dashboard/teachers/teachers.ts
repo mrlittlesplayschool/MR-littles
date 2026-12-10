@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { PROGRAMS, avatarColor, cleanPhone, initials, isMobile, programColor, rupees } from '../../core/school';
+import { NotifyResultComponent, NotifyResult } from '../../shared/notify-result/notify-result';
 
 /**
  * Access a teacher can be given. Each switch is checked by the API too.
@@ -34,7 +35,7 @@ function emptyPermissions(): Record<string, boolean> {
 @Component({
   selector: 'app-teachers',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [NotifyResultComponent, FormsModule, RouterLink],
   templateUrl: './teachers.html',
   styleUrl: './teachers.scss'
 })
@@ -82,6 +83,9 @@ export class TeachersComponent implements OnInit {
     });
   }
 
+  /** Shown after a salary is marked paid: email result + WhatsApp button. */
+  salaryResult = signal<{ name: string; amount: number; notify: NotifyResult | null } | null>(null);
+
   async markPaid(t: any) {
     const ok = await this.ui.confirm({
       title: `Mark ${t.name}'s salary as paid?`,
@@ -90,7 +94,10 @@ export class TeachersComponent implements OnInit {
     });
     if (!ok) return;
     this.api.updateSalary(t.id, this.thisMonth).subscribe({
-      next: () => { this.teachers.update(l => l.map(x => x.id === t.id ? { ...x, salary_status: 'Paid', salary_month: this.thisMonth } : x)); this.ui.ok('Salary recorded.'); },
+      next: (res: any) => {
+        this.teachers.update(l => l.map(x => x.id === t.id ? { ...x, salary_status: 'Paid', salary_month: this.thisMonth } : x));
+        this.salaryResult.set({ name: t.name, amount: Number(t.salary), notify: res?.notify || null });
+      },
       error: err => this.ui.errorFrom(err, 'Could not record the salary.')
     });
   }

@@ -6,6 +6,8 @@ import { ApiService } from '../../core/services/api.service';
 import { UiService } from '../../core/services/ui.service';
 import { todayISO } from '../../core/school';
 import { DateField } from '../../shared/date-field/date-field';
+import { NotifyResultComponent, NotifyResult } from '../../shared/notify-result/notify-result';
+import { studentCode } from '../../shared/student-id';
 
 interface PaymentItem {
   name: string;
@@ -23,7 +25,7 @@ interface DaycareOption {
 @Component({
   selector: 'app-student-admission',
   standalone: true,
-  imports: [DateField, CommonModule, FormsModule],
+  imports: [NotifyResultComponent, DateField, CommonModule, FormsModule],
   templateUrl: './student-admission.html',
   styleUrl: './student-admission.scss'
 })
@@ -77,10 +79,15 @@ export class StudentAdmissionComponent implements OnInit {
     address: '',
     phone: '',
     emergencyPhone: '',
+    parentEmail: '',
     program: '',
     year: '2027',
     term: 'Term 1 (JAN - APRIL)',
   };
+
+  /** Email result + WhatsApp link for the receipt, shown after admission. */
+  receiptNotify = signal<NotifyResult | null>(null);
+  readonly studentCode = studentCode;
 
   calculatedAge = '';
 
@@ -242,7 +249,7 @@ export class StudentAdmissionComponent implements OnInit {
 
   get parentStepDone(): boolean {
     return !!(this.studentData.parentName.trim() && this.studentData.phone.trim()
-              && this.studentData.emergencyPhone.trim());
+              && this.studentData.emergencyPhone.trim() && this.studentData.parentEmail.trim());
   }
 
   get feeStepDone(): boolean {
@@ -268,6 +275,16 @@ export class StudentAdmissionComponent implements OnInit {
 
     if (!this.studentData.phone.trim()) {
       this.ui.error('Parent phone number is required');
+      return false;
+    }
+
+    const email = this.studentData.parentEmail.trim();
+    if (!email) {
+      this.ui.error('Parent email is required');
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+      this.ui.error('That parent email address doesn\'t look right');
       return false;
     }
 
@@ -329,6 +346,7 @@ export class StudentAdmissionComponent implements OnInit {
       parent_name: this.studentData.parentName.trim(),
       phone: this.studentData.phone.trim(),
       emergency_phone: this.studentData.emergencyPhone.trim(),
+      parent_email: this.studentData.parentEmail.trim(),
       age: this.calculatedAge, // Send calculated age
       dob: this.studentData.dob,
       address: this.studentData.address.trim(),
@@ -350,6 +368,7 @@ export class StudentAdmissionComponent implements OnInit {
     this.api.createStudent(studentPayload).subscribe({
       next: (response: any) => {
         this.saving.set(false);
+        this.receiptNotify.set(response.notify || null);
         this.receiptData = {
           ...studentPayload,
           admissionDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -378,6 +397,7 @@ export class StudentAdmissionComponent implements OnInit {
 
   closeReceipt() {
     this.showReceipt.set(false);
+    this.receiptNotify.set(null);
     this.resetForm();
   }
 
@@ -389,6 +409,7 @@ export class StudentAdmissionComponent implements OnInit {
       address: '',
       phone: '',
       emergencyPhone: '',
+      parentEmail: '',
       program: '',
       year: '2027',
       term: 'Term 1 (JAN - APRIL)',

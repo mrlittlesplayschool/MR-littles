@@ -136,3 +136,20 @@
     </div>
   </form>
 }
+
+<!-- ═══ Salary paid: tell the teacher ═══ -->
+@if (salaryResult(); as r) {
+  <div class="ui-backdrop" (click)="salaryResult.set(null)"></div>
+  <div class="ui-modal paid" role="dialog" aria-modal="true" aria-label="Salary paid">
+    <div class="ui-modal-head">
+      <div><h2>Salary paid ✓</h2><p>{{ rupees(r.amount) }} to {{ r.name }} for {{ thisMonth }}. It's also added to Expenses.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="salaryResult.set(null)" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      @if (r.notify) { <app-notify-result [notify]="r.notify" who="message" thing="Salary message" /> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--primary" (click)="salaryResult.set(null)">Done</button>
+    </div>
+  </div>
+}

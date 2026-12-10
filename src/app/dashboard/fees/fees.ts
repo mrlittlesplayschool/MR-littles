@@ -11,6 +11,7 @@ import {
   PROGRAMS, avatarColor, cleanPhone, downloadCsv, initials, niceDate, programColor, rupees, rupeesShort, todayISO,
 } from '../../core/school';
 import { DateField } from '../../shared/date-field/date-field';
+import { NotifyResultComponent, NotifyResult } from '../../shared/notify-result/notify-result';
 
 type View = '' | 'due' | 'overdue' | 'paid';
 
@@ -25,7 +26,7 @@ const BILL_ITEMS = [
 @Component({
   selector: 'app-fees',
   standalone: true,
-  imports: [DateField, FormsModule, RouterLink],
+  imports: [NotifyResultComponent, DateField, FormsModule, RouterLink],
   templateUrl: './fees.html',
   styleUrl: './fees.scss'
 })
@@ -155,11 +156,23 @@ export class FeesComponent implements OnInit {
     });
   }
 
+  /** Email one payment's receipt again. */
+  emailing = signal<number | null>(null);
+  emailAgain(p: any) {
+    this.emailing.set(p.id);
+    this.api.emailReceipt(p.id).subscribe({
+      next: r => { this.emailing.set(null); this.ui.ok(`Receipt emailed to ${r.to}.`); },
+      error: err => { this.emailing.set(null); this.ui.errorFrom(err, 'Could not send the email.'); },
+    });
+  }
+
   // ── Collect payment ──────────────────────────────
   collecting = signal<any | null>(null);
   pay = { amount: 0, method: 'Cash', receipt: '', notes: '' };
   payError = '';
   savingPay = false;
+  /** Shown after a payment: email result + WhatsApp receipt button. */
+  paidResult = signal<{ name: string; amount: number; notify: NotifyResult | null } | null>(null);
 
   openCollect(f: any) {
     this.pay = { amount: f.balance, method: 'Cash', receipt: '', notes: '' };
@@ -182,7 +195,7 @@ export class FeesComponent implements OnInit {
         this.collecting.set(null);
         this.bills.update(list => list.map(b => b.id === f.id ? { ...b, ...res.data } : b));
         if (this.selected()?.id === f.id) this.openBill(this.rows().find(b => b.id === f.id));
-        this.ui.ok(`${rupees(amount)} received from ${f.student_name}.`);
+        this.paidResult.set({ name: f.student_name, amount, notify: res.notify || null });
       },
       error: err => { this.savingPay = false; this.payError = err?.error?.error || 'Could not record the payment.'; this.cdr.markForCheck(); }
     });

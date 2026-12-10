@@ -30,6 +30,11 @@
        & + li { border-top: 1px solid var(--ui-line-2); } }
   b { display: block; } small { display: block; color: var(--ui-muted); font-size: .76rem; }
   .right { text-align: right; }
+  li { flex-wrap: wrap; }
+  .send { flex-basis: 100%; display: flex; gap: 6px; justify-content: flex-end; }
+  .send:empty { display: none; }
+  .wa { background: #1fa855; border-color: transparent; color: #fff; text-decoration: none; }
+  .wa:hover { background: #178a45; color: #fff; }
 }
 .ui-drawer .ui-modal-foot { flex-wrap: wrap; }
 
@@ -52,3 +57,6 @@
 .status-xs { margin-top: 6px; text-align: right; }
 @media (max-width: 520px) { .ui-progress.mini { width: 64px; } .status-xs { display: block !important; } }
 .nowrap { white-space: nowrap; }
+
+.ui-modal.paid { width: min(440px, 100vw); }
+.ui-modal.paid app-notify-result ::ng-deep .nr-wa { width: 100%; }

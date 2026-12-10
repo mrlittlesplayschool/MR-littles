@@ -37,3 +37,9 @@
   b { display: block; } small { color: var(--ui-muted); font-size: .76rem; }
 }
 .spacer { flex: 1; }
+
+.opt { font-weight: 400; color: var(--ui-faint); font-size: .76rem; margin-left: 4px; }
+
+/* Office-only student ID (MR00007) */
+.sid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; font-weight: 600; letter-spacing: .02em; color: var(--ui-ink-2, #5b6070); }
+.ui-who p .sid { margin-right: 6px; padding: 2px 7px; border-radius: 6px; background: var(--ui-soft, #f3f1ec); }

@@ -148,6 +148,15 @@
               <span><b>{{ rupees(p.amount) }}</b>
                 <small>{{ p.method || 'Payment' }}{{ p.receipt_number ? ' · #' + p.receipt_number : '' }}{{ p.notes ? ' · ' + p.notes : '' }}</small></span>
               <span class="right"><span>{{ niceDate(p.paid_on) }}</span><small>{{ p.received_by_name || '' }}</small></span>
+              <span class="send">
+                @if (p.whatsapp_url) {
+                  <a class="ui-btn ui-btn--sm wa" [href]="p.whatsapp_url" target="_blank" rel="noopener">WhatsApp receipt</a>
+                }
+                @if (canCollect && p.parent_email) {
+                  <button type="button" class="ui-btn ui-btn--sm" [disabled]="emailing() === p.id" (click)="emailAgain(p)">
+                    {{ emailing() === p.id ? 'Sending…' : 'Email receipt' }}</button>
+                }
+              </span>
             </li>
           }
         </ul>
@@ -209,6 +218,24 @@
       <button type="submit" class="ui-btn ui-btn--ok" [disabled]="savingPay">{{ savingPay ? 'Saving…' : 'Record ' + rupees(pay.amount) }}</button>
     </div>
   </form>
+}
+
+<!-- ═══ Payment recorded: send the receipt ═══ -->
+@if (paidResult(); as r) {
+  <div class="ui-backdrop top" (click)="paidResult.set(null)"></div>
+  <div class="ui-modal top paid" role="dialog" aria-modal="true" aria-label="Payment recorded">
+    <div class="ui-modal-head">
+      <div><h2>{{ rupees(r.amount) }} received ✓</h2><p>From {{ r.name }}. Send the parent their receipt.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="paidResult.set(null)" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      @if (r.notify) { <app-notify-result [notify]="r.notify" who="receipt" /> }
+      @else { <p class="muted">The payment is saved.</p> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--primary" (click)="paidResult.set(null)">Done</button>
+    </div>
+  </div>
 }
 
 <!-- ═══ Raise a bill ═══ -->

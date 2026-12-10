@@ -10,6 +10,7 @@ import {
   programColor, rupees, todayISO,
 } from '../../core/school';
 import { DateField } from '../../shared/date-field/date-field';
+import { studentCode } from '../../shared/student-id';
 
 const STATUSES = ['Active', 'Inactive', 'Graduated', 'Withdrawn'];
 
@@ -52,6 +53,7 @@ export class StudentsComponent implements OnInit {
 
   // filters
   search = signal('');
+  readonly studentCode = studentCode;
   program = signal('');
   feeFilter = signal<'' | 'due' | 'paid'>('');
   showLeft = signal(false);
@@ -65,7 +67,7 @@ export class StudentsComponent implements OnInit {
       if (this.feeFilter() === 'due' && !(Number(s.remaining) > 0)) return false;
       if (this.feeFilter() === 'paid' && Number(s.remaining) > 0) return false;
       if (!q) return true;
-      return [s.name, s.parent_name, s.phone, s.emergency_phone].some(v => (v || '').toLowerCase().includes(q));
+      return [s.name, studentCode(s.id), s.parent_name, s.phone, s.emergency_phone].some(v => (v || '').toLowerCase().includes(q));
     });
   });
 
@@ -141,6 +143,7 @@ export class StudentsComponent implements OnInit {
       parent_name: s.parent_name || '',
       phone: s.phone || '',
       emergency_phone: s.emergency_phone || '',
+      parent_email: s.parent_email || '',
       address: s.address || '',
       status: s.status || 'Active',
     };
@@ -154,6 +157,8 @@ export class StudentsComponent implements OnInit {
     if (!this.form.parent_name.trim()) e['parent_name'] = 'Enter a parent’s name.';
     if (!isMobile(this.form.phone)) e['phone'] = 'Enter a 10-digit mobile number.';
     if (this.form.emergency_phone && !isMobile(this.form.emergency_phone)) e['emergency_phone'] = 'Enter a 10-digit mobile number.';
+    if (!this.form.parent_email.trim()) e['parent_email'] = 'Enter the parent’s email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(this.form.parent_email.trim())) e['parent_email'] = 'That email address doesn’t look right.';
     this.errors = e;
     return !Object.keys(e).length;
   }
@@ -167,6 +172,7 @@ export class StudentsComponent implements OnInit {
       parent_name: this.form.parent_name.trim(),
       phone: cleanPhone(this.form.phone),
       emergency_phone: cleanPhone(this.form.emergency_phone),
+      parent_email: this.form.parent_email.trim(),
       address: this.form.address.trim(),
       dob: this.form.dob || null,
     };

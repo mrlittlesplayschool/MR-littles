@@ -784,3 +784,17 @@ $c-yellow: #f6c933; $c-red: #c8102e; $c-blue: #2f8fe8; $c-green: #6cb83a; $c-pin
   .r-stripe--bottom { margin-top: 14px; }
   .receipt, .receipt * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+// Parent email is optional
+.opt { font-weight: 400; color: $muted; font-size: .78rem; margin-left: 4px; }
+input[type='email'] {
+  width: 100%; box-sizing: border-box; padding: 11px 14px; font: inherit; font-size: 0.95rem;
+  color: $text; background: $field; border: 1px solid $line; border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  &:focus { outline: none; background: #fff; border-color: $accent; box-shadow: 0 0 0 4px rgba(232, 130, 12, 0.12); }
+}
+// After admission: email result + WhatsApp button
+.notify-box {
+  margin-top: 20px; padding: 18px 20px; border-radius: 16px; background: #fff; border: 1px solid $line;
+  h3 { margin: 0 0 12px; font-size: 1rem; }
+}

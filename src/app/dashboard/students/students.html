@@ -16,7 +16,7 @@
     <div class="ui-toolbar">
       <label class="ui-search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input class="ui-input" type="search" placeholder="Search name, parent or phone"
+        <input class="ui-input" type="search" placeholder="Search name, ID, parent or phone"
                [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search students">
       </label>
       <select class="ui-select" [ngModel]="feeFilter()" (ngModelChange)="feeFilter.set($event)" aria-label="Fee filter">
@@ -66,7 +66,7 @@
                 <td>
                   <div class="ui-who">
                     <span class="ui-avatar" [style.--c]="avatarColor(s.name)">{{ initials(s.name) }}</span>
-                    <span><b>{{ s.name }}</b><small>{{ age(s) || '—' }}@if (s.status && s.status !== 'Active') { · {{ s.status }} }</small></span>
+                    <span><b>{{ s.name }}</b><small><span class="sid">{{ studentCode(s.id) }}</span> · {{ age(s) || '—' }}@if (s.status && s.status !== 'Active') { · {{ s.status }} }</small></span>
                   </div>
                 </td>
                 <td class="ui-hide-sm"><span class="ui-tag" [style.--c]="programColor(s.program)">{{ s.program }}</span></td>
@@ -105,7 +105,8 @@
         <span class="ui-avatar ui-avatar--lg" [style.--c]="avatarColor(s.name)">{{ initials(s.name) }}</span>
         <span>
           <h2>{{ editing ? 'Edit details' : s.name }}</h2>
-          <p><span class="ui-tag" [style.--c]="programColor(s.program)">{{ s.program }}</span>
+          <p><span class="sid">{{ studentCode(s.id) }}</span>
+             <span class="ui-tag" [style.--c]="programColor(s.program)">{{ s.program }}</span>
              @if (s.status && s.status !== 'Active') { <span class="ui-badge">{{ s.status }}</span> }</p>
         </span>
       </div>
@@ -138,6 +139,7 @@
           <dt>Name</dt><dd>{{ s.parent_name || '—' }}</dd>
           <dt>Mobile</dt><dd>@if (s.phone) {<a [href]="'tel:' + s.phone">{{ s.phone }}</a>} @else {—}</dd>
           <dt>Emergency</dt><dd>@if (s.emergency_phone) {<a [href]="'tel:' + s.emergency_phone">{{ s.emergency_phone }}</a>} @else {—}</dd>
+          <dt>Email</dt><dd>@if (s.parent_email) {<a [href]="'mailto:' + s.parent_email">{{ s.parent_email }}</a>} @else {—}</dd>
           <dt>Address</dt><dd>{{ s.address || '—' }}</dd>
         </dl>
 
@@ -191,6 +193,10 @@
           <label class="ui-field"><span>Emergency contact</span>
             <input class="ui-input" name="ephone" inputmode="numeric" maxlength="14" [(ngModel)]="form.emergency_phone" [class.invalid]="errors['emergency_phone']">
             @if (errors['emergency_phone']) { <span class="err">{{ errors['emergency_phone'] }}</span> }
+          </label>
+          <label class="ui-field span-2"><span>Parent email <i class="req">*</i></span>
+            <input class="ui-input" type="email" inputmode="email" name="pemail" [(ngModel)]="form.parent_email" placeholder="parent@gmail.com" [class.invalid]="errors['parent_email']">
+            @if (errors['parent_email']) { <span class="err">{{ errors['parent_email'] }}</span> }
           </label>
           <label class="ui-field span-2"><span>Address</span>
             <textarea class="ui-textarea" name="address" rows="2" [(ngModel)]="form.address"></textarea>

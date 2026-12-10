@@ -25,3 +25,6 @@
 .note { margin: 14px 0 0; font-size: .8rem; color: var(--ui-faint); }
 .form-error { margin-top: 14px; padding: 10px 14px; border-radius: 11px; background: var(--ui-due-bg); color: var(--ui-due); font-size: .86rem; }
 @media (max-width: 640px) { .perms { grid-template-columns: 1fr; } }
+
+.ui-modal.paid { width: min(440px, 100vw); }
+.ui-modal.paid app-notify-result ::ng-deep .nr-wa { width: 100%; }

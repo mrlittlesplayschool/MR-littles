@@ -101,6 +101,11 @@
             </label>
 
             <label class="field span-2">
+              <span class="field-label">Parent email <em>*</em> <small class="opt">the welcome email and fee receipts go here</small></span>
+              <input type="email" inputmode="email" autocomplete="email" [(ngModel)]="studentData.parentEmail" placeholder="parent@gmail.com" />
+            </label>
+
+            <label class="field span-2">
               <span class="field-label">Home address</span>
               <textarea [(ngModel)]="studentData.address" placeholder="House no., street, area" rows="2"></textarea>
             </label>
@@ -178,6 +183,7 @@
             <div><dt>Session</dt><dd>{{ studentData.year }} · {{ studentData.term }}</dd></div>
             <div><dt>Parent</dt><dd>{{ studentData.parentName.trim() || '—' }}</dd></div>
             <div><dt>Mobile</dt><dd>{{ studentData.phone || '—' }}</dd></div>
+            @if (studentData.parentEmail.trim()) { <div><dt>Email</dt><dd>{{ studentData.parentEmail.trim() }}</dd></div> }
           </dl>
 
           <div class="breakdown" *ngIf="studentData.program">
@@ -221,7 +227,7 @@
       <span class="success-icon" aria-hidden="true">✓</span>
       <div>
         <strong>{{ receiptData.name }} is admitted</strong>
-        <span>Student no. {{ receiptData.id }} · print the receipt for the parent</span>
+        <span>Student ID {{ studentCode(receiptData.id) }} · print the receipt for the parent</span>
       </div>
     </div>
 
@@ -232,7 +238,6 @@
         <img class="r-logo" src="assets/logo-print.png" alt="MR.Littles Playschool" width="1535" height="503">
         <div class="r-doc">
           <span class="r-tag">Admission receipt</span>
-          <strong>No. {{ receiptData.id }}</strong>
           <small>{{ receiptData.admissionDate }}</small>
         </div>
       </header>
@@ -262,6 +267,7 @@
             <div><dt>Name</dt><dd>{{ receiptData.parent_name }}</dd></div>
             <div><dt>Mobile</dt><dd>{{ receiptData.phone }}</dd></div>
             <div *ngIf="receiptData.emergency_phone"><dt>Emergency</dt><dd>{{ receiptData.emergency_phone }}</dd></div>
+            <div *ngIf="receiptData.parent_email"><dt>Email</dt><dd>{{ receiptData.parent_email }}</dd></div>
             <div *ngIf="receiptData.address"><dt>Address</dt><dd>{{ receiptData.address }}</dd></div>
           </dl>
         </section>
@@ -322,6 +328,13 @@
       </footer>
       <div class="r-stripe r-stripe--bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </article>
+
+    @if (receiptNotify()) {
+      <div class="notify-box no-print">
+        <h3>Welcome message for the parent</h3>
+        <app-notify-result [notify]="receiptNotify()" who="welcome" thing="Welcome email with the full receipt" />
+      </div>
+    }
 
     <div class="receipt-actions no-print">
       <button class="btn-primary" (click)="printReceipt()">Print receipt</button>

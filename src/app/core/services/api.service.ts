@@ -59,6 +59,7 @@ export class ApiService {
   getTeachers()            { return this.http.get<any[]>(`${this.apiUrl}/teachers`, { headers: noCache }); }
   createTeacher(data: any) { return this.http.post<any>(`${this.apiUrl}/teachers`, data); }
   updateTeacher(id: number, data: any) { return this.http.put<any>(`${this.apiUrl}/teachers/${id}`, data); }
+  emailReceipt(paymentId: number) { return this.http.post<any>(`${this.apiUrl}/fees/payments/${paymentId}/email`, {}); }
   updateSalary(id: number, salary_month: string) {
     return this.http.put<any>(`${this.apiUrl}/teachers/${id}/salary`, { salary_month });
   }
