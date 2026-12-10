@@ -293,7 +293,7 @@ export class StudentAdmissionComponent {
         this.receiptData = {
           ...studentPayload,
           admissionDate: new Date().toLocaleDateString('en-IN'),
-          id: response.data?.id || 'NEW'
+          id: response.data?.student?.id || 'NEW'
         };
         this.showReceipt.set(true);
       },

@@ -6,6 +6,7 @@ import { forkJoin, catchError, of, timeout } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
 import { DatepickerComponent } from '../../shared/datepicker/Datepicker.component';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-dashboard',
@@ -68,7 +69,7 @@ async loadAll() {
 
   const today   = new Date().toISOString().split('T')[0];
   const token   = localStorage.getItem('ml_token');
-  const base    = 'https://mr-littles-api-production.up.railway.app/api';
+  const base    = environment.apiUrl;
   
   console.log('🔄 Loading dashboard data...');
   console.log('📅 Date:', today);

@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
 
 @Component({
   selector: 'app-home',
@@ -10,6 +11,8 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './home.scss'
 })
 export class HomeComponent {
+  private api = inject(ApiService);
+  sendingEnquiry = false;
 
   /* ── Smooth scroll helper (used by buttons inside this page) ── */
   scrollToSection(sectionId: string): void {
@@ -165,9 +168,30 @@ export class HomeComponent {
   ];
 
   submitEnquiry(): void {
-    if (!this.enquiry.parentName || !this.enquiry.phone) return;
-    // TODO: Wire to EnquiryService
-    alert(`Thank you, ${this.enquiry.parentName}! We'll contact you within 24 hours.`);
-    this.enquiry = { parentName: '', phone: '', childName: '', age: '', program: '', message: '' };
+    if (this.sendingEnquiry) return;
+    if (!this.enquiry.parentName.trim() || !this.enquiry.phone.trim()) {
+      alert('Please enter your name and phone number.');
+      return;
+    }
+
+    this.sendingEnquiry = true;
+    this.api.submitPublicEnquiry({
+      parent_name: this.enquiry.parentName,
+      phone:       this.enquiry.phone,
+      child_name:  this.enquiry.childName,
+      child_age:   this.enquiry.age,
+      program:     this.enquiry.program,
+      message:     this.enquiry.message,
+    }).subscribe({
+      next: () => {
+        this.sendingEnquiry = false;
+        alert(`Thank you, ${this.enquiry.parentName}! We'll contact you within 24 hours.`);
+        this.enquiry = { parentName: '', phone: '', childName: '', age: '', program: '', message: '' };
+      },
+      error: (err) => {
+        this.sendingEnquiry = false;
+        alert(err?.error?.error || 'Sorry, we could not send your enquiry. Please call us instead.');
+      }
+    });
   }
 }

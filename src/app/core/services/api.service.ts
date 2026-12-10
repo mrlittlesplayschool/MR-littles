@@ -51,6 +51,8 @@ export class ApiService {
   // ── Enquiries
   getEnquiries()           { return this.http.get<any[]>(`${this.apiUrl}/enquiries`, { headers: noCache }); }
   createEnquiry(data: any) { return this.http.post<any>(`${this.apiUrl}/enquiries`, data); }
+  /** Public website form — no login needed. */
+  submitPublicEnquiry(data: any) { return this.http.post<any>(`${this.apiUrl}/enquiries/public`, data); }
   updateEnquiryStatus(id: number, status: string) {
     return this.http.patch<any>(`${this.apiUrl}/enquiries/${id}/status`, { status });
   }
