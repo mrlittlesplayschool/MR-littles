@@ -24,6 +24,7 @@ export class OwnerLayoutComponent implements OnInit {
 
   navItems = [
     { icon: '⬡',  label: 'Overview',   route: '/dashboard/overview', alwaysShow: true },
+    { icon: '📝',  label: 'Admission',  route: '/dashboard/admission', ownerOnly: true },
     { icon: '👦',  label: 'Students',   route: '/dashboard/students', permission: 'studentsView' },
     { icon: '✅',  label: 'Attendance', route: '/dashboard/attendance', permission: 'attendanceView' },
     { icon: '💰',  label: 'Fees',       route: '/dashboard/fees', permission: 'feesView' },
