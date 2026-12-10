@@ -2,6 +2,19 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/mr-littles/browser",
   "framework": "angular",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "mr-littles.vercel.app"
+        }
+      ],
+      "destination": "https://www.mrlittles.in/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
