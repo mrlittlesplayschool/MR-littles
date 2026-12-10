@@ -12,7 +12,5 @@ import { LoginBase } from '../login-shared/login-base';
 })
 export class OwnerLoginComponent extends LoginBase {
   mode: 'owner' | 'teacher' = 'owner';
-  googleEnabled = false;
-  googleReady = () => false;
   protected signIn(email: string, password: string) { return this.auth.loginOwner(email, password); }
 }

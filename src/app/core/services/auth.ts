@@ -56,9 +56,10 @@ export class AuthService {
     this.router.navigate(['/dashboard/overview']);
   }
 
-  // ── Login Teacher with Google ──────────────────
-  async loginTeacherWithGoogle(credential: string): Promise<void> {
-    const res: any = await firstValueFrom(this.http.post(`${this.apiUrl}/auth/google`, { credential }));
+  // ── Sign in with Google (owner or teacher page) ─
+  async loginWithGoogle(credential: string, as: 'owner' | 'teacher'): Promise<void> {
+    const res: any = await firstValueFrom(this.http.post(`${this.apiUrl}/auth/google`, { credential, as }));
+    if (res.user.role !== as) throw new Error(as === 'owner' ? 'Not an owner account.' : 'Not a teacher account.');
     this.saveSession(res.token, res.user);
     if (res.user.permissions) this.permissionService.savePermissions(res.user.permissions);
     this.router.navigate(['/dashboard/overview']);
