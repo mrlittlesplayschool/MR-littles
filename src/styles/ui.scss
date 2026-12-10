@@ -34,6 +34,7 @@
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   // never wider than the screen: wide things wrap or scroll inside their own box
   gap: 20px;
   color: var(--ui-text);
   font-family: var(--f-body, 'Instrument Sans', system-ui, sans-serif);
@@ -439,6 +440,12 @@
 @media (max-width: 1080px) {
   .ui-grid-main, .ui-grid-3 { grid-template-columns: minmax(0, 1fr); }
 }
+// Tablets: fit four summary boxes on a row
+@media (min-width: 761px) and (max-width: 1080px) {
+  .ui-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .ui-table th, .ui-table td { padding: 10px 10px; }
+  .ui-table th:first-child, .ui-table td:first-child { padding-left: 16px; }
+}
 @media (max-width: 760px) {
   .ui-grid-2, .ui-form-grid { grid-template-columns: minmax(0, 1fr); }
   .ui-head h1 { font-size: 1.7rem; }
@@ -449,6 +456,36 @@
   .ui-hide-sm { display: none !important; }
   .ui-modal { top: auto; bottom: 0; transform: translateX(-50%); width: 100vw; border-radius: 20px 20px 0 0; max-height: 92dvh; animation: ui-fade .15s; }
   .ui-modal-foot { border-radius: 0; }
+}
+
+// Phones
+.ui-show-xs { display: none !important; }
+@media (max-width: 520px) {
+  .ui-page { gap: 16px; }
+  .ui-head { align-items: stretch; }
+  .ui-head h1 { font-size: 1.55rem; }
+  .ui-head-actions { width: 100%; }
+  .ui-head-actions > .ui-btn { flex: 1 1 auto; }
+  .ui-seg { flex-wrap: wrap; }
+  .ui-card { padding: 16px; }
+  .ui-card--flush { padding: 0; }
+  .ui-card--flush > .ui-card-head { padding: 16px 16px 0; }
+  .ui-stat { padding: 13px 14px; }
+  .ui-stat-value { font-size: 1.2rem; }
+  .ui-stat-sub { font-size: .74rem; }
+  .ui-toolbar { padding: 12px; }
+  .ui-toolbar > .ui-select, .ui-toolbar > select, .ui-toolbar > .ui-seg { flex: 1 1 100%; }
+  .ui-stats > .ui-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }   // a lone last box spans the row
+  .ui-table th, .ui-table td { padding: 10px 8px; }
+  .ui-table th:first-child, .ui-table td:first-child { padding-left: 12px; }
+  .ui-hide-xs { display: none !important; }
+  .ui-show-xs { display: revert !important; }
+}
+// Touch screens: comfortable tap targets
+@media (pointer: coarse) {
+  .ui-btn--sm { height: 38px; }
+  .ui-btn--icon { width: 40px; height: 40px; }
+  .ui-seg button { padding: 10px 13px; }
 }
 
 @media print {

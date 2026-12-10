@@ -48,3 +48,7 @@
 }
 .ui-seg.wrap { flex-wrap: wrap; button { flex: 1; justify-content: center; } }
 .form-error { margin-top: 14px; padding: 10px 14px; border-radius: 11px; background: var(--ui-due-bg); color: var(--ui-due); font-size: .86rem; }
+
+.status-xs { margin-top: 6px; text-align: right; }
+@media (max-width: 520px) { .ui-progress.mini { width: 64px; } .status-xs { display: block !important; } }
+.nowrap { white-space: nowrap; }

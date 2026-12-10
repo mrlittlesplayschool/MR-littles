@@ -306,3 +306,21 @@
 .nav-logo-img { display: block; height: 50px; width: auto; transition: transform .25s; }
 .nav-logo:hover .nav-logo-img { transform: rotate(-2deg) scale(1.04); }
 @media (max-width: 600px) { .nav-logo-img { height: 40px; } }
+
+// Small phones: keep logo, Book a Visit and the menu button on one line
+@media (max-width: 600px) {
+  .nav-inner { padding: 0 12px 0 16px; gap: 8px; }
+  .nav-actions { gap: 6px; min-width: 0; }
+  .nav-actions > .nav-cta { padding: 9px 14px; font-size: .82rem; }
+}
+@media (max-width: 380px) {
+  .nav-logo-img { height: 34px; }
+  .nav-actions > .nav-cta { padding: 8px 11px; font-size: .78rem; }
+}
+@media (max-width: 340px) {
+  .nav-actions > .nav-cta { display: none; }   // the same button is inside the menu
+}
+@media (max-width: 840px) {
+  .nav-actions { margin-left: auto; }
+  .nav-hamburger { margin-left: 8px; }
+}

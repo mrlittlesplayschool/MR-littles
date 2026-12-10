@@ -71,7 +71,7 @@
               <th class="ui-hide-sm">Due</th>
               <th class="num ui-hide-sm">Total</th>
               <th class="num">Balance</th>
-              <th>Status</th>
+              <th class="ui-hide-xs">Status</th>
               <th class="actions"></th>
             </tr>
           </thead>
@@ -85,13 +85,14 @@
                   </div>
                 </td>
                 <td class="ui-hide-sm"><div class="bill"><b>{{ f.label }}</b><small>{{ f.month }}</small></div></td>
-                <td class="ui-hide-sm" [class.due]="f.overdue">{{ niceDate(f.due) }}</td>
+                <td class="ui-hide-sm nowrap" [class.due]="f.overdue">{{ niceDate(f.due) }}</td>
                 <td class="num ui-hide-sm">{{ rupees(f.total) }}</td>
                 <td class="num">
                   <b [class.due]="f.balance > 0">{{ rupees(f.balance) }}</b>
                   <div class="ui-progress mini"><i [style.width.%]="f.pct"></i></div>
+                  <span class="ui-show-xs status-xs"><span [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></span>
                 </td>
-                <td><span class="ui-badge" [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></td>
+                <td class="ui-hide-xs"><span class="ui-badge" [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></td>
                 <td class="actions" (click)="$event.stopPropagation()">
                   @if (canCollect && f.balance > 0) {
                     <button type="button" class="ui-btn ui-btn--sm ui-btn--ok" (click)="openCollect(f)">Collect</button>
