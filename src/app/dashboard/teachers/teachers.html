@@ -109,7 +109,7 @@
       <div class="ui-form-grid">
         <label class="ui-field"><span>Full name <i class="req">*</i></span><input class="ui-input" name="n" [(ngModel)]="form.name"></label>
         @if (form.type !== CARE_TAKER) {
-          <label class="ui-field"><span>Email (login) <i class="req">*</i></span><input class="ui-input" type="email" name="e" [(ngModel)]="form.email" autocomplete="off"></label>
+          <label class="ui-field"><span>Email (login) <i class="req">*</i> <small class="hint">a Gmail lets them use Sign in with Google</small></span><input class="ui-input" type="email" name="e" [(ngModel)]="form.email" autocomplete="off"></label>
         }
         <label class="ui-field"><span>Mobile @if (form.type === CARE_TAKER) {<i class="req">*</i>}</span>
           <span class="ui-prefix"><span>+91</span><input class="ui-input" name="p" inputmode="numeric" maxlength="10" [(ngModel)]="form.phone"></span></label>

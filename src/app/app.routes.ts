@@ -16,6 +16,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./public/home/home').then(m => m.HomeComponent)
       },
+      {
+        path: 'privacy',
+        title: 'Privacy Policy · MR.Littles Playschool',
+        loadComponent: () =>
+          import('./public/privacy/privacy').then(m => m.PrivacyComponent)
+      },
     ]
   },
 

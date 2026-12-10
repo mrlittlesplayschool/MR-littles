@@ -85,3 +85,12 @@
 .brand .logo { display: block; width: 260px; max-width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.18)); }
 .brand small { padding-left: 8px; font-size: .8rem; opacity: .9; }
 @media (max-width: 860px) { .brand .logo { width: 180px; } }
+
+/* Sign in with Google */
+.google { display: flex; justify-content: center; min-height: 44px; margin: 4px 0 2px; }
+.google.loading { border-radius: 999px; background: var(--ui-line-2, #f1efeb); }
+.or {
+  display: flex; align-items: center; gap: 10px; margin: 14px 0 6px;
+  color: var(--ui-muted, #8a8f9c); font-size: .78rem;
+  &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--ui-line, #e7e4de); }
+}

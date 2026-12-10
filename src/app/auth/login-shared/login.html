@@ -21,7 +21,7 @@
     <form class="card" (ngSubmit)="onSubmit()" novalidate>
       <div class="ui-eyebrow">{{ mode === 'owner' ? 'Owner portal' : 'Teacher portal' }}</div>
       <h1>Sign in</h1>
-      <p class="sub">{{ mode === 'owner' ? 'Welcome back. Sign in to manage your school.' : 'Use the email and password the school gave you.' }}</p>
+      <p class="sub">{{ mode === 'owner' ? 'Welcome back. Sign in to manage your school.' : (googleEnabled ? 'Sign in with the Google account the school added, or your email and password.' : 'Use the email and password the school gave you.') }}</p>
 
       @if (expired) {
         <div class="note">Your session ended. Please sign in again.</div>
@@ -30,10 +30,15 @@
         <div class="note error" role="alert">{{ error() }}</div>
       }
 
+      @if (googleEnabled) {
+        <div class="google" #googleBtn [class.loading]="!googleReady()"></div>
+        <div class="or"><span>or use email and password</span></div>
+      }
+
       <label class="ui-field">
         <span>Email</span>
         <input class="ui-input" type="email" name="email" autocomplete="username"
-               [(ngModel)]="email" [placeholder]="mode === 'owner' ? 'owner@mrlittles.in' : 'you@mrlittles.in'" autofocus>
+               [(ngModel)]="email" [placeholder]="mode === 'owner' ? 'owner@mrlittles.in' : 'you@gmail.com'" autofocus>
       </label>
 
       <label class="ui-field">
