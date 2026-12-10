@@ -14,6 +14,7 @@
       }
     </div>
     <div class="ui-head-actions daynav">
+      <a class="ui-btn ui-btn--sm" routerLink="/dashboard/attendance-report">Report</a>
       <button type="button" class="ui-btn ui-btn--icon" (click)="shift(-1)" aria-label="Previous day">‹</button>
       <app-date-field class="daypick" [max]="today" [ngModel]="date()" (ngModelChange)="changeDate($event)" label="Attendance date" />
       <button type="button" class="ui-btn ui-btn--icon" (click)="shift(1)" [disabled]="date() >= today" aria-label="Next day">›</button>

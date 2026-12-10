@@ -63,6 +63,16 @@ export class ApiService {
   updateSalary(id: number, salary_month: string) {
     return this.http.put<any>(`${this.apiUrl}/teachers/${id}/salary`, { salary_month });
   }
+  getTermReport(termId?: number) { return this.http.get<any>(`${this.apiUrl}/attendance/term-report`, { headers: noCache, params: termId ? { term_id: termId } : {} }); }
+  getStaffReport(from: string, to: string) { return this.http.get<any>(`${this.apiUrl}/teachers/attendance/report`, { headers: noCache, params: { from, to } }); }
+  getPromotions(fromTermId?: number) { return this.http.get<any>(`${this.apiUrl}/promotions`, { headers: noCache, params: fromTermId ? { from_term_id: fromTermId } : {} }); }
+  promoteStudents(body: any) { return this.http.post<any>(`${this.apiUrl}/promotions`, body); }
+  getAdmissionQuote(startDate?: string) { return this.http.get<any>(`${this.apiUrl}/students/admission-quote`, { headers: noCache, params: startDate ? { start_date: startDate } : {} }); }
+  getCalendar(year?: string) { return this.http.get<any>(`${this.apiUrl}/calendar`, { headers: noCache, params: year ? { year } : {} }); }
+  updateTerm(id: number, body: { start_date: string; end_date: string }) { return this.http.put<any>(`${this.apiUrl}/calendar/terms/${id}`, body); }
+  addAcademicYear(academic_year: string) { return this.http.post<any>(`${this.apiUrl}/calendar/years`, { academic_year }); }
+  addHoliday(body: { date: string; reason: string }) { return this.http.post<any>(`${this.apiUrl}/calendar/holidays`, body); }
+  removeHoliday(id: number) { return this.http.delete<any>(`${this.apiUrl}/calendar/holidays/${id}`); }
   getOwners()              { return this.http.get<any[]>(`${this.apiUrl}/owners`, { headers: noCache }); }
   addOwner(body: { name: string; email: string }) { return this.http.post<any>(`${this.apiUrl}/owners`, body); }
   removeOwner(id: number)  { return this.http.delete<any>(`${this.apiUrl}/owners/${id}`); }

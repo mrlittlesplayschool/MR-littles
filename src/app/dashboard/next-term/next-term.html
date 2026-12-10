@@ -1,0 +1,95 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div>
+      <div class="ui-eyebrow">Next term</div>
+      <h1>Move children on</h1>
+      <p>At the end of a term, move each child to the next term. Only new admissions pay the admission fee.</p>
+    </div>
+    <div class="ui-head-actions">
+      @if (terms().length > 1) {
+        <select class="ui-select" [ngModel]="from()?.id" (ngModelChange)="load(+$event)" aria-label="From term">
+          @for (t of terms(); track t.id) { <option [value]="t.id">From {{ t.name }} · {{ t.academic_year }}</option> }
+        </select>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="ui-card"><i class="ui-skel"></i><br><i class="ui-skel"></i></div>
+  } @else if (!from()) {
+    <div class="ui-card ui-empty"><div class="ic">🎒</div><b>No children in any term yet</b><p>Children appear here once they're admitted.</p></div>
+  } @else {
+    <div class="flow">
+      <div class="stop"><small>From</small><b>{{ from().name }} · {{ from().academic_year }}</b><span>{{ nice(from().start_date) }} → {{ nice(from().end_date) }}</span></div>
+      <div class="arrow">→</div>
+      @if (to(); as t) {
+        <div class="stop to"><small>To</small><b>{{ t.name }} · {{ t.academic_year }}</b><span>starts {{ nice(t.start_date) }}</span></div>
+      } @else {
+        <div class="stop missing"><small>To</small><b>No next term yet</b><span>Add the next academic year on the <a routerLink="/dashboard/calendar">School calendar</a>.</span></div>
+      }
+    </div>
+
+    @if (to()) {
+      <div class="rule" [class.year]="newYear()">
+        @if (newYear()) {
+          <b>New academic year.</b> Children move up a class (Explorers → Juniors → Seniors) and pay the new class's
+          <b>kit + {{ to().name }} fee</b>. Little Seniors finish school. You can change any child's class below.
+        } @else {
+          <b>Same academic year.</b> Children stay in their class and pay only the <b>{{ to().name }} fee</b>.
+        }
+      </div>
+    }
+
+    <section class="ui-card ui-card--flush">
+      @if (!pending().length) {
+        <div class="ui-empty"><div class="ic">✅</div><b>Everyone in {{ from().name }} · {{ from().academic_year }} is done</b><p>They've moved on to {{ to()?.name }} · {{ to()?.academic_year }}, finished, or left.</p></div>
+      } @else {
+        <ul class="list">
+          @for (r of pending(); track r.id) {
+            <li [class]="'a-' + r.action">
+              <div class="ui-who">
+                <span class="ui-avatar" [style.--c]="avatarColor(r.name)">{{ initials(r.name) }}</span>
+                <span><b>{{ r.name }}</b>
+                  <small>{{ r.program }}
+                    @if (r.attendance != null) { · {{ r.attendance }}% attendance }
+                    @if (r.balance > 0) { · <em class="due">{{ rupees(r.balance) }} still due</em> }
+                  </small></span>
+              </div>
+              <div class="pick">
+                <div class="ui-seg sm">
+                  <button type="button" [class.on]="r.action === 'continue'" (click)="setAction(r, 'continue')" [disabled]="!to()">Moves on</button>
+                  <button type="button" [class.on]="r.action === 'graduate'" (click)="setAction(r, 'graduate')">Finished</button>
+                  <button type="button" [class.on]="r.action === 'leave'" (click)="setAction(r, 'leave')">Left school</button>
+                </div>
+                @if (r.action === 'continue') {
+                  <select class="ui-select sm" [ngModel]="r.next" (ngModelChange)="setNext(r, $event)" [attr.aria-label]="'Class for ' + r.name">
+                    @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }
+                  </select>
+                }
+              </div>
+              <div class="bill">
+                @if (r.action === 'continue') {
+                  <b>{{ rupees(fee(r).total) }}</b>
+                  <small>@if (fee(r).kit) {Kit {{ rupees(fee(r).kit) }} + }Term {{ rupees(fee(r).term) }}</small>
+                } @else { <small>{{ r.action === 'graduate' ? 'Marked Graduated' : 'Marked Withdrawn' }}</small> }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (moved().length && pending().length) {
+      <p class="done-note">Already done: @for (m of moved(); track m.id) {{{ m.name }}@if (m.status !== 'Active') { ({{ m.status }})}{{ $last ? '.' : ', ' }}}</p>
+    }
+
+    @if (pending().length && to()) {
+      <div class="savebar">
+        <span><b>{{ counts().continue }}</b> moving on · {{ rupees(counts().billed) }} to bill
+          @if (counts().graduate) { · {{ counts().graduate }} finished } @if (counts().leave) { · {{ counts().leave }} left }</span>
+        <span class="grow"></span>
+        <button type="button" class="ui-btn ui-btn--primary" [disabled]="saving()" (click)="confirm()">{{ saving() ? 'Saving…' : 'Move to ' + to().name }}</button>
+      </div>
+    }
+  }
+</div>

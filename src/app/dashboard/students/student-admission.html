@@ -32,9 +32,14 @@
           </div>
 
           <div class="fields">
-            <label class="field span-2">
-              <span class="field-label">Full name <em>*</em></span>
-              <input type="text" [(ngModel)]="studentData.name" placeholder="e.g. Kavin Saravanan" autocomplete="off" />
+            <label class="field">
+              <span class="field-label">First name <em>*</em></span>
+              <input type="text" [(ngModel)]="studentData.firstName" placeholder="e.g. Kavin" autocomplete="off" maxlength="60" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">Last name / initial</span>
+              <input type="text" [(ngModel)]="studentData.lastName" placeholder="e.g. Saravanan or S" autocomplete="off" maxlength="60" />
             </label>
 
             <label class="field">
@@ -61,8 +66,8 @@
               <span class="tile-check" aria-hidden="true"></span>
               <span class="tile-title">{{ prog.name }}</span>
               <span class="tile-sub">{{ prog.ageRange }}</span>
-              <span class="tile-price">₹{{ (prog.fees.admission + prog.fees.kit + prog.fees.term).toLocaleString('en-IN') }}
-                <small>package</small>
+              <span class="tile-price">₹{{ packageFor(prog).toLocaleString('en-IN') }}
+                <small>{{ quote?.programs?.[prog.name]?.prorated ? 'for the rest of the term' : 'package' }}</small>
               </span>
             </button>
           </div>
@@ -122,6 +127,20 @@
             </div>
           </div>
 
+          <span class="field-label block">Starts on <small>(the child's first day — change it if they start later)</small></span>
+          <div class="start-row">
+            <app-date-field label="Starts on" [ngModel]="studentData.startDate" (ngModelChange)="onStartChange($event)" [min]="today" [showToday]="true" />
+            <p class="start-note" *ngIf="quote && !quoteError">
+              <ng-container *ngIf="countedFrom > studentData.startDate">School opens {{ niceDate(countedFrom) }} · </ng-container>
+              <b>{{ quote.term.name }} · {{ quote.term.academic_year }}</b>
+              <ng-container *ngIf="termQuote">
+                · <ng-container *ngIf="termQuote.prorated">{{ termQuote.days }} of {{ termQuote.total }} working days · ₹{{ termQuote.amount.toLocaleString('en-IN') }}</ng-container>
+                <ng-container *ngIf="!termQuote.prorated">full term fee ₹{{ termQuote.amount.toLocaleString('en-IN') }}</ng-container>
+              </ng-container>
+            </p>
+            <p class="start-note err" *ngIf="quoteError">{{ quoteError }}</p>
+          </div>
+
           <div class="empty-fees" *ngIf="!studentData.program">
             <span aria-hidden="true">↑</span>
             Choose a program above to see its fees
@@ -140,6 +159,10 @@
                 <span class="pay-amt">₹{{ payment.amount.toLocaleString('en-IN') }}</span>
                 <span class="pill" [class.ok]="payment.paid">{{ payment.paid ? 'Paid' : 'Due' }}</span>
               </label>
+            </div>
+            <div class="notice prorate" *ngIf="termQuote?.prorated">
+              Starting mid-term: the term fee is for <b>{{ termQuote.days }} of {{ termQuote.total }} working days</b>
+              from {{ niceDate(termQuote.from) }} in {{ quote.term.name }} (full fee ₹{{ termQuote.full.toLocaleString('en-IN') }}).
             </div>
 
             <span class="field-label block">Daycare <small>(optional · 12:30 – 5:00 PM)</small></span>
@@ -172,15 +195,16 @@
       <aside class="adm-summary">
         <div class="card summary">
           <div class="who">
-            <div class="avatar" [class.empty]="!studentData.name.trim()">{{ initials }}</div>
+            <div class="avatar" [class.empty]="!fullName">{{ initials }}</div>
             <div class="who-text">
-              <strong>{{ studentData.name.trim() || 'New student' }}</strong>
+              <strong>{{ fullName || 'New student' }}</strong>
               <span>{{ studentData.program || 'No program yet' }}<ng-container *ngIf="calculatedAge"> · {{ calculatedAge }}</ng-container></span>
             </div>
           </div>
 
           <dl class="meta">
             <div><dt>Session</dt><dd>{{ studentData.year }} · {{ studentData.term }}</dd></div>
+            <div><dt>Starts</dt><dd>{{ niceDate(countedFrom) }}</dd></div>
             <div><dt>Parent</dt><dd>{{ studentData.parentName.trim() || '—' }}</dd></div>
             <div><dt>Mobile</dt><dd>{{ studentData.phone || '—' }}</dd></div>
             @if (studentData.parentEmail.trim()) { <div><dt>Email</dt><dd>{{ studentData.parentEmail.trim() }}</dd></div> }
@@ -245,7 +269,7 @@
       <section class="r-welcome">
         <span class="r-star" aria-hidden="true">★</span>
         <div>
-          <h1>Welcome to the MR.Littles family, {{ receiptData.name.split(' ')[0] }}!</h1>
+          <h1>Welcome to the MR.Littles family, {{ receiptData.first_name }}!</h1>
           <p>We're so happy {{ receiptData.name }} is joining <b>{{ receiptData.program }}</b>. Here's a record of the admission and fees for your files.</p>
         </div>
       </section>
@@ -254,11 +278,13 @@
         <section class="r-card r-card--child">
           <h3><span aria-hidden="true">🎒</span> Child</h3>
           <dl>
-            <div><dt>Name</dt><dd>{{ receiptData.name }}</dd></div>
+            <div><dt>First name</dt><dd>{{ receiptData.first_name || receiptData.name }}</dd></div>
+            <div *ngIf="receiptData.last_name"><dt>Last name</dt><dd>{{ receiptData.last_name }}</dd></div>
             <div *ngIf="receiptData.dobLabel"><dt>Date of birth</dt><dd>{{ receiptData.dobLabel }}</dd></div>
             <div *ngIf="receiptData.age"><dt>Age</dt><dd>{{ receiptData.age }}</dd></div>
             <div><dt>Class</dt><dd>{{ receiptData.program }}</dd></div>
             <div><dt>Session</dt><dd>{{ receiptData.academic_year }} · {{ receiptData.term }}</dd></div>
+            <div *ngIf="receiptData.startLabel"><dt>Starts on</dt><dd>{{ receiptData.startLabel }}</dd></div>
           </dl>
         </section>
         <section class="r-card r-card--parent">
@@ -289,7 +315,7 @@
             <td class="ctr"><span class="pill" [class.ok]="receiptData.kit_fee_paid">{{ receiptData.kit_fee_paid ? 'Paid' : 'Due' }}</span></td>
           </tr>
           <tr>
-            <td>Term 1 fee</td>
+            <td>{{ payments[2].name }}<small class="r-sub" *ngIf="termQuote?.prorated"> · {{ termQuote.days }} of {{ termQuote.total }} working days</small></td>
             <td class="num">₹{{ payments[2].amount.toLocaleString('en-IN') }}</td>
             <td class="ctr"><span class="pill" [class.ok]="receiptData.term_fee_paid">{{ receiptData.term_fee_paid ? 'Paid' : 'Due' }}</span></td>
           </tr>

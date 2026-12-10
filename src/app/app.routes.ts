@@ -81,6 +81,27 @@ export const routes: Routes = [
           .then(m => m.FeesComponent)
       },
       {
+        path: 'attendance-report',
+        canActivate: [permissionGuard],
+        data: { permission: 'attendanceView' },
+        loadComponent: () => import('./dashboard/attendance-report/attendance-report')
+          .then(m => m.AttendanceReportComponent)
+      },
+      {
+        path: 'next-term',
+        canActivate: [roleGuard],
+        data: { role: 'owner' },
+        loadComponent: () => import('./dashboard/next-term/next-term')
+          .then(m => m.NextTermComponent)
+      },
+      {
+        path: 'calendar',
+        canActivate: [roleGuard],
+        data: { role: 'owner' },
+        loadComponent: () => import('./dashboard/calendar/calendar')
+          .then(m => m.CalendarComponent)
+      },
+      {
         path: 'fee-structure',
         canActivate: [roleGuard],
         data: { role: 'owner' },

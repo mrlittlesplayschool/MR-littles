@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
@@ -23,7 +23,7 @@ interface Row {
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [DateField, FormsModule],
+  imports: [DateField, FormsModule, RouterLink],
   templateUrl: './attendance.html',
   styleUrl: './attendance.scss'
 })

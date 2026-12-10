@@ -168,9 +168,12 @@
     } @else {
       <form class="ui-modal-body" id="editForm" (ngSubmit)="save()" novalidate>
         <div class="ui-form-grid">
-          <label class="ui-field span-2"><span>Child’s name <i class="req">*</i></span>
-            <input class="ui-input" name="name" [(ngModel)]="form.name" [class.invalid]="errors['name']">
-            @if (errors['name']) { <span class="err">{{ errors['name'] }}</span> }
+          <label class="ui-field"><span>First name <i class="req">*</i></span>
+            <input class="ui-input" name="first_name" maxlength="60" [(ngModel)]="form.first_name" [class.invalid]="errors['first_name']">
+            @if (errors['first_name']) { <span class="err">{{ errors['first_name'] }}</span> }
+          </label>
+          <label class="ui-field"><span>Last name / initial</span>
+            <input class="ui-input" name="last_name" maxlength="60" [(ngModel)]="form.last_name">
           </label>
           <label class="ui-field"><span>Date of birth</span>
             <app-date-field name="dob" [max]="maxDob" [(ngModel)]="form.dob" label="Date of birth" [weekday]="false" startView="year" [openAt]="dobOpenAt" [showToday]="false" placeholder="Pick date of birth" />

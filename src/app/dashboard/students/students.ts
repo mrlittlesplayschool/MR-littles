@@ -137,7 +137,9 @@ export class StudentsComponent implements OnInit {
   startEdit() {
     const s = this.selected();
     this.form = {
-      name: s.name || '',
+      // Older records without separate parts: first word / the rest
+      first_name: s.first_name ?? (s.name || '').trim().split(/\s+/)[0] ?? '',
+      last_name: s.first_name != null ? (s.last_name || '') : (s.name || '').trim().split(/\s+/).slice(1).join(' '),
       dob: s.dob ? String(s.dob).slice(0, 10) : '',
       program: s.program || '',
       parent_name: s.parent_name || '',
@@ -153,7 +155,7 @@ export class StudentsComponent implements OnInit {
 
   validate() {
     const e: Record<string, string> = {};
-    if (!this.form.name.trim()) e['name'] = 'Enter the child’s name.';
+    if (!this.form.first_name.trim()) e['first_name'] = 'Enter the child’s first name.';
     if (!this.form.parent_name.trim()) e['parent_name'] = 'Enter a parent’s name.';
     if (!isMobile(this.form.phone)) e['phone'] = 'Enter a 10-digit mobile number.';
     if (this.form.emergency_phone && !isMobile(this.form.emergency_phone)) e['emergency_phone'] = 'Enter a 10-digit mobile number.';
@@ -168,7 +170,8 @@ export class StudentsComponent implements OnInit {
     const id = this.selected().id;
     const body = {
       ...this.form,
-      name: this.form.name.trim(),
+      first_name: this.form.first_name.replace(/\s+/g, ' ').trim(),
+      last_name: this.form.last_name.replace(/\s+/g, ' ').trim(),
       parent_name: this.form.parent_name.trim(),
       phone: cleanPhone(this.form.phone),
       emergency_phone: cleanPhone(this.form.emergency_phone),

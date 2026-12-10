@@ -1,0 +1,113 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div>
+      <div class="ui-eyebrow">Attendance report</div>
+      <h1>{{ mode() === 'staff' ? 'Staff attendance' : (term() ? term().name + ' · ' + term().academic_year : 'Term attendance') }}</h1>
+      <p>Days attended out of working days (Monday–Friday, minus holidays). Late counts as attended.</p>
+      @if (isOwner) {
+        <div class="ui-seg mode" role="tablist" aria-label="Whose attendance">
+          <button type="button" role="tab" [class.on]="mode() === 'children'" (click)="setMode('children')">Children · by term</button>
+          <button type="button" role="tab" [class.on]="mode() === 'staff'" (click)="setMode('staff')">Staff · by month</button>
+        </div>
+      }
+    </div>
+    <div class="ui-head-actions">
+      @if (mode() === 'children' && terms().length > 1) {
+        <select class="ui-select" [ngModel]="term()?.id" (ngModelChange)="loadKids(+$event)" aria-label="Term">
+          @for (t of terms(); track t.id) { <option [value]="t.id">{{ t.name }} · {{ t.academic_year }}</option> }
+        </select>
+      }
+      @if (mode() === 'staff') {
+        <div class="ui-seg" aria-label="Period">
+          <button type="button" [class.on]="range() === 'month'" (click)="setRange('month')">Month</button>
+          <button type="button" [class.on]="range() === '6m'" (click)="setRange('6m')">6 months</button>
+          <button type="button" [class.on]="range() === '12m'" (click)="setRange('12m')">1 year</button>
+        </div>
+        @if (range() === 'month') {
+          <select class="ui-select" [ngModel]="month()" (ngModelChange)="setMonth($event)" aria-label="Month">
+            @for (m of months; track m.v) { <option [value]="m.v">{{ m.l }}</option> }
+          </select>
+        }
+      }
+      <button type="button" class="ui-btn" (click)="download()" [disabled]="loading()">Download</button>
+      <a class="ui-btn ui-btn--ghost" routerLink="/dashboard/attendance">Mark attendance</a>
+    </div>
+  </header>
+
+  @if (mode() === 'children') {
+    @if (term(); as t) {
+      <section class="ui-stats">
+        <div class="ui-stat" style="--c:#2f8fd8"><div class="ui-stat-label">Working days in term</div><div class="ui-stat-value">{{ t.working_days }}</div></div>
+        <div class="ui-stat" style="--c:#6b5bd2"><div class="ui-stat-label">Working days so far</div><div class="ui-stat-value">{{ t.so_far }}</div></div>
+        <div class="ui-stat" style="--c:#1f9a55"><div class="ui-stat-label">Average attendance</div><div class="ui-stat-value">{{ classAvg() == null ? '—' : classAvg() + '%' }}</div></div>
+        <div class="ui-stat" style="--c:#e8820c"><div class="ui-stat-label">Children</div><div class="ui-stat-value">{{ shownKids().length }}</div></div>
+      </section>
+      <p class="range">{{ nice(t.start_date) }} → {{ nice(t.end_date) }}@if (!t.so_far) { · the term hasn't started yet, so there's nothing to count.}</p>
+    }
+    <section class="ui-card ui-card--flush">
+      <div class="ui-toolbar">
+        <div class="ui-seg" aria-label="Class">
+          <button type="button" [class.on]="!program()" (click)="program.set('')">All <span class="n">{{ countKids('') }}</span></button>
+          @for (p of programs; track p) {
+            <button type="button" [class.on]="program() === p" (click)="program.set(p)"><i class="dot" [style.background]="programColor(p)"></i>{{ p }} <span class="n">{{ countKids(p) }}</span></button>
+          }
+        </div>
+      </div>
+      @if (loading()) {
+        <div class="pad">@for (i of [1,2,3,4]; track i) { <i class="ui-skel"></i> }</div>
+      } @else if (!shownKids().length) {
+        <div class="ui-empty"><div class="ic">📋</div><b>No children in this term</b><p>Children appear here once they're admitted into a term.</p></div>
+      } @else {
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Child</th><th class="num">Attended</th><th class="ui-hide-sm num">Late</th><th class="ui-hide-sm num">Absent</th><th class="ui-hide-sm num">Not marked</th><th>Attendance</th></tr></thead>
+          <tbody>
+            @for (k of shownKids(); track k.id) {
+              <tr>
+                <td><div class="ui-who"><span class="ui-avatar" [style.--c]="avatarColor(k.name)">{{ initials(k.name) }}</span>
+                  <span><b>{{ k.name }}</b><small>{{ k.program }}@if (k.joined_on > term().start_date) { · joined {{ nice(k.joined_on) }}}@if (k.status !== 'Active') { · {{ k.status }}}</small></span></div></td>
+                <td class="num"><b>{{ k.attended }}</b> <small>/ {{ k.working_days }}</small></td>
+                <td class="ui-hide-sm num">{{ k.late }}</td>
+                <td class="ui-hide-sm num">{{ k.absent }}</td>
+                <td class="ui-hide-sm num">{{ k.not_marked || '' }}</td>
+                <td><div class="bar" [class]="'bar t-' + tone(k.percent)"><i [style.width.%]="k.percent || 0"></i><span>{{ k.percent == null ? '—' : k.percent + '%' }}</span></div></td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      }
+    </section>
+  } @else {
+    @if (staffInfo(); as s) {
+      <section class="ui-stats">
+        <div class="ui-stat" style="--c:#2f8fd8"><div class="ui-stat-label">Working days</div><div class="ui-stat-value">{{ s.working_days }}</div></div>
+        <div class="ui-stat" style="--c:#1f9a55"><div class="ui-stat-label">Average attendance</div><div class="ui-stat-value">{{ staffAvg() == null ? '—' : staffAvg() + '%' }}</div></div>
+        <div class="ui-stat" style="--c:#e8820c"><div class="ui-stat-label">Staff</div><div class="ui-stat-value">{{ staff().length }}</div></div>
+      </section>
+      <p class="range">{{ nice(s.from) }} → {{ nice(s.to) }} · counted up to today</p>
+    }
+    <section class="ui-card ui-card--flush">
+      @if (loading()) {
+        <div class="pad">@for (i of [1,2,3]; track i) { <i class="ui-skel"></i> }</div>
+      } @else if (!staff().length) {
+        <div class="ui-empty"><div class="ic">👩‍🏫</div><b>No staff yet</b><p>Add teachers and care takers on the Teachers page.</p></div>
+      } @else {
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Staff</th><th class="num">Attended</th><th class="ui-hide-sm num">Late</th><th class="ui-hide-sm num">Absent</th><th class="ui-hide-sm num">Leave</th><th class="ui-hide-sm num">Not marked</th><th>Attendance</th></tr></thead>
+          <tbody>
+            @for (r of staff(); track r.id) {
+              <tr>
+                <td><div class="ui-who"><span class="ui-avatar" [style.--c]="avatarColor(r.name)">{{ initials(r.name) }}</span><span><b>{{ r.name }}</b><small>{{ r.staff_type }}</small></span></div></td>
+                <td class="num"><b>{{ r.attended }}</b> <small>/ {{ r.working_days }}</small></td>
+                <td class="ui-hide-sm num">{{ r.late }}</td>
+                <td class="ui-hide-sm num">{{ r.absent }}</td>
+                <td class="ui-hide-sm num">{{ r.leave }}</td>
+                <td class="ui-hide-sm num">{{ r.not_marked || '' }}</td>
+                <td><div class="bar" [class]="'bar t-' + tone(r.percent)"><i [style.width.%]="r.percent || 0"></i><span>{{ r.percent == null ? '—' : r.percent + '%' }}</span></div></td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      }
+    </section>
+  }
+</div>

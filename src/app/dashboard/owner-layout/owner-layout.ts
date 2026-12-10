@@ -27,6 +27,9 @@ const ICONS = {
   expenses:   'M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2z M8 8h8 M8 12h8 M8 16h5',
   analytics:  'M18 20V10 M12 20V4 M6 20v-6',
   teachers:   'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  report:     'M3 3v18h18 M7 15l3-3 3 3 5-6',
+  nextterm:   'M5 12h14 M13 6l6 6-6 6',
+  calendar:   'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 14h.01 M12 14h.01 M16 14h.01 M8 18h.01 M12 18h.01',
   enquiries:  'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
 };
 
@@ -55,6 +58,7 @@ export class OwnerLayoutComponent implements OnInit {
     { title: 'Today', items: [
       { label: 'Overview',   route: '/dashboard/overview',   icon: ICONS.overview },
       { label: 'Attendance', route: '/dashboard/attendance', icon: ICONS.attendance, permission: 'attendanceView' },
+      { label: 'Attendance report', route: '/dashboard/attendance-report', icon: ICONS.report, permission: 'attendanceView' },
       { label: 'Enquiries',  route: '/dashboard/enquiries',  icon: ICONS.enquiries,  permission: 'enquiriesView' },
     ]},
     { title: 'Students', items: [
@@ -63,6 +67,8 @@ export class OwnerLayoutComponent implements OnInit {
       { label: 'Fees',          route: '/dashboard/fees',      icon: ICONS.fees,      permission: 'feesView' },
     ]},
     { title: 'School', items: [
+      { label: 'School calendar', route: '/dashboard/calendar', icon: ICONS.calendar, ownerOnly: true },
+      { label: 'Next term', route: '/dashboard/next-term', icon: ICONS.nextterm, ownerOnly: true },
       { label: 'Fee structure', route: '/dashboard/fee-structure', icon: ICONS.structure, ownerOnly: true },
       { label: 'Expenses',      route: '/dashboard/expenses',      icon: ICONS.expenses,  ownerOnly: true },
       { label: 'Teachers',      route: '/dashboard/teachers',      icon: ICONS.teachers,  ownerOnly: true },
@@ -94,7 +100,7 @@ export class OwnerLayoutComponent implements OnInit {
 
   private updateTitle(url: string) {
     const all = this.groups.flatMap(g => g.items);
-    this.title.set(all.find(i => url.startsWith(i.route))?.label ?? 'Dashboard');
+    this.title.set(all.find(i => url === i.route || url.startsWith(i.route + '/') || url.startsWith(i.route + '?'))?.label ?? 'Dashboard');
   }
 
   get portalLabel() { return this.isOwner ? 'Owner portal' : 'Teacher portal'; }

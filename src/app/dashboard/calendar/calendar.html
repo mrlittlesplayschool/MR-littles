@@ -1,0 +1,81 @@
+<div class="ui-page">
+
+  <header class="ui-head">
+    <div>
+      <div class="ui-eyebrow">School calendar</div>
+      <h1>Terms &amp; holidays</h1>
+      <p>Academic years run June to May in three terms. Working days are Monday to Friday, minus holidays.</p>
+    </div>
+    <div class="ui-head-actions">
+      @if (years().length > 1) {
+        <select class="ui-select" [ngModel]="year()" (ngModelChange)="load($event)" aria-label="Academic year">
+          @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
+        </select>
+      }
+      @if (nextYear()) { <button type="button" class="ui-btn" (click)="addYear()">+ Add {{ nextYear() }}</button> }
+    </div>
+  </header>
+
+  @if (current(); as c) {
+    <div class="now" [style.--c]="color(c.term_no)">
+      <span class="dot"></span>
+      @if (c.in_term) {
+        <span><b>Now: {{ c.name }} · {{ c.academic_year }}</b> — working day {{ c.working_days_done + 1 }} of {{ c.working_days }}, {{ c.working_days_left }} left (ends {{ nice(c.end_date) }})</span>
+      } @else {
+        <span><b>Next: {{ c.name }} · {{ c.academic_year }}</b> — starts {{ nice(c.start_date, true) }}, {{ c.working_days }} working days. New admissions are filed under this term.</span>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="ui-grid-3">@for (i of [1,2,3]; track i) { <div class="ui-card"><i class="ui-skel"></i><br><i class="ui-skel"></i></div> }</div>
+  } @else {
+    <div class="terms">
+      @for (t of terms(); track t.id) {
+        <section class="ui-card term" [style.--c]="color(t.term_no)">
+          <div class="t-head">
+            <div><h2>{{ t.name }}</h2><small>{{ t.academic_year }}</small></div>
+            <div class="days"><b>{{ t.working_days }}</b><small>working days</small></div>
+          </div>
+          <div class="dates">
+            <app-date-field label="Starts" [(ngModel)]="edits[t.id].start_date" [max]="edits[t.id].end_date" />
+            <app-date-field label="Ends" [(ngModel)]="edits[t.id].end_date" [min]="edits[t.id].start_date" />
+          </div>
+          @if (changed(t)) {
+            <div class="t-actions">
+              <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="edits[t.id] = { start_date: t.start_date, end_date: t.end_date }">Undo</button>
+              <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" [disabled]="savingTerm() === t.id" (click)="saveTerm(t)">{{ savingTerm() === t.id ? 'Saving…' : 'Save dates' }}</button>
+            </div>
+          } @else {
+            <p class="range">{{ nice(t.start_date, true) }} → {{ nice(t.end_date, true) }}</p>
+          }
+        </section>
+      }
+    </div>
+    @if (terms().length > 1) { <p class="year-total">{{ year() }}: <b>{{ totalDays() }}</b> working days in all.</p> }
+
+    <section class="ui-card hol">
+      <div class="h-head">
+        <div><h2>Holidays</h2><p>Each holiday on a weekday takes one working day off the term.</p></div>
+      </div>
+      <form class="h-add" (ngSubmit)="addHoliday()" novalidate>
+        <app-date-field name="hd" [(ngModel)]="newHoliday.date" placeholder="Pick a date" [min]="holidayRange().min" [max]="holidayRange().max" />
+        <input class="ui-input" name="hr" [(ngModel)]="newHoliday.reason" placeholder="Reason, e.g. Pongal" maxlength="100">
+        <button type="submit" class="ui-btn ui-btn--primary" [disabled]="addingHoliday()">{{ addingHoliday() ? 'Adding…' : 'Add holiday' }}</button>
+      </form>
+      @if (holidays().length) {
+        <ul class="h-list">
+          @for (h of holidays(); track h.id) {
+            <li>
+              <span class="h-date">{{ nice(h.date, true) }}</span>
+              <span class="h-reason">{{ h.reason }}@if (isWeekend(h.date)) { <small>weekend — no effect</small> }</span>
+              <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="removeHoliday(h)">Remove</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">No holidays added for {{ year() }} yet.</p>
+      }
+    </section>
+  }
+</div>

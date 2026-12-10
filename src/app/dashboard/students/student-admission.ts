@@ -40,11 +40,35 @@ export class StudentAdmissionComponent implements OnInit {
   private enquiryId: number | null = null;
 
   /** Prices come from the Fee Structure page (the numbers below are only the fallback). */
+  /** Year and term from the school calendar (running term, or the next one in a break). */
+  calYear = '';
+  calTerm = '';
+  private loadTerm() {
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    this.api.getCalendar().subscribe({
+      next: r => {
+        const t = r.current;
+        if (!t) return;
+        const s = new Date(t.start_date + 'T00:00:00'), e = new Date(t.end_date + 'T00:00:00');
+        const sy = s.getFullYear() !== e.getFullYear() ? ' ' + s.getFullYear() : '';
+        this.calYear = t.academic_year;
+        this.calTerm = `${t.name} (${MON[s.getMonth()]}${sy} – ${MON[e.getMonth()]} ${e.getFullYear()})`;
+        if (!this.studentData.year) { this.studentData.year = this.calYear; this.studentData.term = this.calTerm; }
+        this.cdr.markForCheck();
+      },
+      error: () => {},
+    });
+  }
+
   ngOnInit() {
+    this.loadTerm();
+    this.loadQuote();
     const q = this.route.snapshot.queryParamMap;
     if (q.get('enquiry')) {
       this.enquiryId = Number(q.get('enquiry')) || null;
-      this.studentData.name = q.get('child') || '';
+      const child = (q.get('child') || '').trim().split(/\s+/).filter(Boolean);
+      this.studentData.firstName = child.shift() || '';
+      this.studentData.lastName = child.join(' ');
       this.studentData.parentName = q.get('parent') || '';
       this.studentData.phone = q.get('phone') || '';
       if (q.get('program')) this.selectProgram(q.get('program')!);
@@ -73,7 +97,8 @@ export class StudentAdmissionComponent implements OnInit {
 
   // Student Details
   studentData = {
-    name: '',
+    firstName: '',
+    lastName: '',
     parentName: '',
     dob: '',
     address: '',
@@ -81,8 +106,9 @@ export class StudentAdmissionComponent implements OnInit {
     emergencyPhone: '',
     parentEmail: '',
     program: '',
-    year: '2027',
-    term: 'Term 1 (JAN - APRIL)',
+    year: '',
+    term: '',
+    startDate: todayISO(),
   };
 
   /** Email result + WhatsApp link for the receipt, shown after admission. */
@@ -148,9 +174,51 @@ export class StudentAdmissionComponent implements OnInit {
     if (program) {
       this.payments[0].amount = program.fees.admission;
       this.payments[1].amount = program.fees.kit;
-      this.payments[2].amount = program.fees.term;
+      const q = this.quote?.programs?.[program.name];
+      this.payments[2].amount = q ? q.amount : program.fees.term;
     }
   }
+
+  /** Term fee per class for a child joining today (pro-rated by working days if the term has started). */
+  quote: any = null;
+  packageFor(prog: any) { return prog.fees.admission + prog.fees.kit + (this.quote?.programs?.[prog.name]?.amount ?? prog.fees.term); }
+  get termQuote() { return this.quote?.programs?.[this.studentData.program] || null; }
+  quoteError = '';
+  private quoteSeq = 0;
+  /** Works out the term and term fee for the chosen start date (the server has the calendar). */
+  private loadQuote() {
+    const seq = ++this.quoteSeq;
+    this.api.getAdmissionQuote(this.studentData.startDate).subscribe({
+      next: q => {
+        if (seq !== this.quoteSeq) return;          // an older answer arriving late
+        this.quote = q; this.quoteError = '';
+        if (q?.term?.name) this.payments[2].name = `${q.term.name} Fee`;
+        if (q?.term) { this.studentData.year = q.term.academic_year; this.studentData.term = q.label; }
+        this.onProgramChange();
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        if (seq !== this.quoteSeq) return;
+        this.quote = null;
+        this.quoteError = err?.error?.error || 'Could not work out the term for that date.';
+        this.onProgramChange();
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  onStartChange(d: string) {
+    if (!d || d === this.studentData.startDate) return;
+    this.studentData.startDate = d;
+    this.loadQuote();
+  }
+
+  niceDate(iso: string, withDay = true) {
+    if (!iso) return '';
+    return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { ...(withDay ? { weekday: 'short' } : {}), day: 'numeric', month: 'short', year: 'numeric' } as any);
+  }
+  /** Day the child is actually counted from (the term's first day if they start before it opens). */
+  get countedFrom(): string { return this.termQuote?.from || this.quote?.term?.start_date || this.studentData.startDate; }
 
   onDaycareChange() {
     const selected = this.daycareOptions.find(d => d.value === this.daycare.type);
@@ -229,9 +297,14 @@ export class StudentAdmissionComponent implements OnInit {
     this.onDaycareChange();
   }
 
+  /** "Kavin S" — first name + last name / initial. */
+  get fullName(): string {
+    return [this.studentData.firstName, this.studentData.lastName].map(s => (s || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+  }
+
   get initials(): string {
-    const parts = this.studentData.name.trim().split(/\s+/).filter(Boolean);
-    return parts.length ? (parts[0][0] + (parts[1]?.[0] ?? '')).toUpperCase() : '?';
+    const f = this.studentData.firstName.trim(), l = this.studentData.lastName.trim();
+    return f ? (f[0] + (l[0] ?? '')).toUpperCase() : '?';
   }
 
   get paidPercent(): number {
@@ -244,7 +317,7 @@ export class StudentAdmissionComponent implements OnInit {
   }
 
   get childStepDone(): boolean {
-    return !!(this.studentData.name.trim() && this.studentData.dob && this.studentData.program);
+    return !!(this.studentData.firstName.trim() && this.studentData.dob && this.studentData.program);
   }
 
   get parentStepDone(): boolean {
@@ -258,8 +331,8 @@ export class StudentAdmissionComponent implements OnInit {
 
   async validateForm(): Promise<boolean> {
     // Required fields
-    if (!this.studentData.name.trim()) {
-      this.ui.error('Student name is required');
+    if (!this.studentData.firstName.trim()) {
+      this.ui.error('Enter the child’s first name');
       return false;
     }
 
@@ -342,7 +415,9 @@ export class StudentAdmissionComponent implements OnInit {
 
     // Prepare student payload
     const studentPayload = {
-      name: this.studentData.name.trim(),
+      name: this.fullName,
+      first_name: this.studentData.firstName.replace(/\s+/g, ' ').trim(),
+      last_name: this.studentData.lastName.replace(/\s+/g, ' ').trim(),
       parent_name: this.studentData.parentName.trim(),
       phone: this.studentData.phone.trim(),
       emergency_phone: this.studentData.emergencyPhone.trim(),
@@ -354,6 +429,7 @@ export class StudentAdmissionComponent implements OnInit {
       fee_plan: feePlan,
       academic_year: this.studentData.year,
       term: this.studentData.term,
+      start_date: this.studentData.startDate,
       // Payment details
       admission_fee_paid: this.payments[0].paid,
       kit_fee_paid: this.payments[1].paid,
@@ -371,6 +447,7 @@ export class StudentAdmissionComponent implements OnInit {
         this.receiptNotify.set(response.notify || null);
         this.receiptData = {
           ...studentPayload,
+          startLabel: this.niceDate(this.countedFrom, false),
           admissionDate: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
           dueDate: new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
           dobLabel: studentPayload.dob
@@ -403,7 +480,8 @@ export class StudentAdmissionComponent implements OnInit {
 
   resetForm() {
     this.studentData = {
-      name: '',
+      firstName: '',
+    lastName: '',
       parentName: '',
       dob: '',
       address: '',
@@ -411,9 +489,11 @@ export class StudentAdmissionComponent implements OnInit {
       emergencyPhone: '',
       parentEmail: '',
       program: '',
-      year: '2027',
-      term: 'Term 1 (JAN - APRIL)',
+      year: this.calYear,
+      term: this.calTerm,
+      startDate: todayISO(),
     };
+    this.loadQuote();
     this.calculatedAge = '';
     this.payments.forEach(p => p.paid = false);
     this.daycare = { type: 'none', amount: 0, paid: false };
