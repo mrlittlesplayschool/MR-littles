@@ -1,86 +1,109 @@
-<!-- ENQUIRIES MODULE -->
-<div class="page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Enquiries</h1>
-      <p class="page-sub">Leads from all sources</p>
+      <div class="ui-eyebrow">Enquiries</div>
+      <h1>Parents who asked about us</h1>
+      <p>From the website and walk-ins. Follow up, book a visit, and admit when they're ready.</p>
     </div>
-  </div>
+    @if (canEdit) {
+      <div class="ui-head-actions"><button type="button" class="ui-btn ui-btn--primary" (click)="openForm()">+ Add enquiry</button></div>
+    }
+  </header>
 
-  <!-- Summary -->
-  <div class="fee-summary-grid">
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(94,196,255,.12)">🆕</div>
-      <div>
-        <div class="fsc-val" style="color:var(--sky)">{{ newCount }}</div>
-        <div class="fsc-label">New</div>
+  <section class="ui-card ui-card--flush">
+    <div class="ui-toolbar">
+      <div class="ui-seg" aria-label="Stage">
+        <button type="button" [class.on]="stage() === 'open'" (click)="stage.set('open')">Open <span class="n">{{ count('open') }}</span></button>
+        @for (s of stages; track s.value) {
+          <button type="button" [class.on]="stage() === s.value" (click)="stage.set(s.value)">{{ s.value }} <span class="n">{{ count(s.value) }}</span></button>
+        }
+        <button type="button" [class.on]="stage() === 'all'" (click)="stage.set('all')">All <span class="n">{{ count('all') }}</span></button>
       </div>
+      <label class="ui-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="ui-input" type="search" placeholder="Search parent, child or phone" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search enquiries">
+      </label>
     </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(255,179,71,.12)">📞</div>
-      <div>
-        <div class="fsc-val" style="color:var(--sun)">{{ contactedCount }}</div>
-        <div class="fsc-label">Contacted</div>
-      </div>
-    </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(93,220,140,.12)">🎉</div>
-      <div>
-        <div class="fsc-val" style="color:var(--leaf)">{{ convertedCount }}</div>
-        <div class="fsc-label">Converted</div>
-      </div>
-    </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(255,126,179,.12)">📋</div>
-      <div>
-        <div class="fsc-val" style="color:var(--rose)">{{ enquiries().length }}</div>
-        <div class="fsc-label">Total</div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Filter -->
-  <div class="card glass filter-bar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" [(ngModel)]="search" placeholder="Search parent or child...">
-    </div>
-    <select class="filter-select" [(ngModel)]="filterStatus">
-      <option value="">All Status</option>
-      <option>New</option><option>Contacted</option><option>Converted</option><option>Not Interested</option>
-    </select>
-  </div>
-
-  <!-- Enquiry cards -->
-  <div class="enq-grid">
-    <div class="enq-card glass" *ngFor="let e of filtered" (click)="selected = e">
-      <div class="enq-top">
-        <div class="enq-src">{{ sourceIcon(e.source) }} {{ e.source }}</div>
-        <span class="badge" [class]="statusClass(e.status)">{{ e.status }}</span>
+    @if (loading()) {
+      <div class="pad">@for (i of [1,2,3]; track i) { <i class="ui-skel"></i> }</div>
+    } @else if (!filtered().length) {
+      <div class="ui-empty">
+        <div class="ic">📭</div>
+        <b>{{ list().length ? 'Nothing here' : 'No enquiries yet' }}</b>
+        <p>{{ list().length ? 'Try another stage or search.' : 'Enquiries from the website form show up here automatically.' }}</p>
       </div>
-      <div class="enq-names">
-        <div class="enq-parent">{{ e.parentName }}</div>
-        <div class="enq-child">Child: {{ e.childName }} · {{ e.childAge }}</div>
-      </div>
-      <div class="enq-meta">
-        <span>📚 {{ e.program }}</span>
-        <span>📅 {{ e.date }}</span>
-      </div>
-      <div class="enq-msg">{{ e.message }}</div>
-      <div class="enq-actions" *ngIf="canEdit">
-        <a [href]="'tel:' + e.phone" class="btn-ghost" style="padding:6px 14px;font-size:.75rem" (click)="$event.stopPropagation()">📞 Call</a>
-        <select class="filter-select" style="padding:6px 10px;font-size:.75rem"
-          [(ngModel)]="e.status"
-          (change)="updateStatus(e.id, e.status)"
-          (click)="$event.stopPropagation()">
-          <option>New</option><option>Contacted</option><option>Converted</option><option>Not Interested</option>
-        </select>
-      </div>
-      <div class="enq-actions" *ngIf="!canEdit">
-        <span class="view-only-badge">View Only - Status: {{ e.status }}</span>
-      </div>
-    </div>
-  </div>
-
+    } @else {
+      <ul class="cards">
+        @for (e of filtered(); track e.id) {
+          <li class="enq">
+            <div class="main">
+              <span class="ui-avatar" [style.--c]="avatarColor(e.parent_name)">{{ initials(e.parent_name) }}</span>
+              <div class="who">
+                <div class="line1">
+                  <b>{{ e.parent_name || 'Unknown' }}</b>
+                  <span class="ui-badge" [class]="'ui-badge ' + badge(e.status)">{{ e.status }}</span>
+                </div>
+                <div class="line2">
+                  {{ e.child_name ? 'For ' + e.child_name : 'Child not named' }}{{ e.child_age ? ' · ' + e.child_age : '' }}
+                  @if (e.program) { · <span class="ui-tag" [style.--c]="programColor(e.program)">{{ e.program }}</span> }
+                </div>
+                @if (e.message) { <p class="msg">“{{ e.message }}”</p> }
+                <div class="meta">{{ e.source || 'Website' }} · {{ daysAgo(e.created_at) }}</div>
+              </div>
+            </div>
+            <div class="acts">
+              @if (e.phone) {
+                <a class="ui-btn ui-btn--sm" [href]="'tel:' + e.phone">Call {{ e.phone }}</a>
+                @if (whatsapp(e); as wa) { <a class="ui-btn ui-btn--sm" [href]="wa" target="_blank" rel="noopener">WhatsApp</a> }
+              }
+              @if (canEdit) {
+                <select class="ui-select sm" [ngModel]="e.status" (ngModelChange)="setStatus(e, $event)" aria-label="Stage">
+                  @for (s of stages; track s.value) { <option [value]="s.value">{{ s.value }}</option> }
+                  @if (!['New','Contacted','Visit Scheduled','Visited','Converted','Not Interested'].includes(e.status)) { <option [value]="e.status">{{ e.status }}</option> }
+                </select>
+              }
+              @if (isOwner && e.status !== 'Converted') {
+                <button type="button" class="ui-btn ui-btn--sm ui-btn--primary" (click)="admit(e)">Admit</button>
+              }
+              @if (canEdit) {
+                <button type="button" class="ui-btn ui-btn--sm ui-btn--ghost" (click)="remove(e)" aria-label="Delete enquiry">Delete</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 </div>
+
+@if (showForm) {
+  <div class="ui-backdrop" (click)="showForm = false"></div>
+  <form class="ui-modal" role="dialog" aria-modal="true" aria-label="Add enquiry" (ngSubmit)="save()" novalidate>
+    <div class="ui-modal-head">
+      <div><h2>Add an enquiry</h2><p>For walk-ins and phone calls.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="showForm = false" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      <div class="ui-form-grid">
+        <label class="ui-field"><span>Parent’s name <i class="req">*</i></span><input class="ui-input" name="p" [(ngModel)]="form.parent_name" autofocus></label>
+        <label class="ui-field"><span>Mobile <i class="req">*</i></span>
+          <span class="ui-prefix"><span>+91</span><input class="ui-input" name="ph" inputmode="numeric" maxlength="10" [(ngModel)]="form.phone"></span></label>
+        <label class="ui-field"><span>Child’s name</span><input class="ui-input" name="c" [(ngModel)]="form.child_name"></label>
+        <label class="ui-field"><span>Child’s age</span><input class="ui-input" name="a" [(ngModel)]="form.child_age" placeholder="e.g. 3 years"></label>
+        <label class="ui-field"><span>Program</span>
+          <select class="ui-select" name="pr" [(ngModel)]="form.program"><option value="">Not sure yet</option>
+            @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }</select></label>
+        <label class="ui-field"><span>How they found us</span>
+          <select class="ui-select" name="s" [(ngModel)]="form.source">@for (s of sources; track s) { <option [value]="s">{{ s }}</option> }</select></label>
+        <label class="ui-field span-2"><span>Notes</span><textarea class="ui-textarea" name="m" rows="2" [(ngModel)]="form.message"></textarea></label>
+      </div>
+      @if (formError) { <div class="form-error" role="alert">{{ formError }}</div> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--ghost" (click)="showForm = false">Cancel</button>
+      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Add enquiry' }}</button>
+    </div>
+  </form>
+}

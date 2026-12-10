@@ -1,266 +1,143 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { UiService } from '../../core/services/ui.service';
+import { downloadCsv, niceDate, rupees, rupeesShort, todayISO } from '../../core/school';
 
-interface Expense {
-  id?: number;
-  category: string;
-  subcategory?: string;
-  description: string;
-  amount: number;
-  payment_method?: string;
-  vendor_name?: string;
-  bill_number?: string;
-  date: string;
-  month: string;
-  academic_year: string;
-  status: string;
-  receipt_url?: string;
-  notes?: string;
-  added_by_name?: string;
-}
+const CATEGORIES: { name: string; icon: string; color: string }[] = [
+  { name: 'Salary',      icon: '👩‍🏫', color: '#e8820c' },
+  { name: 'Rent',        icon: '🏠', color: '#1a8fd1' },
+  { name: 'Utilities',   icon: '💡', color: '#22a05a' },
+  { name: 'Supplies',    icon: '✏️', color: '#e0467c' },
+  { name: 'Food',        icon: '🍎', color: '#7c5cd6' },
+  { name: 'Maintenance', icon: '🔧', color: '#0f9b9b' },
+  { name: 'Marketing',   icon: '📣', color: '#b7791f' },
+  { name: 'Transport',   icon: '🚐', color: '#4d6cc0' },
+  { name: 'Insurance',   icon: '🛡️', color: '#6b7080' },
+  { name: 'Other',       icon: '📝', color: '#8a8f9c' },
+];
+const METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque'];
 
 @Component({
   selector: 'app-expenses',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './expenses.html',
   styleUrl: './expenses.scss'
 })
 export class ExpensesComponent implements OnInit {
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+  private ui = inject(UiService);
 
-  expenses = signal<Expense[]>([]);
+  categories = CATEGORIES; methods = METHODS;
+  rupees = rupees; rupeesShort = rupeesShort; niceDate = niceDate;
+  today = todayISO();
+  thisMonth = this.today.slice(0, 7);
+
+  list = signal<any[]>([]);
   loading = signal(true);
-  saving = signal(false);
-  showForm = false;
-  editMode = false;
-  editId: number | null = null;
+  month = signal(this.thisMonth);     // 'YYYY-MM' or '' for all
+  category = signal('');
+  search = signal('');
 
-  // Filters
-  filterCategory = '';
-  filterMonth = '';
-  search = '';
+  cat = (name: string) => CATEGORIES.find(c => c.name === name) ?? CATEGORIES[CATEGORIES.length - 1];
+  ym = (e: any) => String(e.date).slice(0, 7);
 
-  // Categories
-  categories = [
-    'Salary',
-    'Rent',
-    'Utilities',
-    'Supplies',
-    'Maintenance',
-    'Marketing',
-    'Food',
-    'Transport',
-    'Insurance',
-    'Other'
-  ];
+  months = computed(() => {
+    const set = new Set([this.thisMonth, ...this.list().map(e => this.ym(e))]);
+    return [...set].sort().reverse().map(m => ({
+      value: m,
+      label: new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
+    }));
+  });
 
-  paymentMethods = ['Cash', 'Bank Transfer', 'Card', 'Cheque', 'UPI'];
+  inMonth = computed(() => this.list().filter(e => !this.month() || this.ym(e) === this.month()));
+  filtered = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    return this.inMonth().filter(e =>
+      (!this.category() || e.category === this.category()) &&
+      (!q || [e.description, e.vendor_name, e.bill_number, e.notes].some(v => (v || '').toLowerCase().includes(q))));
+  });
+  total = computed(() => this.inMonth().reduce((s, e) => s + Number(e.amount || 0), 0));
+  shownTotal = computed(() => this.filtered().reduce((s, e) => s + Number(e.amount || 0), 0));
+  byCategory = computed(() => {
+    const m = new Map<string, number>();
+    for (const e of this.inMonth()) m.set(e.category, (m.get(e.category) || 0) + Number(e.amount || 0));
+    return [...m.entries()].map(([name, amount]) => ({ name, amount, pct: this.total() ? amount / this.total() * 100 : 0 }))
+      .sort((a, b) => b.amount - a.amount);
+  });
+  yearTotal = computed(() => {
+    const d = new Date();
+    const start = `${d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear()}-04-01`;
+    return this.list().filter(e => String(e.date).slice(0, 10) >= start).reduce((s, e) => s + Number(e.amount || 0), 0);
+  });
+  monthLabel = computed(() => this.months().find(m => m.value === this.month())?.label ?? 'All time');
 
-  currentYear = this.getCurrentAcademicYear();
-  currentMonth = this.getCurrentMonth();
+  ngOnInit() { this.load(); }
 
-  newExpense: Expense = {
-    category: 'Salary',
-    description: '',
-    amount: 0,
-    date: new Date().toISOString().split('T')[0],
-    month: this.currentMonth,
-    academic_year: this.currentYear,
-    status: 'Paid'
-  };
-
-  // Summary stats
-  totalExpenses = signal(0);
-  monthlyExpenses = signal(0);
-  categoryBreakdown = signal<any[]>([]);
-
-  ngOnInit() {
-    this.loadExpenses();
-    this.loadSummary();
-  }
-
-  getCurrentAcademicYear(): string {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    
-    if (month < 3) {
-      return `${year - 1}-${year.toString().slice(2)}`;
-    }
-    return `${year}-${(year + 1).toString().slice(2)}`;
-  }
-
-  getCurrentMonth(): string {
-    return new Date().toLocaleString('en-US', { month: 'long' });
-  }
-
-  loadExpenses() {
+  load() {
     this.loading.set(true);
-    const params: any = { academic_year: this.currentYear };
-    
-    if (this.filterCategory) params.category = this.filterCategory;
-    if (this.filterMonth) params.month = this.filterMonth;
-
-    this.api.get('expenses', params).subscribe({
-      next: (data) => {
-        this.expenses.set(data);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Error loading expenses:', err);
-        this.loading.set(false);
-      }
+    this.api.get('expenses').subscribe({
+      next: l => { this.list.set(l); this.loading.set(false); },
+      error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load expenses.'); }
     });
   }
 
-  loadSummary() {
-    this.api.get('expenses/summary', { 
-      academic_year: this.currentYear,
-      month: this.currentMonth 
-    }).subscribe({
-      next: (data) => {
-        this.monthlyExpenses.set(data.grand_total || 0);
-        this.categoryBreakdown.set(data.by_category || []);
-      },
-      error: (err) => console.error('Error loading summary:', err)
-    });
-
-    // Get yearly total
-    this.api.get('expenses/summary', { academic_year: this.currentYear }).subscribe({
-      next: (data) => {
-        this.totalExpenses.set(data.grand_total || 0);
-      },
-      error: (err) => console.error('Error loading yearly total:', err)
-    });
-  }
-
-  get filtered() {
-    let result = this.expenses();
-    
-    if (this.search) {
-      const s = this.search.toLowerCase();
-      result = result.filter(e => 
-        e.description?.toLowerCase().includes(s) ||
-        e.vendor_name?.toLowerCase().includes(s) ||
-        e.category?.toLowerCase().includes(s)
-      );
-    }
-    
-    return result;
-  }
+  // ── Add / edit ──
+  showForm = false;
+  editId: number | null = null;
+  form: any = {};
+  formError = '';
+  saving = false;
 
   openAdd() {
-    this.editMode = false;
     this.editId = null;
-    this.newExpense = {
-      category: 'Salary',
-      description: '',
-      amount: 0,
-      date: new Date().toISOString().split('T')[0],
-      month: this.currentMonth,
-      academic_year: this.currentYear,
-      status: 'Paid'
+    this.form = { category: 'Supplies', description: '', amount: null, date: this.today, payment_method: 'Cash', vendor_name: '', bill_number: '', notes: '' };
+    this.formError = '';
+    this.showForm = true;
+  }
+  openEdit(e: any) {
+    this.editId = e.id;
+    this.form = {
+      category: e.category, description: e.description, amount: Number(e.amount), date: String(e.date).slice(0, 10),
+      payment_method: e.payment_method || 'Cash', vendor_name: e.vendor_name || '', bill_number: e.bill_number || '', notes: e.notes || '',
     };
+    this.formError = '';
     this.showForm = true;
   }
 
-  openEdit(expense: Expense) {
-    this.editMode = true;
-    this.editId = expense.id!;
-    this.newExpense = { ...expense };
-    this.showForm = true;
-  }
-
-  closeForm() {
-    this.showForm = false;
-    this.editMode = false;
-    this.editId = null;
-  }
-
-  saveExpense() {
-    if (!this.newExpense.description || !this.newExpense.amount || 
-        !this.newExpense.month || !this.newExpense.academic_year) {
-      alert('❌ Please fill in all required fields (Description, Amount, Month, Academic Year).');
-      return;
-    }
-
-    this.saving.set(true);
-
-    const apiCall = this.editMode
-      ? this.api.put(`expenses/${this.editId}`, this.newExpense)
-      : this.api.post('expenses', this.newExpense);
-
-    apiCall.subscribe({
+  save() {
+    if (!this.form.description.trim()) { this.formError = 'Say what the money was spent on.'; return; }
+    if (!(Number(this.form.amount) > 0)) { this.formError = 'Enter an amount above zero.'; return; }
+    if (!this.form.date || this.form.date > this.today) { this.formError = 'Pick a date that isn’t in the future.'; return; }
+    const body = { ...this.form, description: this.form.description.trim(), amount: Number(this.form.amount), status: 'Paid' };
+    this.saving = true;
+    const req = this.editId ? this.api.put(`expenses/${this.editId}`, body) : this.api.post('expenses', body);
+    req.subscribe({
       next: () => {
-        this.saving.set(false);
-        const verb = this.editMode ? 'updated' : 'added';
-        alert(`✅ Expense ${verb} successfully!`);
-        this.closeForm();
-        this.loadExpenses();
-        this.loadSummary();
+        this.saving = false; this.showForm = false;
+        this.ui.ok(this.editId ? 'Expense updated.' : 'Expense added.');
+        this.month.set(body.date.slice(0, 7));
+        this.load();
       },
-      error: (err) => {
-        this.saving.set(false);
-        alert('❌ Failed to save expense: ' + (err.error?.error || err.message));
-      }
+      error: err => { this.saving = false; this.formError = err?.error?.error || 'Could not save the expense.'; this.cdr.markForCheck(); }
     });
   }
 
-  deleteExpense(id: number) {
-    if (!confirm('Delete this expense?')) return;
-
-    this.api.delete(`expenses/${id}`).subscribe({
-      next: () => {
-        alert('✅ Expense deleted.');
-        this.loadExpenses();
-        this.loadSummary();
-      },
-      error: (err) => {
-        alert('❌ Failed to delete: ' + (err.error?.error || err.message));
-      }
+  async remove(e: any) {
+    const ok = await this.ui.confirm({ title: 'Delete this expense?', message: `${e.description} · ${rupees(e.amount)}`, confirmLabel: 'Delete', danger: true });
+    if (!ok) return;
+    this.api.delete(`expenses/${e.id}`).subscribe({
+      next: () => { this.list.update(l => l.filter(x => x.id !== e.id)); this.ui.ok('Expense deleted.'); },
+      error: err => this.ui.errorFrom(err, 'Could not delete the expense.')
     });
   }
 
-  getCategoryIcon(category: string): string {
-    const icons: any = {
-      'Salary': '💰',
-      'Rent': '🏢',
-      'Utilities': '⚡',
-      'Supplies': '📦',
-      'Maintenance': '🔧',
-      'Marketing': '📢',
-      'Food': '🍽️',
-      'Transport': '🚗',
-      'Insurance': '🛡️',
-      'Other': '📝'
-    };
-    return icons[category] || '📝';
-  }
-
-  getCategoryColor(category: string): string {
-    const colors: any = {
-      'Salary': 'var(--sun)',
-      'Rent': 'var(--sky)',
-      'Utilities': 'var(--leaf)',
-      'Supplies': 'var(--rose)',
-      'Maintenance': '#ff9800',
-      'Marketing': '#9c27b0',
-      'Food': '#4caf50',
-      'Transport': '#2196f3',
-      'Insurance': '#00bcd4',
-      'Other': '#607d8b'
-    };
-    return colors[category] || '#607d8b';
-  }
-
-  fmt(amount: number): string {
-    return '₹' + (amount || 0).toLocaleString('en-IN');
-  }
-
-  formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('en-IN');
+  exportCsv() {
+    downloadCsv(`expenses-${this.month() || 'all'}.csv`, [
+      ['Date', 'Category', 'Description', 'Amount', 'Paid by', 'Vendor', 'Bill no.', 'Notes'],
+      ...this.filtered().map(e => [String(e.date).slice(0, 10), e.category, e.description, e.amount, e.payment_method, e.vendor_name, e.bill_number, e.notes]),
+    ]);
   }
 }

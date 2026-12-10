@@ -34,10 +34,15 @@ export class ApiService {
 
   // ── Fees
   getFees()               { return this.http.get<any[]>(`${this.apiUrl}/fees`, { headers: noCache }); }
+  /** Raise a new bill: { student_id, item: 'term' | 'daycare-monthly' | 'daycare-yearly' | 'other', amount?, month?, due_date? } */
   createFee(data: any)    { return this.http.post<any>(`${this.apiUrl}/fees`, data); }
-  collectFee(fee_id: number, amount: number) {
-    return this.http.post<any>(`${this.apiUrl}/fees/collect`, { fee_id, amount });
+  deleteFee(id: number)   { return this.http.delete<any>(`${this.apiUrl}/fees/${id}`); }
+  collectFee(fee_id: number, amount: number, extra: { method?: string; receipt_number?: string; notes?: string } = {}) {
+    return this.http.post<any>(`${this.apiUrl}/fees/collect`, { fee_id, amount, ...extra });
   }
+  getFeePayments(feeId: number) { return this.http.get<any[]>(`${this.apiUrl}/fees/${feeId}/payments`, { headers: noCache }); }
+  /** Prices in use right now: { academic_year, programs: { [name]: { admission, kit, term } }, daycare: { monthly, yearly } } */
+  getPriceList() { return this.http.get<any>(`${this.apiUrl}/fee-structures/price-list`, { headers: noCache }); }
 
   // ── Teachers
   getTeachers()            { return this.http.get<any[]>(`${this.apiUrl}/teachers`, { headers: noCache }); }

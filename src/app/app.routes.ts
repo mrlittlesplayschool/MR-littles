@@ -97,8 +97,8 @@ export const routes: Routes = [
       },
       {
         path: 'analytics',
-        canActivate: [roleGuard],
-        data: { role: 'owner' },
+        canActivate: [permissionGuard],
+        data: { permission: 'reportsView' },
         loadComponent: () => import('./dashboard/analytics/analytics')
           .then(m => m.AnalyticsComponent)
       },
@@ -113,6 +113,6 @@ export const routes: Routes = [
   },
 
   // ── Fallback
-  { path: '**', redirectTo: 'owner-login' }
+  { path: '**', redirectTo: '' }
 
 ];

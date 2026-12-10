@@ -1,201 +1,138 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, OnDestroy, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
 import { PermissionService } from '../../core/services/permission.service';
-import { DatepickerComponent } from '../../shared/datepicker/Datepicker.component';
+import { UiService } from '../../core/services/ui.service';
+import { PROGRAMS, avatarColor, initials, programColor, todayISO } from '../../core/school';
+
+type Mark = '' | 'present' | 'late' | 'absent';
+
+interface Row {
+  id: number;
+  name: string;
+  program: string;
+  status: Mark;     // what's on screen
+  saved: Mark;      // what the server has
+}
 
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [CommonModule, FormsModule,DatepickerComponent],
+  imports: [FormsModule],
   templateUrl: './attendance.html',
   styleUrl: './attendance.scss'
 })
-export class AttendanceComponent implements OnInit, OnDestroy {
+export class AttendanceComponent implements OnInit {
   private api = inject(ApiService);
   private auth = inject(AuthService);
-  private permissionService = inject(PermissionService);
-  private cdr = inject(ChangeDetectorRef);
+  private perms = inject(PermissionService);
+  private ui = inject(UiService);
 
-  // students array with status + avatar built in — matches HTML exactly
-  allStudents: any[] = []; // Store all students
-  students: any[] = [];     // Filtered students for display
-  loading   = signal(true);
-  saved     = false;
-  saveTimeout: any = null; // For auto-hiding saved state
+  readonly canEdit = this.auth.getUserRole() === 'owner' || this.perms.hasPermission('attendanceEdit');
+  programs: readonly string[] = PROGRAMS;
+  initials = initials; avatarColor = avatarColor; programColor = programColor;
+  marks: { value: Mark; label: string; key: string }[] = [
+    { value: 'present', label: 'Present', key: 'P' },
+    { value: 'late',    label: 'Late',    key: 'L' },
+    { value: 'absent',  label: 'Absent',  key: 'A' },
+  ];
 
-  selectedDate    = new Date().toISOString().split('T')[0];
-  selectedProgram = 'All';
-  programs        = ['All', 'Little Explorers', 'Little Juniors', 'Little Seniors', 'DayCare'];
+  today = todayISO();
+  date = signal(todayISO());
+  program = signal('');
+  search = signal('');
+  rows = signal<Row[]>([]);
+  loading = signal(true);
+  saving = signal(false);
 
-  // Check permissions
-  get isOwner() { return this.auth.getUserRole() === 'owner'; }
-  get canEdit() { return this.isOwner || this.permissionService.canEditAttendance(); }
-  get canView() { return this.isOwner || this.permissionService.canViewAttendance(); }
+  visible = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    return this.rows().filter(r =>
+      (!this.program() || r.program === this.program()) && (!q || r.name.toLowerCase().includes(q)));
+  });
+  count = (m: Mark) => this.visible().filter(r => r.status === m).length;
+  dirty = computed(() => this.rows().filter(r => r.status !== r.saved));
+  allMarked = computed(() => this.rows().length > 0 && this.rows().every(r => r.status));
+  countFor = (p: string) => this.rows().filter(r => !p || r.program === p).length;
 
-  ngOnInit() { 
-    // Start with 'All' tab selected
-    this.selectedProgram = 'All';
-    this.loadData(); 
+  get dateLabel() {
+    const d = new Date(this.date() + 'T00:00:00');
+    const label = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    return this.date() === this.today ? `Today · ${label}` : label;
   }
+  get isSunday() { return new Date(this.date() + 'T00:00:00').getDay() === 0; }
 
-  loadData() {
+  ngOnInit() { this.load(); }
+
+  load() {
     this.loading.set(true);
-    this.api.getStudents().subscribe({
-      next: allStudents => {
-        // Build student list with avatar and default status
-        const mapped = allStudents.map(s => ({
-          ...s,
-          avatar: s.name?.charAt(0)?.toUpperCase() || '?',
-          status: ''
-        }));
-
-        // Load existing attendance for selected date
-        this.api.getAttendance(this.selectedDate).subscribe({
-          next: records => {
-            records.forEach(r => {
-              const found = mapped.find(s => s.id === r.student_id);
-              if (found) found.status = r.status;
-            });
-            this.allStudents = mapped; // Store all students
-            this.applyFilter(); // Apply current filter
-            this.loading.set(false);
-          },
-          error: () => {
-            this.allStudents = mapped; // Store all students
-            this.applyFilter(); // Apply current filter
-            this.loading.set(false);
-          }
-        });
+    forkJoin({ students: this.api.getStudents(), records: this.api.getAttendance(this.date()) }).subscribe({
+      next: ({ students, records }) => {
+        const byStudent = new Map(records.map((r: any) => [r.student_id, r.status as Mark]));
+        this.rows.set(students
+          .filter((s: any) => (s.status || 'Active') === 'Active' || byStudent.has(s.id))
+          .map((s: any) => {
+            const st = (byStudent.get(s.id) || '') as Mark;
+            return { id: s.id, name: s.name, program: s.program, status: st, saved: st };
+          }));
+        this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load attendance.'); }
     });
   }
 
-  applyFilter() {
-    if (this.selectedProgram === 'All') {
-      this.students = [...this.allStudents];
-    } else {
-      this.students = this.allStudents.filter(s => s.program === this.selectedProgram);
+  async changeDate(next: string) {
+    if (!next || next === this.date()) return;
+    if (next > this.today) { this.ui.error('You can’t mark attendance for a future date.'); return; }
+    if (this.dirty().length) {
+      const ok = await this.ui.confirm({
+        title: 'Discard unsaved marks?',
+        message: `You have ${this.dirty().length} unsaved change(s) for this day.`,
+        confirmLabel: 'Discard', danger: true,
+      });
+      if (!ok) return;
     }
-    console.log(`Filtered to ${this.selectedProgram}: ${this.students.length} students`);
+    this.date.set(next);
+    this.load();
   }
 
-  onDateChange() { 
-    console.log('Date changed to:', this.selectedDate);
-    this.saved = false; // Reset saved state when date changes
-    this.loadData(); 
+  shift(days: number) {
+    const d = new Date(this.date() + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    this.changeDate(todayISO(d));
   }
 
-  // Called when program tab clicked
-  selectProgram(p: string) {
-    this.selectedProgram = p;
-    this.applyFilter(); // Just filter, don't reload
+  set(row: Row, m: Mark) {
+    if (!this.canEdit) return;
+    this.rows.update(list => list.map(r => r.id === row.id ? { ...r, status: r.status === m ? '' : m } : r));
   }
 
-  setStatus(studentId: number, status: string) {
-    // Update status in both allStudents and filtered students
-    const student = this.allStudents.find(st => st.id === studentId);
-    if (student) {
-      student.status = status;
-    }
-    // Also update in filtered list for immediate UI update
-    const filteredStudent = this.students.find(st => st.id === studentId);
-    if (filteredStudent) {
-      filteredStudent.status = status;
-    }
-    // Trigger change detection
-    this.cdr.markForCheck();
+  markRest(m: Mark) {
+    const ids = new Set(this.visible().filter(r => !r.status).map(r => r.id));
+    if (!ids.size) { this.ui.toast('Everyone shown here is already marked.', 'info'); return; }
+    this.rows.update(list => list.map(r => ids.has(r.id) ? { ...r, status: m } : r));
   }
 
-  markAll(status: string) {
-    // Mark all currently visible students
-    this.students.forEach(s => {
-      s.status = status;
-      // Also update in allStudents
-      const student = this.allStudents.find(st => st.id === s.id);
-      if (student) {
-        student.status = status;
-      }
-    });
-    // Trigger change detection
-    this.cdr.markForCheck();
-  }
+  reset() { this.rows.update(list => list.map(r => ({ ...r, status: r.saved }))); }
 
-  statusColor(status: string): string {
-    switch (status) {
-      case 'present': return '#2ecc71';
-      case 'absent':  return '#e74c3c';
-      case 'late':    return '#f39c12';
-      default:        return '#94a3b8';
-    }
-  }
-
-  saveAttendance() {
-    // Only save students who have a status marked (present, absent, or late)
-    const studentsToSave = this.allStudents.filter(s => s.status && s.status.trim() !== '');
-    
-    if (studentsToSave.length === 0) {
-      alert('Please mark attendance for at least one student before saving.');
+  save() {
+    const changed = this.dirty().filter(r => r.status);
+    if (!changed.length) {
+      this.ui.toast(this.dirty().length ? 'Clearing a mark isn’t saved — choose Present, Late or Absent.' : 'Nothing to save.', 'info');
       return;
     }
-
-    const records = studentsToSave.map(s => ({
-      student_id: s.id,
-      status: s.status,
-      remark: ''
-    }));
-
-    console.log('Saving attendance for date:', this.selectedDate);
-    console.log('Records to save:', records);
-
-    this.api.saveAttendance(this.selectedDate, records).subscribe({
-      next: (response) => {
-        console.log('✅ API Response received:', response);
-        
-        // Clear any existing timeout
-        if (this.saveTimeout) {
-          clearTimeout(this.saveTimeout);
-        }
-        
-        // Set saved state to true
-        this.saved = true;
-        console.log('✅ Setting saved = true');
-        
-        // Force Angular to detect the change
-        this.cdr.detectChanges();
-        console.log('✅ Change detection triggered');
-        
-        console.log('✅ Attendance saved successfully for', records.length, 'students on', this.selectedDate);
-        
-        // Reset saved state after 3 seconds
-        this.saveTimeout = setTimeout(() => {
-          this.saved = false;
-          this.cdr.detectChanges(); // Trigger change detection when resetting too
-          this.saveTimeout = null;
-          console.log('⏰ Saved state reset after 3 seconds');
-        }, 3000);
+    this.saving.set(true);
+    const records = changed.map(r => ({ student_id: r.id, status: r.status, remark: '' }));
+    this.api.saveAttendance(this.date(), records).subscribe({
+      next: () => {
+        this.saving.set(false);
+        const savedIds = new Set(changed.map(r => r.id));
+        this.rows.update(list => list.map(r => savedIds.has(r.id) ? { ...r, saved: r.status } : r));
+        this.ui.ok(`Attendance saved for ${changed.length} student${changed.length === 1 ? '' : 's'}.`);
       },
-      error: err => {
-        console.error('❌ Save attendance error:', err);
-        const errorMsg = err?.error?.error || err?.error?.message || 'Failed to save attendance. Please try again.';
-        alert(errorMsg);
-        this.saved = false; // Ensure button returns to normal state on error
-        this.cdr.detectChanges(); // Trigger change detection on error too
-      }
+      error: err => { this.saving.set(false); this.ui.errorFrom(err, 'Could not save attendance.'); }
     });
-  }
-
-  get presentCount() { return this.students.filter(s => s.status === 'present').length; }
-  get absentCount()  { return this.students.filter(s => s.status === 'absent').length; }
-  get lateCount()    { return this.students.filter(s => s.status === 'late').length; }
-
-  ngOnDestroy() {
-    // Clean up timeout when component is destroyed
-    if (this.saveTimeout) {
-      clearTimeout(this.saveTimeout);
-    }
   }
 }

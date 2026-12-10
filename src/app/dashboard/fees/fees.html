@@ -1,273 +1,256 @@
-<!-- FEES MODULE - REDESIGNED -->
-<div class="page">
+<div class="ui-page">
 
-  <!-- Page Header -->
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">💰 Fees Management</h1>
-      <p class="page-sub">Track payments, dues and receipts • {{ filtered.length }} records</p>
+      <div class="ui-eyebrow">Fees</div>
+      <h1>Bills &amp; payments</h1>
+      <p>Every bill, what's been paid against it and what's still due.</p>
     </div>
-    <button class="btn-add" *ngIf="canEdit" (click)="showAddFeeModal = true">+ Add Fee Record</button>
-  </div>
-
-  <!-- Summary Cards Grid -->
-  <div class="fee-summary-grid">
-    <div class="fee-sum-card glass">
-      <div class="fsc-top">
-        <div class="fsc-icon" style="background:var(--sun-g)">
-          <span style="color:var(--sun)">💰</span>
-        </div>
-      </div>
-      <div class="fsc-val" style="color:var(--sun)">{{ fmt(totalFees) }}</div>
-      <div class="fsc-label">Total Fees</div>
-      <div class="fsc-sub">{{ fees().length }} students</div>
+    <div class="ui-head-actions">
+      <button type="button" class="ui-btn" (click)="exportCsv()" [disabled]="!filtered().length">Export CSV</button>
+      @if (isOwner) { <button type="button" class="ui-btn ui-btn--primary" (click)="openNewBill()">+ Raise a bill</button> }
     </div>
+  </header>
 
-    <div class="fee-sum-card glass">
-      <div class="fsc-top">
-        <div class="fsc-icon" style="background:rgba(93,220,140,.12)">
-          <span style="color:var(--leaf)">✅</span>
-        </div>
-      </div>
-      <div class="fsc-val" style="color:var(--leaf)">{{ fmt(totalCollected) }}</div>
-      <div class="fsc-label">Collected</div>
-      <div class="fsc-sub">{{ paidCount }} fully paid</div>
+  <section class="ui-stats">
+    <div class="ui-stat" style="--c:#1a1c24">
+      <div class="ui-stat-label">Billed</div>
+      <div class="ui-stat-value">{{ rupeesShort(billed()) }}</div>
+      <div class="ui-stat-sub">{{ rows().length }} bill{{ rows().length === 1 ? '' : 's' }}</div>
     </div>
-
-    <div class="fee-sum-card glass">
-      <div class="fsc-top">
-        <div class="fsc-icon" style="background:rgba(255,107,107,.12)">
-          <span style="color:#ff6b6b">⚠️</span>
-        </div>
-        <span class="fsc-trend down">{{ partialCount }} partial</span>
-      </div>
-      <div class="fsc-val" style="color:#ff6b6b">{{ fmt(totalPending) }}</div>
-      <div class="fsc-label">Pending</div>
-      <div class="fsc-sub">{{ pendingCount }} students</div>
+    <div class="ui-stat" style="--c:#1f9a55">
+      <div class="ui-stat-label">Collected</div>
+      <div class="ui-stat-value">{{ rupeesShort(collected()) }}</div>
+      <div class="ui-progress mt"><i [style.width.%]="collectedPct()"></i></div>
     </div>
-
-    <div class="fee-sum-card glass">
-      <div class="fsc-top">
-        <div class="fsc-icon" style="background:var(--rose-g)">
-          <span style="color:var(--rose)">🔴</span>
-        </div>
-        <span class="fsc-trend urgent">Urgent</span>
-      </div>
-      <div class="fsc-val" style="color:var(--rose)">{{ overdueCount }}</div>
-      <div class="fsc-label">Overdue</div>
-      <div class="fsc-sub">Requires action</div>
-    </div>
-  </div>
-
-  <!-- Filter & Actions Bar -->
-  <div class="card glass filter-bar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" [(ngModel)]="search" placeholder="Search student, parent, or phone...">
-    </div>
-    
-    <select class="filter-select" [(ngModel)]="filterStatus" (change)="applyFilters()">
-      <option value="">All Status</option>
-      <option value="Paid">Paid</option>
-      <option value="Pending">Pending</option>
-      <option value="Partial">Partial</option>
-      <option value="Overdue">Overdue</option>
-    </select>
-
-    <select class="filter-select" [(ngModel)]="filterProgram" (change)="applyFilters()">
-      <option value="">All Programs</option>
-      <option value="Little Explorers">Little Explorers</option>
-      <option value="Little Juniors">Little Juniors</option>
-      <option value="Little Seniors">Little Seniors</option>
-      <option value="DayCare">DayCare</option>
-    </select>
-
-    <button class="btn-ghost" (click)="exportToCSV()">
-      📊 Export
+    <button type="button" class="ui-stat as-btn" style="--c:#1a7fc0" (click)="view.set('due')">
+      <div class="ui-stat-label">Outstanding</div>
+      <div class="ui-stat-value">{{ rupeesShort(outstanding()) }}</div>
+      <div class="ui-stat-sub">{{ countView('due') }} unpaid bill{{ countView('due') === 1 ? '' : 's' }}</div>
     </button>
-  </div>
+    <button type="button" class="ui-stat as-btn" style="--c:#c2410c" (click)="view.set('overdue')">
+      <div class="ui-stat-label">Overdue</div>
+      <div class="ui-stat-value" [class.due]="overdueAmount() > 0">{{ rupeesShort(overdueAmount()) }}</div>
+      <div class="ui-stat-sub">{{ countView('overdue') }} past the due date</div>
+    </button>
+  </section>
 
-  <!-- Loading State -->
-  <div class="loading-state" *ngIf="loading()">
-    <div class="spinner"></div>
-    <p>Loading fees data...</p>
-  </div>
-
-  <!-- Empty State -->
-  <div class="empty-state glass" *ngIf="!loading() && filtered.length === 0">
-    <div class="empty-icon">📋</div>
-    <h3>No Fee Records Found</h3>
-    <p *ngIf="search || filterStatus || filterProgram">Try adjusting your filters</p>
-    <p *ngIf="!search && !filterStatus && !filterProgram">Start by adding fee records for students</p>
-    <button class="btn-add" (click)="showAddFeeModal = true">+ Add First Fee Record</button>
-  </div>
-
-  <!-- Fees Table -->
-  <div class="card glass fees-table-card" *ngIf="!loading() && filtered.length > 0">
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Student Details</th>
-            <th>Program</th>
-            <th>Fee Plan</th>
-            <th>Month</th>
-            <th>Total Fee</th>
-            <th>Paid</th>
-            <th>Balance</th>
-            <th>Due Date</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let f of filtered; let i = index" [class.highlight]="f.status === 'Overdue'">
-            <td>
-              <div class="td-student">
-                <div class="td-av" [style.background]="getAvatarColor(i)">
-                  {{ f.studentName.split(' ').map(w => w[0]).join('').slice(0,2) }}
-                </div>
-                <div class="td-info">
-                  <div class="td-name">{{ f.studentName }}</div>
-                  <div class="td-sub">{{ f.parentName }}</div>
-                </div>
-              </div>
-            </td>
-            <td>
-              <span class="program-badge" [style.background]="getProgramColor(f.program)">
-                {{ f.program }}
-              </span>
-            </td>
-            <td>
-              <span class="badge badge-blue">{{ f.feePlan }}</span>
-            </td>
-            <td>
-              <span class="month-badge">{{ f.month || 'N/A' }}</span>
-            </td>
-            <td>
-              <span class="fee-amount">{{ fmt(f.totalFee) }}</span>
-            </td>
-            <td>
-              <span class="fee-amount paid">{{ fmt(f.paidAmount) }}</span>
-              <div class="progress-bar" *ngIf="f.totalFee > 0">
-                <div class="progress-fill" [style.width.%]="(f.paidAmount / f.totalFee) * 100"></div>
-              </div>
-            </td>
-            <td>
-              <span class="fee-amount" [class.pending]="f.totalFee - f.paidAmount > 0" [class.paid]="f.totalFee - f.paidAmount === 0">
-                {{ fmt(f.totalFee - f.paidAmount) }}
-              </span>
-            </td>
-            <td>
-              <div class="due-date" [class.overdue]="isOverdue(f.dueDate) && f.status !== 'Paid'">
-                <span class="date-icon">📅</span>
-                <span>{{ f.dueDate }}</span>
-              </div>
-            </td>
-            <td>
-              <span class="badge" [class]="statusClass(f.status)">
-                {{ f.status }}
-              </span>
-            </td>
-            <td>
-              <div class="action-btns" *ngIf="canEdit">
-                <button class="btn-collect" *ngIf="f.status !== 'Paid'" (click)="openPayment(f)" title="Collect Payment">
-                  💳 Collect
-                </button>
-                <button class="icon-btn" (click)="viewDetails(f)" title="View Details">
-                  👁️
-                </button>
-                <button class="icon-btn" (click)="sendReminder(f)" title="Send Reminder" *ngIf="f.status !== 'Paid'">
-                  📧
-                </button>
-              </div>
-              <div *ngIf="!canEdit">
-                <span class="view-only-badge">View Only</span>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  <section class="ui-card ui-card--flush">
+    <div class="ui-toolbar">
+      <div class="ui-seg" aria-label="Show">
+        <button type="button" [class.on]="view() === ''" (click)="view.set('')">All <span class="n">{{ countView('') }}</span></button>
+        <button type="button" [class.on]="view() === 'due'" (click)="view.set('due')">Unpaid <span class="n">{{ countView('due') }}</span></button>
+        <button type="button" [class.on]="view() === 'overdue'" (click)="view.set('overdue')">Overdue <span class="n">{{ countView('overdue') }}</span></button>
+        <button type="button" [class.on]="view() === 'paid'" (click)="view.set('paid')">Paid <span class="n">{{ countView('paid') }}</span></button>
+      </div>
+      <label class="ui-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="ui-input" type="search" placeholder="Search student, parent or phone" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search bills">
+      </label>
+      <select class="ui-select" [ngModel]="program()" (ngModelChange)="program.set($event)" aria-label="Program">
+        <option value="">All programs</option>
+        @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }
+      </select>
     </div>
-  </div>
 
-  <!-- Payment Collection Modal -->
-  <div class="modal-backdrop" *ngIf="showPaymentModal" (click)="showPaymentModal=false"></div>
-  <div class="modal glass" *ngIf="showPaymentModal && selectedFee">
-    <div class="modal-hdr">
-      <h2 class="modal-title">💳 Collect Payment</h2>
-      <button class="modal-close" (click)="showPaymentModal=false">✕</button>
+    @if (loading()) {
+      <div class="pad">@for (i of [1,2,3,4]; track i) { <i class="ui-skel"></i> }</div>
+    } @else if (!filtered().length) {
+      <div class="ui-empty">
+        <div class="ic">{{ rows().length ? '🔍' : '🧾' }}</div>
+        <b>{{ rows().length ? 'No bills match' : 'No bills yet' }}</b>
+        <p>{{ rows().length ? 'Try another filter or search.' : 'Bills are created when you admit a student.' }}</p>
+      </div>
+    } @else {
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th class="ui-hide-sm">Bill</th>
+              <th class="ui-hide-sm">Due</th>
+              <th class="num ui-hide-sm">Total</th>
+              <th class="num">Balance</th>
+              <th>Status</th>
+              <th class="actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of filtered(); track f.id) {
+              <tr class="clickable" (click)="openBill(f)" tabindex="0" (keydown.enter)="openBill(f)">
+                <td>
+                  <div class="ui-who">
+                    <span class="ui-avatar" [style.--c]="avatarColor(f.student_name)">{{ initials(f.student_name) }}</span>
+                    <span><b>{{ f.student_name }}</b><small>{{ f.program }}</small></span>
+                  </div>
+                </td>
+                <td class="ui-hide-sm"><div class="bill"><b>{{ f.label }}</b><small>{{ f.month }}</small></div></td>
+                <td class="ui-hide-sm" [class.due]="f.overdue">{{ niceDate(f.due) }}</td>
+                <td class="num ui-hide-sm">{{ rupees(f.total) }}</td>
+                <td class="num">
+                  <b [class.due]="f.balance > 0">{{ rupees(f.balance) }}</b>
+                  <div class="ui-progress mini"><i [style.width.%]="f.pct"></i></div>
+                </td>
+                <td><span class="ui-badge" [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></td>
+                <td class="actions" (click)="$event.stopPropagation()">
+                  @if (isOwner && f.balance > 0) {
+                    <button type="button" class="ui-btn ui-btn--sm ui-btn--ok" (click)="openCollect(f)">Collect</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="foot">Showing {{ filtered().length }} of {{ rows().length }} bills</div>
+    }
+  </section>
+</div>
+
+<!-- ═══ Bill drawer ═══ -->
+@if (selected(); as f) {
+  <div class="ui-backdrop" (click)="selected.set(null)"></div>
+  <aside class="ui-drawer" role="dialog" aria-modal="true" aria-label="Bill details">
+    <div class="ui-modal-head">
+      <div class="ui-who">
+        <span class="ui-avatar ui-avatar--lg" [style.--c]="avatarColor(f.student_name)">{{ initials(f.student_name) }}</span>
+        <span><h2>{{ f.student_name }}</h2><p>{{ f.label }}{{ f.month ? ' · ' + f.month : '' }}</p></span>
+      </div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="selected.set(null)" aria-label="Close">×</button>
     </div>
-    <div class="modal-body">
-      <div class="payment-summary">
-        <div class="student-info">
-          <div class="student-av">{{ selectedFee.studentName.charAt(0) }}</div>
-          <div>
-            <div class="student-name">{{ selectedFee.studentName }}</div>
-            <div class="student-program">{{ selectedFee.program }} • {{ selectedFee.month }}</div>
+    <div class="ui-modal-body">
+      <div class="money">
+        <div><small>Total</small><b>{{ rupees(f.total) }}</b></div>
+        <div><small>Paid</small><b class="ok">{{ rupees(f.paid) }}</b></div>
+        <div><small>Balance</small><b [class.due]="f.balance > 0">{{ rupees(f.balance) }}</b></div>
+      </div>
+      <div class="ui-progress mt"><i [style.width.%]="f.pct"></i></div>
+
+      <div class="ui-section-title">Details</div>
+      <dl class="ui-dl">
+        <dt>Status</dt><dd><span class="ui-badge" [class]="'ui-badge ' + statusOf(f).cls">{{ statusOf(f).text }}</span></dd>
+        <dt>Due date</dt><dd [class.due]="f.overdue">{{ niceDate(f.due) }}</dd>
+        <dt>Program</dt><dd>{{ f.program }}</dd>
+        <dt>Parent</dt><dd>{{ f.parent_name || '—' }}</dd>
+        <dt>Mobile</dt><dd>@if (f.phone) {<a [href]="'tel:' + f.phone">{{ f.phone }}</a>} @else {—}</dd>
+      </dl>
+
+      <div class="ui-section-title">Payments</div>
+      @if (paymentsLoading()) {
+        <i class="ui-skel"></i>
+      } @else if (!payments().length) {
+        <p class="muted">No payments yet.</p>
+      } @else {
+        <ul class="pays">
+          @for (p of payments(); track p.id) {
+            <li>
+              <span><b>{{ rupees(p.amount) }}</b>
+                <small>{{ p.method || 'Payment' }}{{ p.receipt_number ? ' · #' + p.receipt_number : '' }}{{ p.notes ? ' · ' + p.notes : '' }}</small></span>
+              <span class="right"><span>{{ niceDate(p.paid_on) }}</span><small>{{ p.received_by_name || '' }}</small></span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <div class="ui-modal-foot">
+      @if (isOwner && f.paid === 0) {
+        <button type="button" class="ui-btn ui-btn--danger" (click)="deleteBill(f)">Delete bill</button>
+      }
+      <span class="spacer"></span>
+      <a class="ui-btn" routerLink="/dashboard/students" [queryParams]="{ id: f.student_id }">Student</a>
+      @if (f.balance > 0 && whatsappLink(f); as wa) {
+        <a class="ui-btn" [href]="wa" target="_blank" rel="noopener">WhatsApp reminder</a>
+      }
+      @if (isOwner && f.balance > 0) {
+        <button type="button" class="ui-btn ui-btn--ok" (click)="openCollect(f)">Collect</button>
+      }
+    </div>
+  </aside>
+}
+
+<!-- ═══ Collect payment ═══ -->
+@if (collecting(); as f) {
+  <div class="ui-backdrop top" (click)="collecting.set(null)"></div>
+  <form class="ui-modal top" role="dialog" aria-modal="true" aria-label="Collect payment" (ngSubmit)="submitPayment()" novalidate>
+    <div class="ui-modal-head">
+      <div><h2>Collect payment</h2><p>{{ f.student_name }} · {{ f.label }} · balance {{ rupees(f.balance) }}</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="collecting.set(null)" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      <div class="ui-form-grid">
+        <label class="ui-field span-2"><span>Amount received <i class="req">*</i></span>
+          <span class="ui-prefix"><span>₹</span>
+            <input class="ui-input big" type="number" name="amount" min="1" [max]="f.balance" step="1" [(ngModel)]="pay.amount" autofocus>
+          </span>
+          <span class="chips">
+            <button type="button" (click)="pay.amount = f.balance">Full balance · {{ rupees(f.balance) }}</button>
+            @if (f.balance >= 2000) { <button type="button" (click)="pay.amount = Math.round(f.balance / 2)">Half · {{ rupees(Math.round(f.balance / 2)) }}</button> }
+          </span>
+        </label>
+        <div class="ui-field span-2"><span>Paid by</span>
+          <div class="ui-seg wrap">
+            @for (m of methods; track m) {
+              <button type="button" [class.on]="pay.method === m" (click)="pay.method = m">{{ m }}</button>
+            }
           </div>
         </div>
+        <label class="ui-field"><span>Receipt / reference no.</span>
+          <input class="ui-input" name="receipt" [(ngModel)]="pay.receipt" placeholder="Optional">
+        </label>
+        <label class="ui-field"><span>Note</span>
+          <input class="ui-input" name="notes" [(ngModel)]="pay.notes" placeholder="Optional">
+        </label>
       </div>
+      @if (payError) { <div class="form-error" role="alert">{{ payError }}</div> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--ghost" (click)="collecting.set(null)">Cancel</button>
+      <button type="submit" class="ui-btn ui-btn--ok" [disabled]="savingPay">{{ savingPay ? 'Saving…' : 'Record ' + rupees(pay.amount) }}</button>
+    </div>
+  </form>
+}
 
-      <div class="pay-info">
-        <div class="pay-row">
-          <span>Total Fee</span>
-          <strong>{{ fmt(selectedFee.totalFee) }}</strong>
+<!-- ═══ Raise a bill ═══ -->
+@if (showNewBill) {
+  <div class="ui-backdrop" (click)="showNewBill = false"></div>
+  <form class="ui-modal" role="dialog" aria-modal="true" aria-label="Raise a bill" (ngSubmit)="submitBill()" novalidate>
+    <div class="ui-modal-head">
+      <div><h2>Raise a bill</h2><p>For the next term, daycare, or anything else.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="showNewBill = false" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      <div class="ui-form-grid">
+        <label class="ui-field span-2"><span>Student <i class="req">*</i></span>
+          <select class="ui-select" name="student" [(ngModel)]="bill.student_id" (ngModelChange)="refreshBillAmount()">
+            <option value="">Choose a student…</option>
+            @for (s of activeStudents(); track s.id) { <option [value]="s.id">{{ s.name }} · {{ s.program }}</option> }
+          </select>
+        </label>
+        <div class="ui-field span-2"><span>For</span>
+          <div class="ui-seg wrap">
+            @for (it of billItems; track it.value) {
+              <button type="button" [class.on]="bill.item === it.value" (click)="bill.item = it.value; refreshBillAmount()">{{ it.label }}</button>
+            }
+          </div>
         </div>
-        <div class="pay-row">
-          <span>Already Paid</span>
-          <strong style="color:var(--leaf)">{{ fmt(selectedFee.paidAmount) }}</strong>
-        </div>
-        <div class="pay-row highlight">
-          <span>Balance Due</span>
-          <strong style="color:#ff6b6b">{{ fmt(selectedFee.totalFee - selectedFee.paidAmount) }}</strong>
-        </div>
+        <label class="ui-field"><span>Amount <i class="req">*</i></span>
+          <span class="ui-prefix"><span>₹</span><input class="ui-input" type="number" name="amount" min="1" [(ngModel)]="bill.amount"></span>
+          @if (suggestedAmount(); as s) { <span class="hint">From the fee structure: {{ rupees(s) }}</span> }
+        </label>
+        <label class="ui-field"><span>Due date</span>
+          <input class="ui-input" type="date" name="due" [min]="today" [(ngModel)]="bill.due_date">
+          <span class="hint">Leave empty for 15 days from today.</span>
+        </label>
+        <label class="ui-field span-2"><span>Description @if (bill.item === 'other') {<i class="req">*</i>}</span>
+          <input class="ui-input" name="month" [(ngModel)]="bill.month"
+                 [placeholder]="bill.item === 'other' ? 'e.g. Annual Day costume' : 'e.g. Term 2 (May – Aug 2027)'">
+        </label>
       </div>
-
-      <div class="form-field">
-        <label>Amount to Collect (₹) *</label>
-        <input type="number" [(ngModel)]="payAmount" 
-          [max]="selectedFee.totalFee - selectedFee.paidAmount"
-          placeholder="Enter amount">
-      </div>
-
-      <div class="form-field">
-        <label>Payment Method</label>
-        <select [(ngModel)]="paymentMethod">
-          <option value="Cash">Cash</option>
-          <option value="UPI">UPI</option>
-          <option value="Card">Card</option>
-          <option value="Bank Transfer">Bank Transfer</option>
-          <option value="Cheque">Cheque</option>
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label>Notes (Optional)</label>
-        <textarea [(ngModel)]="paymentNotes" placeholder="Add any notes..." rows="2"></textarea>
-      </div>
+      @if (billError) { <div class="form-error" role="alert">{{ billError }}</div> }
     </div>
-    <div class="modal-footer">
-      <button class="btn-ghost" (click)="showPaymentModal=false">Cancel</button>
-      <button class="btn-add" (click)="collectPayment()">✅ Confirm Payment</button>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--ghost" (click)="showNewBill = false">Cancel</button>
+      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="savingBill">{{ savingBill ? 'Saving…' : 'Create bill' }}</button>
     </div>
-  </div>
-
-  <!-- Add Fee Modal -->
-  <div class="modal-backdrop" *ngIf="showAddFeeModal" (click)="showAddFeeModal=false"></div>
-  <div class="modal glass" *ngIf="showAddFeeModal">
-    <div class="modal-hdr">
-      <h2 class="modal-title">+ Add Fee Record</h2>
-      <button class="modal-close" (click)="showAddFeeModal=false">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="color:var(--chalk-3);font-size:.85rem;margin-bottom:16px">
-        This feature will be available soon. Fee records are currently auto-generated for enrolled students.
-      </p>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-ghost" (click)="showAddFeeModal=false">Close</button>
-    </div>
-  </div>
-
-</div>
+  </form>
+}

@@ -1,303 +1,142 @@
-<!-- ANALYTICS DASHBOARD -->
-<div class="page analytics-page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Analytics & Reports</h1>
-      <p class="page-sub">Comprehensive insights into your playschool performance</p>
+      <div class="ui-eyebrow">Analytics</div>
+      <h1>How the school is doing</h1>
+      <p>{{ rangeLabel || 'Loading…' }}</p>
     </div>
-    <div class="export-btns">
-      <button class="btn-ghost" (click)="printReport()" title="Print">
-        🖨️ Print
-      </button>
-      <button class="btn-ghost" (click)="exportToExcel()" title="Export to Excel">
-        📊 Excel
-      </button>
-      <button class="btn-add" (click)="exportToPDF()" title="Export to PDF">
-        📄 PDF Report
-      </button>
+    <div class="ui-head-actions">
+      <button type="button" class="ui-btn" (click)="print()">Print</button>
     </div>
+  </header>
+
+  <div class="filters">
+    <div class="ui-seg" aria-label="Period">
+      @for (p of presets; track p.value) {
+        <button type="button" [class.on]="preset() === p.value" (click)="choose(p.value)">{{ p.label }}</button>
+      }
+    </div>
+    @if (preset() === 'custom') {
+      <div class="custom">
+        <input class="ui-input" type="date" [(ngModel)]="from" [max]="to" aria-label="From">
+        <span>to</span>
+        <input class="ui-input" type="date" [(ngModel)]="to" aria-label="To">
+        <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="applyCustom()">Apply</button>
+      </div>
+    }
   </div>
 
-  <div *ngIf="loading()" class="loading-state">
-    <div class="spinner"></div>
-    <p>Loading analytics...</p>
-  </div>
-
-  <div *ngIf="!loading()">
-
-    <!-- ══════ DASHBOARD OVERVIEW ══════ -->
-    <div class="section">
-      <h2 class="section-title">📊 This Month Overview</h2>
-      <div class="stats-grid">
-        
-        <div class="stat-card glass" style="border-left: 4px solid var(--sun)">
-          <div class="stat-icon" style="background: rgba(255,179,71,.12)">👦</div>
-          <div>
-            <div class="stat-label">Total Students</div>
-            <div class="stat-value">{{ dashboardStats().students.total }}</div>
-            <div class="stat-sub">{{ dashboardStats().students.thisYear }} this year</div>
-          </div>
-        </div>
-
-        <div class="stat-card glass" style="border-left: 4px solid var(--leaf)">
-          <div class="stat-icon" style="background: rgba(93,220,140,.12)">💰</div>
-          <div>
-            <div class="stat-label">Revenue</div>
-            <div class="stat-value">{{ fmt(dashboardStats().revenue.thisMonth) }}</div>
-            <div class="stat-sub">{{ fmt(dashboardStats().revenue.pending) }} pending</div>
-          </div>
-        </div>
-
-        <div class="stat-card glass" style="border-left: 4px solid var(--rose)">
-          <div class="stat-icon" style="background: rgba(255,107,107,.12)">💸</div>
-          <div>
-            <div class="stat-label">Expenses</div>
-            <div class="stat-value">{{ fmt(dashboardStats().expenses.thisMonth) }}</div>
-          </div>
-        </div>
-
-        <div class="stat-card glass" style="border-left: 4px solid var(--sky)">
-          <div class="stat-icon" style="background: rgba(94,196,255,.12)">📈</div>
-          <div>
-            <div class="stat-label">Net Profit</div>
-            <div class="stat-value" [style.color]="dashboardStats().profit.thisMonth >= 0 ? 'var(--leaf)' : '#ff6b6b'">
-              {{ fmt(dashboardStats().profit.thisMonth) }}
-            </div>
-          </div>
-        </div>
-
+  @if (loading() && !report()) {
+    <section class="ui-stats">@for (i of [1,2,3,4]; track i) { <div class="ui-stat"><i class="ui-skel"></i></div> }</section>
+  } @else if (report(); as r) {
+    <section class="ui-stats six" [class.dim]="loading()">
+      <div class="ui-stat" style="--c:#1a8fd1">
+        <div class="ui-stat-label">Fees collected</div>
+        <div class="ui-stat-value">{{ rupeesShort(r.totals.collected) }}</div>
+        <div class="ui-stat-sub">{{ rupees(r.totals.outstanding) }} still outstanding</div>
       </div>
+      <div class="ui-stat" style="--c:#e8820c">
+        <div class="ui-stat-label">Expenses</div>
+        <div class="ui-stat-value">{{ rupeesShort(r.totals.expenses) }}</div>
+        <div class="ui-stat-sub">Paid out in this period</div>
+      </div>
+      <div class="ui-stat" [style.--c]="r.totals.profit >= 0 ? '#1f9a55' : '#c2410c'">
+        <div class="ui-stat-label">Net</div>
+        <div class="ui-stat-value" [class.neg]="r.totals.profit < 0">{{ r.totals.profit < 0 ? '−' : '' }}{{ rupeesShort(Math.abs(r.totals.profit)) }}</div>
+        <div class="ui-stat-sub">Collected minus expenses</div>
+      </div>
+      <div class="ui-stat" style="--c:#e0467c">
+        <div class="ui-stat-label">Admissions</div>
+        <div class="ui-stat-value">{{ r.totals.admissions }}</div>
+        <div class="ui-stat-sub">{{ r.totals.active_students }} active students now</div>
+      </div>
+      <div class="ui-stat" style="--c:#7c5cd6">
+        <div class="ui-stat-label">Enquiries converted</div>
+        <div class="ui-stat-value">{{ r.totals.conversion_rate }}%</div>
+        <div class="ui-stat-sub">{{ r.totals.converted }} of {{ r.totals.enquiries }} enquiries</div>
+      </div>
+      <div class="ui-stat" style="--c:#22a05a">
+        <div class="ui-stat-label">Attendance</div>
+        <div class="ui-stat-value">{{ r.totals.attendance_rate === null ? '—' : r.totals.attendance_rate + '%' }}</div>
+        <div class="ui-stat-sub">Present or late, of days marked</div>
+      </div>
+    </section>
+
+    <section class="ui-card">
+      <div class="ui-card-head"><div><h2>Money in and out by month</h2><p>Fee payments received vs expenses paid</p></div></div>
+      <app-month-chart [series]="moneySeries" [data]="moneyData()" [format]="moneyFmt" />
+    </section>
+
+    <div class="ui-grid-2">
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Enquiries and admissions by month</h2><p>New enquiries vs children who joined</p></div></div>
+        <app-month-chart [series]="peopleSeries" [data]="peopleData()" [format]="countFmt" />
+      </section>
+
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Bills right now</h2><p>All bills, whatever the period</p></div></div>
+        @if (!r.fee_status.length) { <p class="muted">No bills yet.</p> }
+        <ul class="list">
+          @for (f of r.fee_status; track f.status) {
+            <li>
+              <span class="ui-badge" [class]="'ui-badge ' + statusBadge(f.status)">{{ f.status }}</span>
+              <span class="grow">{{ f.bills }} bill{{ f.bills === 1 ? '' : 's' }}</span>
+              <b>{{ f.status === 'Paid' ? '—' : rupees(f.balance) + ' due' }}</b>
+            </li>
+          }
+        </ul>
+      </section>
     </div>
 
-    <!-- ══════ YEARLY SUMMARY ══════ -->
-    <div class="section">
-      <h2 class="section-title">📅 {{ yearlySummary().academic_year }} Summary</h2>
-      <div class="card glass yearly-card">
-        <div class="yearly-grid">
-          
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(255,179,71,.12)">👥</div>
-            <div class="yi-label">Students</div>
-            <div class="yi-value">{{ yearlySummary().students.active }}</div>
-            <div class="yi-sub">of {{ yearlySummary().students.total }} total</div>
+    <div class="ui-grid-3">
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Students by program</h2><p>Active now</p></div></div>
+        @if (!r.programs.length) { <p class="muted">No active students.</p> }
+        @for (p of r.programs; track p.program) {
+          <div class="hbar">
+            <div class="hbar-top"><span><i [style.background]="programColor(p.program)"></i>{{ p.program }}</span><b>{{ p.students }}</b></div>
+            <div class="ui-progress" [style.--c]="programColor(p.program)"><i [style.width.%]="p.students / max(r.programs, 'students') * 100"></i></div>
           </div>
+        }
+      </section>
 
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(93,220,140,.12)">💵</div>
-            <div class="yi-label">Revenue</div>
-            <div class="yi-value">{{ fmt(yearlySummary().revenue) }}</div>
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Where enquiries come from</h2><p>In this period</p></div></div>
+        @if (!r.enquiry_sources.length) { <p class="muted">No enquiries in this period.</p> }
+        @for (s of r.enquiry_sources; track s.source) {
+          <div class="hbar">
+            <div class="hbar-top"><span>{{ s.source }}</span><b>{{ s.count }}</b></div>
+            <div class="ui-progress" style="--c:#1a8fd1"><i [style.width.%]="s.count / max(r.enquiry_sources, 'count') * 100"></i></div>
           </div>
+        }
+      </section>
 
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(255,107,107,.12)">💳</div>
-            <div class="yi-label">Expenses</div>
-            <div class="yi-value">{{ fmt(yearlySummary().expenses) }}</div>
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Expenses by category</h2><p>In this period</p></div></div>
+        @if (!r.expense_categories.length) { <p class="muted">No expenses in this period.</p> }
+        @for (c of r.expense_categories; track c.category) {
+          <div class="hbar">
+            <div class="hbar-top"><span>{{ c.category }}</span><b>{{ rupees(c.total) }}</b></div>
+            <div class="ui-progress" style="--c:#e8820c"><i [style.width.%]="c.total / max(r.expense_categories, 'total') * 100"></i></div>
           </div>
-
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(94,196,255,.12)">💎</div>
-            <div class="yi-label">Profit</div>
-            <div class="yi-value" [style.color]="yearlySummary().profit >= 0 ? 'var(--leaf)' : '#ff6b6b'">
-              {{ fmt(yearlySummary().profit) }}
-            </div>
-          </div>
-
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(255,126,179,.12)">📞</div>
-            <div class="yi-label">Enquiries</div>
-            <div class="yi-value">{{ yearlySummary().enquiries }}</div>
-          </div>
-
-          <div class="yearly-item">
-            <div class="yi-icon" style="background: rgba(156,39,176,.12)">✅</div>
-            <div class="yi-label">Attendance</div>
-            <div class="yi-value">{{ yearlySummary().avg_attendance_rate }}%</div>
-          </div>
-
-        </div>
-      </div>
+        }
+      </section>
     </div>
 
-    <!-- ══════ REVENUE VS EXPENSES CHART ══════ -->
-    <div class="section">
-      <h2 class="section-title">💰 Revenue vs Expenses (Monthly)</h2>
-      <div class="card glass">
-        <div class="chart-container">
-          <div class="chart-row" *ngFor="let month of revenueExpenses().monthly">
-            <div class="chart-label">{{ month.month?.substring(0, 3) }}</div>
-            <div class="chart-bars">
-              <div class="chart-bar-wrapper">
-                <div class="chart-bar revenue" 
-                  [style.width.%]="getBarWidth(month.revenue, getMaxValue(revenueExpenses().monthly, 'revenue'))"
-                  [title]="'Revenue: ' + fmt(month.revenue)">
-                  <span class="bar-label" *ngIf="month.revenue > 0">{{ fmt(month.revenue) }}</span>
-                </div>
-              </div>
-              <div class="chart-bar-wrapper">
-                <div class="chart-bar expenses" 
-                  [style.width.%]="getBarWidth(month.expenses, getMaxValue(revenueExpenses().monthly, 'expenses'))"
-                  [title]="'Expenses: ' + fmt(month.expenses)">
-                  <span class="bar-label" *ngIf="month.expenses > 0">{{ fmt(month.expenses) }}</span>
-                </div>
-              </div>
+    @if (r.attendance.length) {
+      <section class="ui-card">
+        <div class="ui-card-head"><div><h2>Attendance by program</h2><p>Share of marked days the child was present or late</p></div></div>
+        <div class="ui-grid-3">
+          @for (a of r.attendance; track a.program) {
+            <div class="hbar">
+              <div class="hbar-top"><span><i [style.background]="programColor(a.program)"></i>{{ a.program }}</span><b>{{ a.rate }}%</b></div>
+              <div class="ui-progress" [style.--c]="programColor(a.program)"><i [style.width.%]="a.rate"></i></div>
+              <small class="muted">{{ a.present }} of {{ a.marked }} marks</small>
             </div>
-            <div class="chart-value" [style.color]="month.profit >= 0 ? 'var(--leaf)' : '#ff6b6b'">
-              {{ fmt(month.profit) }}
-            </div>
-          </div>
+          }
         </div>
-        <div class="chart-legend">
-          <div class="legend-item">
-            <span class="legend-color" style="background: var(--leaf)"></span>
-            <span>Revenue</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-color" style="background: var(--rose)"></span>
-            <span>Expenses</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-color" style="background: var(--sky)"></span>
-            <span>Profit/Loss</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════ PROGRAM DISTRIBUTION ══════ -->
-    <div class="section">
-      <h2 class="section-title">🎓 Program Distribution</h2>
-      <div class="card glass">
-        <div class="program-grid">
-          <div class="program-item" *ngFor="let prog of programDistribution()">
-            <div class="prog-header">
-              <span class="prog-icon">{{ getProgramIcon(prog.program) }}</span>
-              <div>
-                <div class="prog-name">{{ prog.program }}</div>
-                <div class="prog-count">{{ prog.active_count }} students</div>
-              </div>
-            </div>
-            <div class="prog-bar-track">
-              <div class="prog-bar-fill" 
-                [style.width.%]="getPercentage(prog.active_count, dashboardStats().students.total)"
-                [style.background]="getProgramColor(prog.program)">
-              </div>
-            </div>
-            <div class="prog-stats">
-              <span>{{ getPercentage(prog.active_count, dashboardStats().students.total).toFixed(1) }}%</span>
-              <span>Avg age: {{ prog.avg_age || 'N/A' }} yrs</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════ STUDENT GROWTH TREND ══════ -->
-    <div class="section">
-      <h2 class="section-title">📈 Student Growth (Year-over-Year)</h2>
-      <div class="card glass">
-        <div class="growth-table">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Academic Year</th>
-                <th>Active Students</th>
-                <th>Graduated</th>
-                <th>Withdrawn</th>
-                <th>Total Enrolled</th>
-                <th>Growth</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let year of growthTrend(); let i = index">
-                <td><strong>{{ year.academic_year }}</strong></td>
-                <td>{{ year.active_students }}</td>
-                <td>{{ year.graduated }}</td>
-                <td>{{ year.withdrawn }}</td>
-                <td>{{ year.total_enrolled }}</td>
-                <td>
-                  <span class="badge badge-green" *ngIf="i > 0 && year.total_enrolled > growthTrend()[i-1].total_enrolled">
-                    ↑ Growth
-                  </span>
-                  <span class="badge badge-yellow" *ngIf="i > 0 && year.total_enrolled < growthTrend()[i-1].total_enrolled">
-                    ↓ Decline
-                  </span>
-                  <span class="badge" *ngIf="i === 0">—</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════ FEE COLLECTION STATUS ══════ -->
-    <div class="section">
-      <h2 class="section-title">💳 Fee Collection Status</h2>
-      <div class="card glass">
-        <div class="fee-status-grid">
-          <div class="fee-status-item" *ngFor="let status of feeCollection().by_status">
-            <div class="fs-header">
-              <span class="fs-label">{{ status.status }}</span>
-              <span class="fs-count">{{ status.count }} transactions</span>
-            </div>
-            <div class="fs-amounts">
-              <div class="fs-amount-row">
-                <span>Total:</span>
-                <strong>{{ fmt(status.total_amount) }}</strong>
-              </div>
-              <div class="fs-amount-row">
-                <span>Collected:</span>
-                <strong style="color: var(--leaf)">{{ fmt(status.collected_amount) }}</strong>
-              </div>
-              <div class="fs-amount-row">
-                <span>Pending:</span>
-                <strong style="color: #ff6b6b">{{ fmt(status.pending_amount) }}</strong>
-              </div>
-            </div>
-            <div class="fs-bar">
-              <div class="fs-bar-fill" 
-                [style.width.%]="getPercentage(status.collected_amount, status.total_amount)"
-                [style.background]="getStatusColor(status.status)">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════ ENQUIRY CONVERSION ══════ -->
-    <div class="section">
-      <h2 class="section-title">📞 Enquiry to Enrollment Conversion</h2>
-      <div class="card glass">
-        <div class="conversion-summary">
-          <div class="conv-item">
-            <div class="conv-icon" style="background: rgba(255,179,71,.12)">📋</div>
-            <div>
-              <div class="conv-value">{{ enquiryConversion().summary.total_enquiries }}</div>
-              <div class="conv-label">Total Enquiries</div>
-            </div>
-          </div>
-          <div class="conv-arrow">→</div>
-          <div class="conv-item">
-            <div class="conv-icon" style="background: rgba(93,220,140,.12)">✅</div>
-            <div>
-              <div class="conv-value">{{ enquiryConversion().summary.total_enrollments }}</div>
-              <div class="conv-label">Enrollments</div>
-            </div>
-          </div>
-          <div class="conv-arrow">=</div>
-          <div class="conv-item highlight">
-            <div class="conv-icon" style="background: rgba(94,196,255,.12)">📊</div>
-            <div>
-              <div class="conv-value">{{ enquiryConversion().summary.conversion_rate }}%</div>
-              <div class="conv-label">Conversion Rate</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
+      </section>
+    }
+  }
 </div>

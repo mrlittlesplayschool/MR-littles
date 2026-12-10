@@ -1,183 +1,212 @@
-<!-- STUDENTS MODULE -->
-<div class="page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Students</h1>
-      <p class="page-sub">{{ filtered.length }} students enrolled</p>
+      <div class="ui-eyebrow">Students</div>
+      <h1>{{ showLeft() ? 'Past students' : 'All students' }}</h1>
+      <p>{{ countFor('') }} active · tap a student to see their details, fees and payments.</p>
     </div>
-    <button class="btn-add" *ngIf="canEdit" (click)="openAdd()">✏️ Edit Student</button>
-  </div>
+    <div class="ui-head-actions">
+      <button type="button" class="ui-btn" (click)="exportCsv()" [disabled]="!filtered().length">Export CSV</button>
+      @if (isOwner) { <a class="ui-btn ui-btn--primary" routerLink="/dashboard/admission">+ New admission</a> }
+    </div>
+  </header>
 
-  <!-- Filter bar -->
-  <div class="card glass filter-bar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" [(ngModel)]="search" placeholder="Search name or parent...">
+  <section class="ui-card ui-card--flush">
+    <div class="ui-toolbar">
+      <label class="ui-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="ui-input" type="search" placeholder="Search name, parent or phone"
+               [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search students">
+      </label>
+      <select class="ui-select" [ngModel]="feeFilter()" (ngModelChange)="feeFilter.set($event)" aria-label="Fee filter">
+        <option value="">All fees</option>
+        <option value="due">Has a balance</option>
+        <option value="paid">Fully paid</option>
+      </select>
+      <button type="button" class="ui-btn" [class.ui-btn--primary]="showLeft()" (click)="showLeft.set(!showLeft())">
+        {{ showLeft() ? 'Showing past students' : 'Past students (' + leftCount() + ')' }}
+      </button>
     </div>
-    <select class="filter-select" [(ngModel)]="filterPrg">
-      <option value="">All Programs</option>
-      <option>Little Explorers</option><option>Little Juniors</option>
-      <option>Little Seniors</option><option>DayCare</option>
-    </select>
-  </div>
-
-  <!-- Table -->
-  <div class="card glass" style="padding:0;overflow:hidden">
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Student</th>
-            <th>Program</th>
-            <th>Age</th>
-            <th>Parent</th>
-            <th>Phone</th>
-            <th>Fee Plan</th>
-            <th>Joined</th>
-            <th>Fees</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let s of filtered">
-            <td data-label="Student">
-              <div class="td-name">
-                <div class="td-av" [style.background]="'linear-gradient(135deg,'+programColors[s.program]+','+programColors[s.program]+'88)'">
-                  {{ s.avatar }}
-                </div>
-                <div>
-                  <div>{{ s.name }}</div>
-                  <div style="font-size:.68rem;color:var(--chalk-3)">{{ s.id }}</div>
-                </div>
-              </div>
-            </td>
-            <td data-label="Program">
-              <span class="badge" [style.color]="programColors[s.program]"
-                [style.background]="programColors[s.program]+'18'"
-                [style.borderColor]="programColors[s.program]+'33'">
-                {{ s.program }}
-              </span>
-            </td>
-            <td data-label="Age">{{ s.age }}</td>
-            <td data-label="Parent">{{ s.parentName }}</td>
-            <td data-label="Phone">{{ s.phone }}</td>
-            <td data-label="Fee Plan">
-              <span class="badge badge-blue">{{ s.feePlan }}</span>
-            </td>
-            <td data-label="Join Date">{{ s.joinDate }}</td>
-            <td data-label="Fee Status"><span class="badge" [class]="feeClass(s.feeStatus)">{{ s.feeStatus }}</span></td>
-            <td data-label="Actions" *ngIf="canEdit">
-              <div class="action-btns">
-                <button class="icon-btn" (click)="openEdit(s)" title="Edit">✏️</button>
-                <button class="icon-btn danger" (click)="deleteStudent(s.id)" title="Delete">🗑️</button>
-              </div>
-            </td>
-            <td data-label="Actions" *ngIf="!canEdit">
-              <span class="view-only-badge">View Only</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Add / Edit Modal -->
-  <div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
-  <div class="modal glass" *ngIf="showForm">
-    <div class="modal-hdr">
-      <h2 class="modal-title">{{ editMode ? 'Edit Student' : 'Add New Student' }}</h2>
-      <button class="modal-close" (click)="closeForm()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="form-field">
-          <label>Student Name *</label>
-          <input 
-            [(ngModel)]="newStudent.name" 
-            placeholder="Full name"
-            type="text"
-            required
-            minlength="2"
-            maxlength="100"
-            autocomplete="name">
-        </div>
-        <div class="form-field">
-          <label>Program *</label>
-          <select [(ngModel)]="newStudent.program" required>
-            <option value="">Select program</option>
-            <option>Little Explorers</option><option>Little Juniors</option>
-            <option>Little Seniors</option><option>DayCare</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label>Date of Birth</label>
-          <app-datepicker [value]="newStudent.dob"
-            [noFuture]="true"
-            placeholder="Select date of birth"
-            (valueChange)="newStudent.dob = $event">
-          </app-datepicker>
-        </div>
-        <div class="form-field">
-          <label>Fee Payment Plan *</label>
-          <select [(ngModel)]="newStudent.feePlan" required>
-            <optgroup label="📚 Playschool Only">
-              <option value="Total Payment">✨ Total Payment (₹19,900 - ₹21,200) - Recommended</option>
-              <option value="Admission Fee">Admission Fee Only (₹4,500)</option>
-              <option value="Admission Kit">Admission Kit (₹4,500 - ₹4,800)</option>
-              <option value="Term I Fee">Term I Fee (₹10,900 - ₹11,900)</option>
-            </optgroup>
-            <optgroup label="🏫+🏠 Playschool + Daycare Combo">
-              <option value="Playschool + Daycare Monthly">Playschool + Daycare Monthly (₹5,225 - ₹5,475)</option>
-              <option value="Playschool + Daycare Term">Playschool + Daycare Term I (₹19,900 - ₹20,900)</option>
-              <option value="Playschool + Daycare Annual">💎 Playschool + Daycare Annual (₹46,900 - ₹48,200) - Save ₹3,000</option>
-            </optgroup>
-            <optgroup label="🏠 Daycare Only">
-              <option value="Daycare Monthly">Daycare Monthly (₹2,500/month)</option>
-              <option value="Daycare Annual">💰 Daycare Annual (₹27,000/year) - Save ₹3,000</option>
-            </optgroup>
-          </select>
-          <small style="color: var(--chalk-3); font-size: 0.75rem; margin-top: 8px; display: block;">
-            💡 <strong>Total Payment:</strong> Includes Admission + Kit + Term I Fee. Opening offer valid till April 2028.<br>
-            🏫+🏠 <strong>Combo Plans:</strong> Playschool (9AM-12:30PM) + Extended Daycare (12:30PM-5PM)
-          </small>
-        </div>
-        <div class="form-field">
-          <label>Parent / Guardian Name</label>
-          <input 
-            [(ngModel)]="newStudent.parentName" 
-            placeholder="Parent name"
-            type="text"
-            minlength="2"
-            maxlength="100"
-            autocomplete="name">
-        </div>
-        <div class="form-field">
-          <label>Phone</label>
-          <input 
-            [(ngModel)]="newStudent.phone" 
-            placeholder="10-digit mobile number"
-            type="tel"
-            pattern="[6-9][0-9]{9}"
-            maxlength="10"
-            autocomplete="tel"
-            title="Enter a valid 10-digit Indian mobile number starting with 6-9">
-        </div>
-        <div class="form-field span-2">
-          <label>Address</label>
-          <input 
-            [(ngModel)]="newStudent.address" 
-            placeholder="Area, City"
-            type="text"
-            maxlength="200"
-            autocomplete="street-address">
-        </div>
+    <div class="ui-toolbar seg-row">
+      <div class="ui-seg" role="tablist" aria-label="Program">
+        <button type="button" [class.on]="!program()" (click)="program.set('')">All <span class="n">{{ countFor('') }}</span></button>
+        @for (p of programs; track p) {
+          <button type="button" [class.on]="program() === p" (click)="program.set(p)">
+            <i class="dot" [style.background]="programColor(p)"></i>{{ p }} <span class="n">{{ countFor(p) }}</span>
+          </button>
+        }
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn-ghost" (click)="closeForm()">Cancel</button>
-      <button class="btn-add" (click)="saveStudent()">{{ editMode ? 'Save Changes' : 'Add Student' }}</button>
-    </div>
-  </div>
 
+    @if (loading()) {
+      <div class="pad">@for (i of [1,2,3,4]; track i) { <i class="ui-skel"></i> }</div>
+    } @else if (!filtered().length) {
+      <div class="ui-empty">
+        <div class="ic">🔍</div>
+        <b>{{ students().length ? 'No students match' : 'No students yet' }}</b>
+        <p>{{ students().length ? 'Try a different search or filter.' : 'Admit your first student to get started.' }}</p>
+        @if (!students().length && isOwner) { <a class="ui-btn ui-btn--primary ui-btn--sm" routerLink="/dashboard/admission">+ New admission</a> }
+      </div>
+    } @else {
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th class="ui-hide-sm">Program</th>
+              <th class="ui-hide-sm">Parent</th>
+              @if (canSeeFees) { <th>Fees</th> }
+              <th class="actions"><span class="sr">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of filtered(); track s.id) {
+              <tr class="clickable" (click)="open(s)" tabindex="0" (keydown.enter)="open(s)">
+                <td>
+                  <div class="ui-who">
+                    <span class="ui-avatar" [style.--c]="avatarColor(s.name)">{{ initials(s.name) }}</span>
+                    <span><b>{{ s.name }}</b><small>{{ age(s) || '—' }}@if (s.status && s.status !== 'Active') { · {{ s.status }} }</small></span>
+                  </div>
+                </td>
+                <td class="ui-hide-sm"><span class="ui-tag" [style.--c]="programColor(s.program)">{{ s.program }}</span></td>
+                <td class="ui-hide-sm">
+                  <div class="parent"><b>{{ s.parent_name || '—' }}</b><small>{{ s.phone || '' }}</small></div>
+                </td>
+                @if (canSeeFees) {
+                  <td class="fees-cell">
+                    @if (Number(s.remaining) > 0) {
+                      <span class="bal">{{ rupees(s.remaining) }} due</span>
+                    } @else if (Number(s.total_fees) > 0) {
+                      <span class="ui-badge ui-badge--ok">Paid</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                    <div class="ui-progress"><i [style.width.%]="paidPct(s)"></i></div>
+                  </td>
+                }
+                <td class="actions"><span class="chev">›</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="foot">Showing {{ filtered().length }} of {{ students().length }}</div>
+    }
+  </section>
 </div>
+
+<!-- ═══ Student drawer ═══ -->
+@if (selected(); as s) {
+  <div class="ui-backdrop" (click)="close()"></div>
+  <aside class="ui-drawer" role="dialog" aria-modal="true" [attr.aria-label]="s.name">
+    <div class="ui-modal-head">
+      <div class="ui-who">
+        <span class="ui-avatar ui-avatar--lg" [style.--c]="avatarColor(s.name)">{{ initials(s.name) }}</span>
+        <span>
+          <h2>{{ editing ? 'Edit details' : s.name }}</h2>
+          <p><span class="ui-tag" [style.--c]="programColor(s.program)">{{ s.program }}</span>
+             @if (s.status && s.status !== 'Active') { <span class="ui-badge">{{ s.status }}</span> }</p>
+        </span>
+      </div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="close()" aria-label="Close">×</button>
+    </div>
+
+    @if (!editing) {
+      <div class="ui-modal-body">
+        @if (canSeeFees) {
+          <div class="money">
+            <div><small>Total fees</small><b>{{ rupees(s.total_fees) }}</b></div>
+            <div><small>Paid</small><b class="ok">{{ rupees(s.total_paid) }}</b></div>
+            <div><small>Balance</small><b [class.due]="Number(s.remaining) > 0">{{ rupees(s.remaining) }}</b></div>
+          </div>
+          @if (isOwner && firstOpenBill(s); as bill) {
+            <a class="ui-btn ui-btn--ok ui-btn--block collect" routerLink="/dashboard/fees" [queryParams]="{ collect: bill.id }">Collect payment</a>
+          }
+        }
+
+        <div class="ui-section-title">Child</div>
+        <dl class="ui-dl">
+          <dt>Date of birth</dt><dd>{{ niceDate(s.dob) }}{{ age(s) ? ' · ' + age(s) : '' }}</dd>
+          <dt>Joined</dt><dd>{{ niceDate(s.join_date || s.created_at) }}</dd>
+          <dt>Session</dt><dd>{{ s.academic_year || '—' }}{{ s.term ? ' · ' + s.term : '' }}</dd>
+          <dt>Daycare</dt><dd>{{ s.daycare_type && s.daycare_type !== 'none' ? (s.daycare_type === 'monthly' ? 'Monthly' : 'Yearly') : 'No' }}</dd>
+        </dl>
+
+        <div class="ui-section-title">Parent</div>
+        <dl class="ui-dl">
+          <dt>Name</dt><dd>{{ s.parent_name || '—' }}</dd>
+          <dt>Mobile</dt><dd>@if (s.phone) {<a [href]="'tel:' + s.phone">{{ s.phone }}</a>} @else {—}</dd>
+          <dt>Emergency</dt><dd>@if (s.emergency_phone) {<a [href]="'tel:' + s.emergency_phone">{{ s.emergency_phone }}</a>} @else {—}</dd>
+          <dt>Address</dt><dd>{{ s.address || '—' }}</dd>
+        </dl>
+
+        @if (canSeeFees) {
+          <div class="ui-section-title">Payments</div>
+          @if (detailLoading()) {
+            <i class="ui-skel"></i>
+          } @else if (!s.payments?.length) {
+            <p class="muted small">No payments recorded yet.</p>
+          } @else {
+            <ul class="pays">
+              @for (p of s.payments; track p.id) {
+                <li><span><b>{{ rupees(p.amount) }}</b><small>{{ p.method || 'Payment' }}{{ p.notes ? ' · ' + p.notes : '' }}</small></span><span class="muted">{{ niceDate(p.paid_on) }}</span></li>
+              }
+            </ul>
+          }
+        }
+      </div>
+      @if (canEdit) {
+        <div class="ui-modal-foot">
+          <button type="button" class="ui-btn ui-btn--danger" (click)="remove()">Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="ui-btn ui-btn--primary" (click)="startEdit()">Edit details</button>
+        </div>
+      }
+    } @else {
+      <form class="ui-modal-body" id="editForm" (ngSubmit)="save()" novalidate>
+        <div class="ui-form-grid">
+          <label class="ui-field span-2"><span>Child’s name <i class="req">*</i></span>
+            <input class="ui-input" name="name" [(ngModel)]="form.name" [class.invalid]="errors['name']">
+            @if (errors['name']) { <span class="err">{{ errors['name'] }}</span> }
+          </label>
+          <label class="ui-field"><span>Date of birth</span>
+            <input class="ui-input" type="date" name="dob" [max]="maxDob" [(ngModel)]="form.dob">
+          </label>
+          <label class="ui-field"><span>Program</span>
+            <select class="ui-select" name="program" [(ngModel)]="form.program">
+              @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }
+              @if (form.program && !programs.includes(form.program)) { <option [value]="form.program">{{ form.program }}</option> }
+            </select>
+            <span class="hint">Changing the program doesn't change bills already raised.</span>
+          </label>
+          <label class="ui-field span-2"><span>Parent’s name <i class="req">*</i></span>
+            <input class="ui-input" name="parent" [(ngModel)]="form.parent_name" [class.invalid]="errors['parent_name']">
+            @if (errors['parent_name']) { <span class="err">{{ errors['parent_name'] }}</span> }
+          </label>
+          <label class="ui-field"><span>Mobile <i class="req">*</i></span>
+            <input class="ui-input" name="phone" inputmode="numeric" maxlength="14" [(ngModel)]="form.phone" [class.invalid]="errors['phone']">
+            @if (errors['phone']) { <span class="err">{{ errors['phone'] }}</span> }
+          </label>
+          <label class="ui-field"><span>Emergency contact</span>
+            <input class="ui-input" name="ephone" inputmode="numeric" maxlength="14" [(ngModel)]="form.emergency_phone" [class.invalid]="errors['emergency_phone']">
+            @if (errors['emergency_phone']) { <span class="err">{{ errors['emergency_phone'] }}</span> }
+          </label>
+          <label class="ui-field span-2"><span>Address</span>
+            <textarea class="ui-textarea" name="address" rows="2" [(ngModel)]="form.address"></textarea>
+          </label>
+          <label class="ui-field span-2"><span>Status</span>
+            <select class="ui-select" name="status" [(ngModel)]="form.status">
+              @for (st of statuses; track st) { <option [value]="st">{{ st }}</option> }
+            </select>
+            <span class="hint">Students who are not “Active” move to Past students and drop out of attendance.</span>
+          </label>
+        </div>
+      </form>
+      <div class="ui-modal-foot">
+        <button type="button" class="ui-btn ui-btn--ghost" (click)="editing = false">Cancel</button>
+        <button type="submit" form="editForm" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button>
+      </div>
+    }
+  </aside>
+}

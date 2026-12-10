@@ -1,81 +1,90 @@
-<!-- ATTENDANCE MODULE -->
-<div class="page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Attendance</h1>
-      <p class="page-sub">Mark and track daily attendance</p>
+      <div class="ui-eyebrow">Attendance</div>
+      <h1>{{ dateLabel }}</h1>
+      <p>@if (canEdit) {Tap P, L or A for each child, then save.} @else {You can view attendance. Ask the owner if you need to mark it.}</p>
     </div>
-    <app-datepicker
-      [value]="selectedDate"
-      placeholder="Select date"
-      (valueChange)="selectedDate = $event; onDateChange()">
-    </app-datepicker>
-  </div>
-
-  <!-- Program tabs -->
-  <div class="prog-tabs">
-    <button *ngFor="let p of programs"
-      class="prog-tab"
-      [class.active]="selectedProgram === p"
-      (click)="selectProgram(p)">
-      {{ p }}
-    </button>
-  </div>
-
-  <!-- Summary chips -->
-  <div class="att-summary">
-    <div class="att-chip green">✅ {{ presentCount }} Present</div>
-    <div class="att-chip red">❌ {{ absentCount }} Absent</div>
-    <div class="att-chip yellow">🕐 {{ lateCount }} Late</div>
-    <div class="att-chip blue">👥 {{ students.length }} Total</div>
-  </div>
-
-  <!-- Bulk actions + save -->
-  <div class="card glass filter-bar">
-    <button class="btn-ghost" *ngIf="canEdit" (click)="markAll('present')">✅ Mark All Present</button>
-    <button class="btn-ghost" *ngIf="canEdit" (click)="markAll('absent')">❌ Mark All Absent</button>
-    <button *ngIf="canEdit" [class]="saved ? 'btn-save saved' : 'btn-save'" (click)="saveAttendance()">
-      {{ saved ? '✅ Saved!' : '💾 Save Attendance' }}
-    </button>
-    <div *ngIf="!canEdit" class="view-only-message">
-      📋 View Only Mode - You cannot mark attendance
+    <div class="ui-head-actions daynav">
+      <button type="button" class="ui-btn ui-btn--icon" (click)="shift(-1)" aria-label="Previous day">‹</button>
+      <input class="ui-input" type="date" [max]="today" [ngModel]="date()" (ngModelChange)="changeDate($event)" aria-label="Date">
+      <button type="button" class="ui-btn ui-btn--icon" (click)="shift(1)" [disabled]="date() >= today" aria-label="Next day">›</button>
+      @if (date() !== today) { <button type="button" class="ui-btn ui-btn--sm" (click)="changeDate(today)">Today</button> }
     </div>
-  </div>
+  </header>
 
-  <!-- Attendance list -->
-  <div class="att-list">
-    <div class="att-row glass" *ngFor="let s of students">
-      <div class="att-av" [style.background]="statusColor(s.status)+'33'" [style.color]="statusColor(s.status)">
-        {{ s.avatar }}
+  <section class="ui-stats">
+    <div class="ui-stat" style="--c:#1f9a55"><div class="ui-stat-label">Present</div><div class="ui-stat-value">{{ count('present') }}</div></div>
+    <div class="ui-stat" style="--c:#b7791f"><div class="ui-stat-label">Late</div><div class="ui-stat-value">{{ count('late') }}</div></div>
+    <div class="ui-stat" style="--c:#c2410c"><div class="ui-stat-label">Absent</div><div class="ui-stat-value">{{ count('absent') }}</div></div>
+    <div class="ui-stat" style="--c:#9a9eab"><div class="ui-stat-label">Not marked</div><div class="ui-stat-value">{{ count('') }}</div></div>
+  </section>
+
+  @if (isSunday) {
+    <div class="notice">It's a Sunday — school is usually closed.</div>
+  }
+
+  <section class="ui-card ui-card--flush">
+    <div class="ui-toolbar">
+      <div class="ui-seg" aria-label="Program">
+        <button type="button" [class.on]="!program()" (click)="program.set('')">All <span class="n">{{ countFor('') }}</span></button>
+        @for (p of programs; track p) {
+          <button type="button" [class.on]="program() === p" (click)="program.set(p)">
+            <i class="dot" [style.background]="programColor(p)"></i>{{ p }} <span class="n">{{ countFor(p) }}</span>
+          </button>
+        }
       </div>
-      <div class="att-name">
-        <div>{{ s.name }}</div>
-        <div style="font-size:.68rem;color:var(--chalk-3)">{{ s.id }}</div>
-      </div>
-      <div class="att-status-group" *ngIf="canEdit">
-        <button class="status-btn"
-          [class.active-present]="s.status === 'present'"
-          (click)="setStatus(s.id, 'present')">
-          Present
-        </button>
-        <button class="status-btn"
-          [class.active-late]="s.status === 'late'"
-          (click)="setStatus(s.id, 'late')">
-          Late
-        </button>
-        <button class="status-btn"
-          [class.active-absent]="s.status === 'absent'"
-          (click)="setStatus(s.id, 'absent')">
-          Absent
-        </button>
-      </div>
-      <div class="att-status-display" *ngIf="!canEdit">
-        <span class="status-badge" [class.badge-present]="s.status === 'present'" [class.badge-late]="s.status === 'late'" [class.badge-absent]="s.status === 'absent'">
-          {{ s.status || 'Not Marked' }}
-        </span>
-      </div>
+      <label class="ui-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="ui-input" type="search" placeholder="Find a child" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Find a child">
+      </label>
+      @if (canEdit) {
+        <button type="button" class="ui-btn ui-btn--sm" (click)="markRest('present')" [disabled]="loading()">Mark the rest present</button>
+      }
     </div>
-  </div>
 
+    @if (loading()) {
+      <div class="pad">@for (i of [1,2,3,4,5]; track i) { <i class="ui-skel"></i> }</div>
+    } @else if (!rows().length) {
+      <div class="ui-empty"><div class="ic">🎒</div><b>No active students</b><p>Students appear here once they're admitted.</p></div>
+    } @else if (!visible().length) {
+      <div class="ui-empty"><b>No one matches</b><p>Try another program or search.</p></div>
+    } @else {
+      <ul class="list">
+        @for (r of visible(); track r.id) {
+          <li [class]="'st-' + (r.status || 'none')" [class.changed]="r.status !== r.saved">
+            <div class="ui-who">
+              <span class="ui-avatar" [style.--c]="avatarColor(r.name)">{{ initials(r.name) }}</span>
+              <span><b>{{ r.name }}</b><small>{{ r.program }}</small></span>
+            </div>
+            <div class="marks" role="radiogroup" [attr.aria-label]="'Attendance for ' + r.name">
+              @for (m of marks; track m.value) {
+                <button type="button" role="radio" [attr.aria-checked]="r.status === m.value"
+                        [class]="'mark mark-' + m.value" [class.on]="r.status === m.value"
+                        [disabled]="!canEdit" (click)="set(r, m.value)" [title]="m.label">
+                  <span class="k">{{ m.key }}</span><span class="l">{{ m.label }}</span>
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (canEdit && rows().length) {
+    <div class="savebar" [class.show]="dirty().length || saving()">
+      <span>
+        @if (dirty().length) { <b>{{ dirty().length }}</b> unsaved change{{ dirty().length === 1 ? '' : 's' }} }
+        @else { All changes saved }
+        @if (!allMarked()) { <small> · {{ count('') }} not marked</small> }
+      </span>
+      <span class="grow"></span>
+      @if (dirty().length) { <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="reset()">Undo</button> }
+      <button type="button" class="ui-btn ui-btn--primary" (click)="save()" [disabled]="saving() || !dirty().length">
+        {{ saving() ? 'Saving…' : 'Save attendance' }}
+      </button>
+    </div>
+  }
 </div>

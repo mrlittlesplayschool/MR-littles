@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { PermissionService } from './permission.service';
@@ -44,9 +45,8 @@ export class AuthService {
 
   // ── Login Owner ────────────────────────────────
   async loginOwner(email: string, password: string): Promise<void> {
-    const res: any = await this.http
-      .post(`${this.apiUrl}/auth/login`, { email, password })
-      .toPromise();
+    const res: any = await firstValueFrom(
+      this.http.post(`${this.apiUrl}/auth/login`, { email: email.trim().toLowerCase(), password }));
 
     if (res.user.role !== 'owner') {
       throw new Error('Not an owner account.');
@@ -58,9 +58,8 @@ export class AuthService {
 
   // ── Login Teacher ──────────────────────────────
   async loginTeacher(email: string, password: string): Promise<void> {
-    const res: any = await this.http
-      .post(`${this.apiUrl}/auth/login`, { email, password })
-      .toPromise();
+    const res: any = await firstValueFrom(
+      this.http.post(`${this.apiUrl}/auth/login`, { email: email.trim().toLowerCase(), password }));
 
     if (res.user.role !== 'teacher') {
       throw new Error('Not a teacher account.');

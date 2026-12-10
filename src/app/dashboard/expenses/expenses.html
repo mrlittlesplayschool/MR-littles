@@ -1,250 +1,130 @@
-<!-- EXPENSES MODULE -->
-<div class="page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Expenses</h1>
-      <p class="page-sub">Track and manage all school expenses</p>
+      <div class="ui-eyebrow">Expenses</div>
+      <h1>Money spent</h1>
+      <p>Rent, salaries, supplies and everything else. Salaries you mark as paid on the Teachers page appear here automatically.</p>
     </div>
-    <button class="btn-add" (click)="openAdd()">+ Add Expense</button>
-  </div>
+    <div class="ui-head-actions">
+      <button type="button" class="ui-btn" (click)="exportCsv()" [disabled]="!filtered().length">Export CSV</button>
+      <button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add expense</button>
+    </div>
+  </header>
 
-  <!-- Summary cards -->
-  <div class="summary-grid">
-    <div class="sum-card glass" style="border-left: 4px solid var(--sun)">
-      <div class="sum-icon" style="background:rgba(255,179,71,.12)">💰</div>
-      <div>
-        <div class="sum-label">This Month</div>
-        <div class="sum-val">{{ fmt(monthlyExpenses()) }}</div>
-      </div>
+  <section class="ui-stats">
+    <div class="ui-stat" style="--c:#e8820c">
+      <div class="ui-stat-label">{{ monthLabel() }}</div>
+      <div class="ui-stat-value">{{ rupeesShort(total()) }}</div>
+      <div class="ui-stat-sub">{{ inMonth().length }} expense{{ inMonth().length === 1 ? '' : 's' }}</div>
     </div>
-    <div class="sum-card glass" style="border-left: 4px solid var(--sky)">
-      <div class="sum-icon" style="background:rgba(94,196,255,.12)">📊</div>
-      <div>
-        <div class="sum-label">This Year</div>
-        <div class="sum-val">{{ fmt(totalExpenses()) }}</div>
-      </div>
+    <div class="ui-stat" style="--c:#1a8fd1">
+      <div class="ui-stat-label">This academic year</div>
+      <div class="ui-stat-value">{{ rupeesShort(yearTotal()) }}</div>
+      <div class="ui-stat-sub">Since 1 April</div>
     </div>
-    <div class="sum-card glass" style="border-left: 4px solid var(--rose)">
-      <div class="sum-icon" style="background:rgba(255,107,107,.12)">📝</div>
-      <div>
-        <div class="sum-label">Total Records</div>
-        <div class="sum-val">{{ expenses().length }}</div>
-      </div>
+    <div class="ui-stat" style="--c:#e0467c">
+      <div class="ui-stat-label">Biggest category</div>
+      <div class="ui-stat-value small">{{ byCategory()[0]?.name || '—' }}</div>
+      <div class="ui-stat-sub">{{ byCategory()[0] ? rupees(byCategory()[0].amount) : 'Nothing spent yet' }}</div>
     </div>
-  </div>
+  </section>
 
-  <!-- Category Breakdown -->
-  <div class="card glass" *ngIf="categoryBreakdown().length > 0">
-    <h3 class="card-title">This Month by Category</h3>
-    <div class="category-grid">
-      <div class="cat-item" *ngFor="let cat of categoryBreakdown()">
-        <div class="cat-icon" [style.background]="getCategoryColor(cat.category) + '22'">
-          {{ getCategoryIcon(cat.category) }}
+  <div class="ui-grid-main">
+    <section class="ui-card ui-card--flush">
+      <div class="ui-toolbar">
+        <select class="ui-select" [ngModel]="month()" (ngModelChange)="month.set($event)" aria-label="Month">
+          @for (m of months(); track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+          <option value="">All time</option>
+        </select>
+        <select class="ui-select" [ngModel]="category()" (ngModelChange)="category.set($event)" aria-label="Category">
+          <option value="">All categories</option>
+          @for (c of categories; track c.name) { <option [value]="c.name">{{ c.name }}</option> }
+        </select>
+        <label class="ui-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="ui-input" type="search" placeholder="Search" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search expenses">
+        </label>
+      </div>
+
+      @if (loading()) {
+        <div class="pad">@for (i of [1,2,3]; track i) { <i class="ui-skel"></i> }</div>
+      } @else if (!filtered().length) {
+        <div class="ui-empty">
+          <div class="ic">🧾</div><b>No expenses {{ month() ? 'in ' + monthLabel() : 'yet' }}</b>
+          <p>Add rent, bills and purchases to see where the money goes.</p>
+          <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="openAdd()">+ Add expense</button>
         </div>
-        <div>
-          <div class="cat-name">{{ cat.category }}</div>
-          <div class="cat-amount" [style.color]="getCategoryColor(cat.category)">
-            {{ fmt(cat.total_amount) }}
-          </div>
-          <div class="cat-count">{{ cat.count }} transactions</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Filters -->
-  <div class="card glass filter-bar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" [(ngModel)]="search" placeholder="Search description, vendor...">
-    </div>
-    <select [(ngModel)]="filterCategory" (change)="loadExpenses()" class="filter-select">
-      <option value="">All Categories</option>
-      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-    </select>
-    <button class="btn-ghost" *ngIf="filterCategory || search" 
-      (click)="filterCategory=''; search=''; loadExpenses()">
-      Clear Filters
-    </button>
-  </div>
-
-  <!-- Expenses table -->
-  <div class="card glass">
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="min-width: 100px;">Date</th>
-            <th style="min-width: 120px;">Category</th>
-            <th style="min-width: 200px;">Description</th>
-            <th style="min-width: 140px;">Vendor</th>
-            <th style="min-width: 120px;">Payment</th>
-            <th style="min-width: 120px;">Amount</th>
-            <th style="min-width: 100px;">Status</th>
-            <th style="min-width: 100px;">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngIf="loading()">
-            <td colspan="8" class="text-center">Loading expenses...</td>
-          </tr>
-          <tr *ngIf="!loading() && filtered.length === 0">
-            <td colspan="8" class="text-center">No expenses found</td>
-          </tr>
-          <tr *ngFor="let exp of filtered">
-            <td>{{ formatDate(exp.date) }}</td>
-            <td>
-              <span class="badge" [style.background]="getCategoryColor(exp.category) + '22'"
-                [style.color]="getCategoryColor(exp.category)">
-                {{ getCategoryIcon(exp.category) }} {{ exp.category }}
+      } @else {
+        <ul class="rows">
+          @for (e of filtered(); track e.id) {
+            <li>
+              <span class="ic" [style.--c]="cat(e.category).color">{{ cat(e.category).icon }}</span>
+              <span class="grow">
+                <b>{{ e.description }}</b>
+                <small>{{ e.category }} · {{ niceDate(e.date) }}{{ e.payment_method ? ' · ' + e.payment_method : '' }}{{ e.vendor_name ? ' · ' + e.vendor_name : '' }}</small>
               </span>
-            </td>
-            <td>
-              <div class="exp-desc">{{ exp.description }}</div>
-              <div class="exp-sub" *ngIf="exp.subcategory">{{ exp.subcategory }}</div>
-            </td>
-            <td>{{ exp.vendor_name || '—' }}</td>
-            <td>
-              <span class="badge badge-blue" *ngIf="exp.payment_method">
-                {{ exp.payment_method }}
+              <b class="amt">{{ rupees(e.amount) }}</b>
+              <span class="acts">
+                <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="openEdit(e)">Edit</button>
+                <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="remove(e)">Delete</button>
               </span>
-              <span *ngIf="!exp.payment_method">—</span>
-            </td>
-            <td class="amount-cell">{{ fmt(exp.amount) }}</td>
-            <td>
-              <span class="badge" 
-                [class.badge-green]="exp.status === 'Paid'"
-                [class.badge-yellow]="exp.status === 'Pending'"
-                [class.badge-blue]="exp.status === 'Approved'">
-                {{ exp.status }}
-              </span>
-            </td>
-            <td class="action-cell">
-              <button class="icon-btn" (click)="openEdit(exp)" title="Edit">✏️</button>
-              <button class="icon-btn danger" (click)="deleteExpense(exp.id!)" title="Delete">🗑️</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+            </li>
+          }
+        </ul>
+        <div class="foot"><span>{{ filtered().length }} shown</span><b>{{ rupees(shownTotal()) }}</b></div>
+      }
+    </section>
 
+    <section class="ui-card">
+      <div class="ui-card-head"><div><h2>By category</h2><p>{{ monthLabel() }}</p></div></div>
+      @if (!byCategory().length) { <p class="muted">Nothing spent in this period.</p> }
+      @for (c of byCategory(); track c.name) {
+        <button type="button" class="cbar" [class.on]="category() === c.name" (click)="category.set(category() === c.name ? '' : c.name)">
+          <span class="top"><span>{{ cat(c.name).icon }} {{ c.name }}</span><b>{{ rupees(c.amount) }}</b></span>
+          <span class="ui-progress" [style.--c]="cat(c.name).color"><i [style.width.%]="c.pct"></i></span>
+        </button>
+      }
+    </section>
+  </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     ADD / EDIT MODAL
-══════════════════════════════════════════ -->
-<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
-
-<div class="modal glass" *ngIf="showForm" (click)="$event.stopPropagation()">
-  <div class="modal-hdr">
-    <h2 class="modal-title">{{ editMode ? 'Edit Expense' : 'Add New Expense' }}</h2>
-    <button class="modal-close" (click)="closeForm()">✕</button>
-  </div>
-
-  <div class="modal-body">
-    <div class="form-grid">
-      
-      <div class="form-field">
-        <label>Category *</label>
-        <select [(ngModel)]="newExpense.category">
-          <option *ngFor="let cat of categories" [value]="cat">
-            {{ getCategoryIcon(cat) }} {{ cat }}
-          </option>
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label>Subcategory</label>
-        <input [(ngModel)]="newExpense.subcategory" placeholder="e.g., Teacher Salary, Water Bill">
-      </div>
-
-      <div class="form-field span-2">
-        <label>Description *</label>
-        <input [(ngModel)]="newExpense.description" placeholder="Brief description of expense">
-      </div>
-
-      <div class="form-field">
-        <label>Amount (₹) *</label>
-        <input type="number" [(ngModel)]="newExpense.amount" placeholder="0">
-      </div>
-
-      <div class="form-field">
-        <label>Date *</label>
-        <input type="date" [(ngModel)]="newExpense.date">
-      </div>
-
-      <div class="form-field">
-        <label>Month *</label>
-        <select [(ngModel)]="newExpense.month">
-          <option value="">-- Select Month --</option>
-          <option value="January">January</option>
-          <option value="February">February</option>
-          <option value="March">March</option>
-          <option value="April">April</option>
-          <option value="May">May</option>
-          <option value="June">June</option>
-          <option value="July">July</option>
-          <option value="August">August</option>
-          <option value="September">September</option>
-          <option value="October">October</option>
-          <option value="November">November</option>
-          <option value="December">December</option>
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label>Academic Year *</label>
-        <select [(ngModel)]="newExpense.academic_year">
-          <option value="">-- Select Year --</option>
-          <option value="2023-24">2023-24</option>
-          <option value="2024-25">2024-25</option>
-          <option value="2025-26">2025-26</option>
-          <option value="2026-27">2026-27</option>
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label>Payment Method</label>
-        <select [(ngModel)]="newExpense.payment_method">
-          <option value="">-- Select --</option>
-          <option *ngFor="let method of paymentMethods" [value]="method">{{ method }}</option>
-        </select>
-      </div>
-
-      <div class="form-field">
-        <label>Vendor Name</label>
-        <input [(ngModel)]="newExpense.vendor_name" placeholder="Vendor or supplier name">
-      </div>
-
-      <div class="form-field">
-        <label>Bill/Invoice Number</label>
-        <input [(ngModel)]="newExpense.bill_number" placeholder="Reference number">
-      </div>
-
-      <div class="form-field">
-        <label>Status</label>
-        <select [(ngModel)]="newExpense.status">
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
-          <option value="Approved">Approved</option>
-        </select>
-      </div>
-
-      <div class="form-field span-2">
-        <label>Notes</label>
-        <textarea [(ngModel)]="newExpense.notes" rows="3" 
-          placeholder="Additional notes or remarks..."></textarea>
-      </div>
-
+@if (showForm) {
+  <div class="ui-backdrop" (click)="showForm = false"></div>
+  <form class="ui-modal" role="dialog" aria-modal="true" [attr.aria-label]="editId ? 'Edit expense' : 'Add expense'" (ngSubmit)="save()" novalidate>
+    <div class="ui-modal-head">
+      <div><h2>{{ editId ? 'Edit expense' : 'Add an expense' }}</h2><p>Money paid out by the school.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="showForm = false" aria-label="Close">×</button>
     </div>
-  </div>
-
-  <div class="modal-footer">
-    <button class="btn-ghost" (click)="closeForm()">Cancel</button>
-    <button class="btn-add" (click)="saveExpense()" [disabled]="saving()">
-      {{ editMode ? '💾 Save Changes' : '✅ Add Expense' }}
-    </button>
-  </div>
-</div>
+    <div class="ui-modal-body">
+      <div class="ui-field"><span>Category</span>
+        <div class="chips">
+          @for (c of categories; track c.name) {
+            <button type="button" [class.on]="form.category === c.name" (click)="form.category = c.name">{{ c.icon }} {{ c.name }}</button>
+          }
+        </div>
+      </div>
+      <div class="ui-form-grid mt">
+        <label class="ui-field span-2"><span>What for <i class="req">*</i></span>
+          <input class="ui-input" name="d" [(ngModel)]="form.description" placeholder="e.g. Art supplies for Little Juniors"></label>
+        <label class="ui-field"><span>Amount <i class="req">*</i></span>
+          <span class="ui-prefix"><span>₹</span><input class="ui-input" type="number" min="1" name="a" [(ngModel)]="form.amount"></span></label>
+        <label class="ui-field"><span>Date <i class="req">*</i></span>
+          <input class="ui-input" type="date" name="dt" [max]="today" [(ngModel)]="form.date"></label>
+        <label class="ui-field"><span>Paid by</span>
+          <select class="ui-select" name="m" [(ngModel)]="form.payment_method">@for (m of methods; track m) { <option [value]="m">{{ m }}</option> }</select></label>
+        <label class="ui-field"><span>Paid to</span>
+          <input class="ui-input" name="v" [(ngModel)]="form.vendor_name" placeholder="Shop or person"></label>
+        <label class="ui-field"><span>Bill / invoice no.</span>
+          <input class="ui-input" name="b" [(ngModel)]="form.bill_number"></label>
+        <label class="ui-field"><span>Note</span>
+          <input class="ui-input" name="n" [(ngModel)]="form.notes"></label>
+      </div>
+      @if (formError) { <div class="form-error" role="alert">{{ formError }}</div> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--ghost" (click)="showForm = false">Cancel</button>
+      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : (editId ? 'Save changes' : 'Add expense') }}</button>
+    </div>
+  </form>
+}

@@ -1,7 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
+import { UiService } from '../../core/services/ui.service';
+import { todayISO } from '../../core/school';
 
 interface PaymentItem {
   name: string;
@@ -23,8 +26,45 @@ interface DaycareOption {
   templateUrl: './student-admission.html',
   styleUrl: './student-admission.scss'
 })
-export class StudentAdmissionComponent {
+export class StudentAdmissionComponent implements OnInit {
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+  private ui = inject(UiService);
+  private route = inject(ActivatedRoute);
+  /** Set when this admission was started from an enquiry (marked Converted after saving). */
+  private enquiryId: number | null = null;
+
+  /** Prices come from the Fee Structure page (the numbers below are only the fallback). */
+  ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    if (q.get('enquiry')) {
+      this.enquiryId = Number(q.get('enquiry')) || null;
+      this.studentData.name = q.get('child') || '';
+      this.studentData.parentName = q.get('parent') || '';
+      this.studentData.phone = q.get('phone') || '';
+      if (q.get('program')) this.selectProgram(q.get('program')!);
+    }
+    this.api.getPriceList().subscribe({
+      next: p => {
+        for (const prog of this.programs) {
+          const live = p.programs?.[prog.name];
+          if (live) prog.fees = { admission: +live.admission, kit: +live.kit, term: +live.term };
+        }
+        const m = +p.daycare?.monthly, y = +p.daycare?.yearly;
+        if (m && y) {
+          this.daycareOptions = [
+            { value: 'none', label: 'No Daycare', amount: 0 },
+            { value: 'monthly', label: `Daycare Monthly (₹${m.toLocaleString('en-IN')})`, amount: m },
+            { value: 'yearly', label: `Daycare Yearly (₹${y.toLocaleString('en-IN')})`, amount: y },
+          ];
+        }
+        this.onProgramChange();
+        if (this.daycare.type !== 'none') this.onDaycareChange();
+        this.cdr.markForCheck();   // zoneless app: redraw after the async update
+      },
+      error: () => this.ui.toast('Showing the built-in prices — could not load the latest fee structure.', 'info')
+    });
+  }
 
   // Student Details
   studentData = {
@@ -86,7 +126,7 @@ export class StudentAdmissionComponent {
   
   // Today's date for DOB max value
   get today(): string {
-    return new Date().toISOString().split('T')[0];
+    return todayISO();
   }
 
   get selectedProgram() {
@@ -206,35 +246,35 @@ export class StudentAdmissionComponent {
     return !!this.studentData.program && this.totalPaid > 0;
   }
 
-  validateForm(): boolean {
+  async validateForm(): Promise<boolean> {
     // Required fields
     if (!this.studentData.name.trim()) {
-      alert('❌ Student name is required');
+      this.ui.error('Student name is required');
       return false;
     }
 
     if (!this.studentData.parentName.trim()) {
-      alert('❌ Parent name is required');
+      this.ui.error('Parent name is required');
       return false;
     }
 
     if (!this.studentData.dob) {
-      alert('❌ Student date of birth is required');
+      this.ui.error('Student date of birth is required');
       return false;
     }
 
     if (!this.studentData.phone.trim()) {
-      alert('❌ Parent phone number is required');
+      this.ui.error('Parent phone number is required');
       return false;
     }
 
     if (!this.studentData.emergencyPhone.trim()) {
-      alert('❌ Emergency phone number is required');
+      this.ui.error('Emergency phone number is required');
       return false;
     }
 
     if (!this.studentData.program) {
-      alert('❌ Please select a program');
+      this.ui.error('Please select a program');
       return false;
     }
 
@@ -244,62 +284,41 @@ export class StudentAdmissionComponent {
     const cleanEmergency = this.studentData.emergencyPhone.replace(/[\s\-\(\)]/g, '');
 
     if (!phoneRegex.test(cleanPhone)) {
-      alert('❌ Invalid phone number. Please enter a 10-digit number starting with 6-9');
+      this.ui.error('Invalid phone number. Please enter a 10-digit number starting with 6-9');
       return false;
     }
 
     if (!phoneRegex.test(cleanEmergency)) {
-      alert('❌ Invalid emergency phone number. Please enter a 10-digit number starting with 6-9');
+      this.ui.error('Invalid emergency phone number. Please enter a 10-digit number starting with 6-9');
       return false;
     }
 
     if (cleanPhone === cleanEmergency) {
-      alert('⚠️ Warning: Phone number and emergency number are the same');
+      this.ui.error('Warning: Phone number and emergency number are the same');
     }
 
-    // Check if at least one payment is made
-    const anyPaid = this.payments.some(p => p.paid) || this.daycare.paid;
-    if (!anyPaid) {
-      const confirm = window.confirm(
-        '⚠️ No payments marked as paid.\n\n' +
-        'Do you want to continue without any payment?\n' +
-        'This student will be added with pending payment status.'
-      );
-      if (!confirm) return false;
-    }
-
-    // Check if all required items are paid
-    if (!this.allRequiredPaid) {
-      const unpaid = this.payments
-        .filter(p => p.required && !p.paid)
-        .map(p => p.name)
-        .join(', ');
-      
-      const confirm = window.confirm(
-        `⚠️ Required items not paid: ${unpaid}\n\n` +
-        'Note: Parents must pay all three (Admission Fee + Kit + Term Fee) within 1 month.\n\n' +
-        'Do you want to continue?'
-      );
-      if (!confirm) return false;
+    // Anything left unpaid? Ask once, in the page's own dialog.
+    if (this.totalRemaining > 0) {
+      const anyPaid = this.payments.some(p => p.paid) || this.daycare.paid;
+      const ok = await this.ui.confirm({
+        title: anyPaid ? `Save with ₹${this.totalRemaining.toLocaleString('en-IN')} still due?` : 'Save without any payment?',
+        message: 'The balance will show on the Fees page, where you can collect it later. ' +
+                 'Admission fee, kit and term fee should be cleared within 1 month.',
+        confirmLabel: 'Save admission',
+      });
+      if (!ok) return false;
     }
 
     return true;
   }
 
   async saveAdmission() {
-    if (!this.validateForm()) return;
+    if (!(await this.validateForm())) return;
 
     this.saving.set(true);
 
-    // Determine fee plan based on what's selected
-    let feePlan = 'Term I Fee';
-    if (this.daycare.type === 'monthly') {
-      feePlan = 'Playschool + Daycare Monthly';
-    } else if (this.daycare.type === 'yearly') {
-      feePlan = 'Playschool + Daycare Annual';
-    } else if (this.allRequiredPaid) {
-      feePlan = 'Total Payment';
-    }
+    // One admission bill covers the package (+ daycare if chosen); the API prices it.
+    const feePlan = 'Total Payment';
 
     // Prepare student payload
     const studentPayload = {
@@ -334,11 +353,15 @@ export class StudentAdmissionComponent {
           id: response.data?.student?.id || 'NEW'
         };
         this.showReceipt.set(true);
+        if (this.enquiryId) {
+          this.api.updateEnquiryStatus(this.enquiryId, 'Converted').subscribe({ error: () => {} });
+          this.enquiryId = null;
+        }
       },
       error: (err) => {
         this.saving.set(false);
         console.error('Admission error:', err);
-        alert('❌ Failed to save admission: ' + (err.error?.message || err.message));
+        this.ui.errorFrom(err, 'Could not save the admission.');
       }
     });
   }

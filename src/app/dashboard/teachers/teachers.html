@@ -1,378 +1,130 @@
-<!-- TEACHERS MODULE -->
-<div class="page">
+<div class="ui-page">
 
-  <div class="page-hdr">
+  <header class="ui-head">
     <div>
-      <h1 class="page-title">Teachers</h1>
-      <p class="page-sub">{{ teachers().length }} staff members</p>
+      <div class="ui-eyebrow">Teachers</div>
+      <h1>Staff</h1>
+      <p>Logins, classes, what each person can see, and monthly salaries.</p>
     </div>
-    <button class="btn-add" (click)="openAdd()">+ Add Teacher</button>
-  </div>
+    <div class="ui-head-actions"><button type="button" class="ui-btn ui-btn--primary" (click)="openAdd()">+ Add teacher</button></div>
+  </header>
 
-  <!-- Salary summary -->
-  <div class="fee-summary-grid">
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(94,196,255,.12)">👩‍🏫</div>
-      <div>
-        <div class="fsc-val" style="color:var(--sky)">{{ teachers().length }}</div>
-        <div class="fsc-label">Total Staff</div>
-      </div>
+  <section class="ui-stats">
+    <div class="ui-stat" style="--c:#1a8fd1"><div class="ui-stat-label">Staff</div><div class="ui-stat-value">{{ teachers().length }}</div><div class="ui-stat-sub">With a login</div></div>
+    <div class="ui-stat" style="--c:#e8820c"><div class="ui-stat-label">Monthly payroll</div><div class="ui-stat-value">{{ rupees(payroll()) }}</div><div class="ui-stat-sub">All salaries</div></div>
+    <div class="ui-stat" [style.--c]="unpaid().length ? '#c2410c' : '#1f9a55'">
+      <div class="ui-stat-label">To pay · {{ thisMonth }}</div>
+      <div class="ui-stat-value">{{ rupees(unpaidTotal()) }}</div>
+      <div class="ui-stat-sub">{{ unpaid().length ? unpaid().length + ' salary' + (unpaid().length === 1 ? '' : 'ies') + ' not marked paid' : 'Everyone is paid' }}</div>
     </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(93,220,140,.12)">💰</div>
-      <div>
-        <div class="fsc-val" style="color:var(--leaf)">{{ fmt(totalSalary) }}</div>
-        <div class="fsc-label">Monthly Payroll</div>
-      </div>
-    </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(255,179,71,.12)">✅</div>
-      <div>
-        <div class="fsc-val" style="color:var(--sun)">{{ fmt(totalSalary - pendingSalary) }}</div>
-        <div class="fsc-label">Salary Paid</div>
-      </div>
-    </div>
-    <div class="fee-sum-card glass">
-      <div class="fsc-icon" style="background:rgba(255,107,107,.12)">⏳</div>
-      <div>
-        <div class="fsc-val" style="color:#ff6b6b">{{ fmt(pendingSalary) }}</div>
-        <div class="fsc-label">Salary Pending</div>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <!-- Search -->
-  <div class="card glass filter-bar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" [(ngModel)]="search" placeholder="Search teacher or role...">
-    </div>
-  </div>
+  @if (teachers().length > 4) {
+    <label class="ui-search wide">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="ui-input" type="search" placeholder="Search staff" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search staff">
+    </label>
+  }
 
-  <!-- Teachers cards grid -->
-  <div class="teacher-grid">
-    <div class="teacher-card glass" *ngFor="let t of filtered; let i = index">
-      <div class="tc-top">
-        <div class="tc-av" [style.background]="avColor(i)">{{ t.avatar }}</div>
-        <div class="tc-info">
-          <div class="tc-name">{{ t.name }}</div>
-          <div class="tc-role">{{ t.role }}</div>
-          <span class="badge badge-blue">{{ t.program }}</span>
-        </div>
-        <div class="action-btns" style="align-self:flex-start">
-          <button class="icon-btn" title="Edit teacher" (click)="openEdit(t)">✏️</button>
-          <button class="icon-btn danger" title="Delete teacher" (click)="deleteTeacher(t.id)">🗑️</button>
-        </div>
-      </div>
-      <div class="tc-details">
-        <div class="tc-detail-row">
-          <span>📞</span><span>{{ t.phone }}</span>
-        </div>
-        <div class="tc-detail-row">
-          <span>✉️</span><span>{{ t.email }}</span>
-        </div>
-        <div class="tc-detail-row">
-          <span>📅</span><span>Joined {{ t.joinDate }}</span>
-        </div>
-      </div>
-      <div class="tc-footer">
-        <div class="tc-salary">
-          <span class="tc-salary-val">{{ fmt(t.salary) }}</span>
-          <span class="tc-salary-label">/month</span>
-        </div>
-        <div class="tc-salary-actions">
-          <span class="badge" [class]="t.salaryStatus === 'Paid' ? 'badge-green' : 'badge-yellow'">
-            {{ t.salaryStatus === 'Paid' ? '✅ Paid' : '⏳ Pending' }}
-          </span>
-          <button class="btn-ghost" style="padding:5px 12px;font-size:.72rem"
-            *ngIf="t.salaryStatus === 'Pending'"
-            (click)="markSalaryPaid(t.id)">
-            Pay Now
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════
-       ADD / EDIT MODAL
-  ══════════════════════════════════════════ -->
-  <div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()"></div>
-
-  <div class="modal glass" *ngIf="showForm" (click)="$event.stopPropagation()">
-    <div class="modal-hdr">
-      <h2 class="modal-title">{{ editMode ? 'Edit Teacher' : 'Create Teacher Account' }}</h2>
-      <button class="modal-close" (click)="closeForm()">✕</button>
-    </div>
-
-    <div class="modal-body">
-
-      <!-- ── Section: Basic Info ── -->
-      <div class="form-section-label">Basic Information</div>
-      <div class="form-grid">
-
-        <div class="form-field span-2">
-          <label>Full Name *</label>
-          <input [(ngModel)]="newTeacher.name" placeholder="e.g. Meera Krishnan">
-        </div>
-
-        <div class="form-field">
-          <label>Role</label>
-          <select [(ngModel)]="newTeacher.role">
-            <option>Lead Teacher</option>
-            <option>Class Teacher</option>
-            <option>Assistant</option>
-            <option>Activity Teacher</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label>Assigned Program</label>
-          <select [(ngModel)]="newTeacher.program">
-            <option>Little Explorers</option>
-            <option>Little Juniors</option>
-            <option>Little Seniors</option>
-            <option>DayCare</option>
-            <option>All</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label>Monthly Salary (₹)</label>
-          <input type="number" [(ngModel)]="newTeacher.salary" placeholder="e.g. 25000">
-        </div>
-
-        <div class="form-field">
-          <label>Phone</label>
-          <input [(ngModel)]="newTeacher.phone" placeholder="+91 XXXXX XXXXX">
-        </div>
-
-        <div class="form-field span-2">
-          <label>Email Address *</label>
-          <input type="email" [(ngModel)]="newTeacher.email" placeholder="name@mrlittles.in">
-        </div>
-
-      </div>
-
-      <!-- ── Section: Login Credentials ── -->
-      <div class="form-section-label" style="margin-top:20px">
-        🔐 Login Credentials
-        <span class="section-hint" *ngIf="editMode">Leave blank to keep existing password</span>
-      </div>
-      <div class="form-grid">
-
-        <!-- Password -->
-        <div class="form-field">
-          <label>{{ editMode ? 'New Password' : 'Set Password' }} <span *ngIf="!editMode" class="req-star">*</span></label>
-          <div class="input-eye-wrap">
-            <input
-              [type]="showPassword ? 'text' : 'password'"
-              [(ngModel)]="newTeacher.password"
-              placeholder="Min. 8 characters">
-            <button type="button" class="eye-btn"
-              (click)="showPassword = !showPassword"
-              [title]="showPassword ? 'Hide password' : 'Show password'">
-              {{ showPassword ? '🙈' : '👁️' }}
-            </button>
-          </div>
-          <!-- Strength meter -->
-          <div class="pw-strength-row" *ngIf="newTeacher.password">
-            <div class="pw-bar-track">
-              <div class="pw-bar-fill"
-                [class]="passwordStrength.cls"
-                [style.width]="passwordStrength.pct + '%'">
-              </div>
+  @if (loading()) {
+    <div class="grid">@for (i of [1,2,3]; track i) { <div class="ui-card"><i class="ui-skel"></i><br><i class="ui-skel"></i></div> }</div>
+  } @else if (!teachers().length) {
+    <section class="ui-card"><div class="ui-empty">
+      <div class="ic">👩‍🏫</div><b>No teachers yet</b>
+      <p>Add a teacher to give them their own login for attendance and their class.</p>
+      <button type="button" class="ui-btn ui-btn--primary ui-btn--sm" (click)="openAdd()">+ Add teacher</button>
+    </div></section>
+  } @else {
+    <div class="grid">
+      @for (t of filtered(); track t.id) {
+        <article class="ui-card teacher">
+          <div class="head">
+            <span class="ui-avatar ui-avatar--lg" [style.--c]="avatarColor(t.name)">{{ initials(t.name) }}</span>
+            <div class="who">
+              <b>{{ t.name }}</b>
+              <small>{{ t.role || 'Teacher' }}</small>
+              @if (t.program) { <span class="ui-tag" [style.--c]="programColor(t.program)">{{ t.program }}</span> }
             </div>
-            <span class="pw-strength-label" [class]="passwordStrength.cls">
-              {{ passwordStrength.label }}
-            </span>
           </div>
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="form-field">
-          <label>Confirm Password <span *ngIf="!editMode" class="req-star">*</span></label>
-          <div class="input-eye-wrap">
-            <input
-              [type]="showConfirmPassword ? 'text' : 'password'"
-              [(ngModel)]="newTeacher.confirmPassword"
-              placeholder="Re-enter password">
-            <button type="button" class="eye-btn"
-              (click)="showConfirmPassword = !showConfirmPassword"
-              title="Toggle visibility">
-              {{ showConfirmPassword ? '🙈' : '👁️' }}
-            </button>
+          <dl class="ui-dl">
+            <dt>Login</dt><dd class="ellip">{{ t.email }}</dd>
+            <dt>Mobile</dt><dd>@if (t.phone) {<a [href]="'tel:' + t.phone">{{ t.phone }}</a>} @else {—}</dd>
+            <dt>Salary</dt><dd>{{ Number(t.salary) ? rupees(t.salary) + ' / month' : 'Not set' }}</dd>
+          </dl>
+          <div class="access">
+            @for (a of accessSummary(t); track a) { <span class="chip">{{ a }}</span> } @empty { <span class="chip muted">Overview only</span> }
           </div>
-          <span class="pw-mismatch" *ngIf="passwordMismatch">Passwords do not match</span>
-        </div>
-
-      </div>
-
-      <!-- Generate password row -->
-      <div class="generate-row">
-        <button type="button" class="btn-ghost btn-gen" (click)="generatePassword()">
-          🔑 Generate Strong Password
-        </button>
-        <div class="gen-pw-box" *ngIf="generatedPassword">
-          <code class="gen-pw-code">{{ generatedPassword }}</code>
-          <button type="button" class="btn-copy" (click)="copyPassword()">
-            {{ copyLabel }}
-          </button>
-        </div>
-      </div>
-
-      <!-- ── Section: Permissions ── -->
-      <div class="form-section-label" style="margin-top:20px">
-        🔐 Dashboard Permissions
-        <span class="section-hint">Control what this teacher can view and edit</span>
-      </div>
-      
-      <!-- Full Access Toggle -->
-      <div class="permission-master">
-        <label class="perm-toggle-label">
-          <input type="checkbox" 
-            [(ngModel)]="newTeacher.permissions.fullAccess"
-            (change)="toggleFullAccess()">
-          <span class="perm-name">
-            <strong>🌟 Full Access (Owner Level)</strong>
-            <small>Grant all permissions to this teacher</small>
-          </span>
-        </label>
-      </div>
-
-      <!-- Individual Permissions Grid -->
-      <div class="permissions-grid" [class.disabled]="newTeacher.permissions.fullAccess">
-        
-        <!-- Students Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">👨‍🎓 Students</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.studentsView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Students</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.studentsEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Add/Edit Students</span>
-          </label>
-        </div>
-
-        <!-- Attendance Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">📋 Attendance</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.attendanceView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Attendance</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.attendanceEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Mark Attendance</span>
-          </label>
-        </div>
-
-        <!-- Fees Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">💰 Fees</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.feesView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Fees</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.feesEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Collect Fees</span>
-          </label>
-        </div>
-
-        <!-- Fee Structure Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">📊 Fee Structure</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.feeStructureView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Fee Structure</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.feeStructureEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Edit Fee Structure</span>
-          </label>
-        </div>
-
-        <!-- Enquiries Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">📞 Enquiries</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.enquiriesView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Enquiries</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.enquiriesEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Manage Enquiries</span>
-          </label>
-        </div>
-
-        <!-- Teachers Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">👩‍🏫 Teachers</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.teachersView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Teachers</span>
-          </label>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.teachersEdit"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>Add/Edit Teachers</span>
-          </label>
-        </div>
-
-        <!-- Reports Module -->
-        <div class="perm-group">
-          <div class="perm-group-title">📈 Reports</div>
-          <label class="perm-checkbox">
-            <input type="checkbox" 
-              [(ngModel)]="newTeacher.permissions.reportsView"
-              [disabled]="newTeacher.permissions.fullAccess">
-            <span>View Reports</span>
-          </label>
-        </div>
-
-      </div>
-
-      <!-- Form Actions -->
-
-    </div><!-- /.modal-body -->
-
-    <div class="modal-footer">
-      <button class="btn-ghost" (click)="closeForm()">Cancel</button>
-      <button class="btn-add" (click)="saveTeacher()" [disabled]="passwordMismatch">
-        {{ editMode ? '💾 Save Changes' : '✅ Create Account' }}
-      </button>
+          <div class="salary">
+            @if (t.salary_status === 'Paid') {
+              <span class="ui-badge ui-badge--ok ui-badge--dot">Paid for {{ thisMonth }}</span>
+            } @else if (Number(t.salary)) {
+              <span class="ui-badge ui-badge--warn ui-badge--dot">Not paid yet</span>
+              <button type="button" class="ui-btn ui-btn--sm ui-btn--ok" (click)="markPaid(t)">Mark paid</button>
+            }
+          </div>
+          <div class="foot">
+            <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="remove(t)">Remove</button>
+            <button type="button" class="ui-btn ui-btn--sm" (click)="openEdit(t)">Edit</button>
+          </div>
+        </article>
+      }
     </div>
-  </div>
-
+  }
 </div>
 
-<!-- Toast notification -->
-<div class="toast-wrap" *ngIf="toastVisible" [class]="'toast-' + toastType">
-  {{ toastMsg }}
-</div>
+@if (showForm) {
+  <div class="ui-backdrop" (click)="showForm = false"></div>
+  <form class="ui-modal ui-modal--wide" role="dialog" aria-modal="true" [attr.aria-label]="editId ? 'Edit teacher' : 'Add teacher'" (ngSubmit)="save()" novalidate autocomplete="off">
+    <div class="ui-modal-head">
+      <div><h2>{{ editId ? 'Edit ' + form.name : 'Add a teacher' }}</h2><p>They sign in at the teacher login with this email and password.</p></div>
+      <button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" (click)="showForm = false" aria-label="Close">×</button>
+    </div>
+    <div class="ui-modal-body">
+      <div class="ui-section-title">Details</div>
+      <div class="ui-form-grid">
+        <label class="ui-field"><span>Full name <i class="req">*</i></span><input class="ui-input" name="n" [(ngModel)]="form.name"></label>
+        <label class="ui-field"><span>Email (login) <i class="req">*</i></span><input class="ui-input" type="email" name="e" [(ngModel)]="form.email" autocomplete="off"></label>
+        <label class="ui-field"><span>Mobile</span>
+          <span class="ui-prefix"><span>+91</span><input class="ui-input" name="p" inputmode="numeric" maxlength="10" [(ngModel)]="form.phone"></span></label>
+        <label class="ui-field"><span>Monthly salary</span>
+          <span class="ui-prefix"><span>₹</span><input class="ui-input" type="number" min="0" step="500" name="s" [(ngModel)]="form.salary"></span></label>
+        <label class="ui-field"><span>Role</span>
+          <select class="ui-select" name="r" [(ngModel)]="form.role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+            @if (form.role && !roles.includes(form.role)) { <option [value]="form.role">{{ form.role }}</option> }</select></label>
+        <label class="ui-field"><span>Class</span>
+          <select class="ui-select" name="c" [(ngModel)]="form.program"><option value="">All classes</option>
+            @for (p of programs; track p) { <option [value]="p">{{ p }}</option> }</select></label>
+      </div>
+
+      <div class="ui-section-title">Password</div>
+      @if (editId && !changePassword) {
+        <button type="button" class="ui-btn ui-btn--sm" (click)="changePassword = true; form.password = ''">Set a new password</button>
+      } @else {
+        <div class="pw">
+          <input class="ui-input" [type]="showPassword ? 'text' : 'password'" name="pw" [(ngModel)]="form.password"
+                 placeholder="At least 8 characters" autocomplete="new-password">
+          <button type="button" class="ui-btn ui-btn--sm" (click)="showPassword = !showPassword">{{ showPassword ? 'Hide' : 'Show' }}</button>
+          <button type="button" class="ui-btn ui-btn--sm" (click)="generatePassword()">Generate</button>
+          @if (form.password) { <button type="button" class="ui-btn ui-btn--sm" (click)="copyPassword()">Copy</button> }
+        </div>
+      }
+
+      <div class="ui-section-title">What they can see and do</div>
+      <div class="perms">
+        @for (a of access; track a.key) {
+          <label class="ui-switch perm">
+            <input type="checkbox" [name]="a.key" [ngModel]="perms[a.key]" (ngModelChange)="toggle(a.key, $event)">
+            <i></i>
+            <span><b>{{ a.label }}</b>@if (a.hint) {<small>{{ a.hint }}</small>}</span>
+          </label>
+        }
+      </div>
+      <p class="note">New admissions, taking payments, prices, staff and expenses are always owner-only.</p>
+      @if (formError) { <div class="form-error" role="alert">{{ formError }}</div> }
+    </div>
+    <div class="ui-modal-foot">
+      <button type="button" class="ui-btn ui-btn--ghost" (click)="showForm = false">Cancel</button>
+      <button type="submit" class="ui-btn ui-btn--primary" [disabled]="saving">{{ saving ? 'Saving…' : (editId ? 'Save changes' : 'Create login') }}</button>
+    </div>
+  </form>
+}

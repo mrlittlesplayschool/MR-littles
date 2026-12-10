@@ -1,0 +1,65 @@
+<div class="login" [class.teacher]="mode === 'teacher'">
+
+  <section class="brand-side" aria-hidden="true">
+    <div class="brand">
+      <span class="mark">ML</span>
+      <span><b>Mr. Littles</b><small>Playschool · Avadi, Chennai</small></span>
+    </div>
+    <div class="pitch">
+      @if (mode === 'owner') {
+        <h2>Run the whole school from one place.</h2>
+        <p>Admissions, fees, attendance, staff and enquiries — all up to date, wherever you are.</p>
+      } @else {
+        <h2>Your classroom, ready when you are.</h2>
+        <p>Mark attendance, see your students and keep parents' details close at hand.</p>
+      }
+    </div>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </section>
+
+  <section class="form-side">
+    <form class="card" (ngSubmit)="onSubmit()" novalidate>
+      <div class="ui-eyebrow">{{ mode === 'owner' ? 'Owner portal' : 'Teacher portal' }}</div>
+      <h1>Sign in</h1>
+      <p class="sub">{{ mode === 'owner' ? 'Welcome back. Sign in to manage your school.' : 'Use the email and password the school gave you.' }}</p>
+
+      @if (expired) {
+        <div class="note">Your session ended. Please sign in again.</div>
+      }
+      @if (error()) {
+        <div class="note error" role="alert">{{ error() }}</div>
+      }
+
+      <label class="ui-field">
+        <span>Email</span>
+        <input class="ui-input" type="email" name="email" autocomplete="username"
+               [(ngModel)]="email" [placeholder]="mode === 'owner' ? 'owner@mrlittles.in' : 'you@mrlittles.in'" autofocus>
+      </label>
+
+      <label class="ui-field">
+        <span>Password</span>
+        <span class="pw">
+          <input class="ui-input" [type]="showPassword ? 'text' : 'password'" name="password"
+                 autocomplete="current-password" [(ngModel)]="password" placeholder="••••••••">
+          <button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" (click)="showPassword = !showPassword"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </span>
+      </label>
+
+      <button type="submit" class="ui-btn ui-btn--primary ui-btn--block submit" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+
+      <div class="switch">
+        @if (mode === 'owner') {
+          Teacher? <a routerLink="/teacher-login">Use the teacher sign-in</a>
+        } @else {
+          Forgot your password? Ask the school office to reset it.
+        }
+      </div>
+      <a class="back" routerLink="/">← Back to website</a>
+    </form>
+  </section>
+</div>

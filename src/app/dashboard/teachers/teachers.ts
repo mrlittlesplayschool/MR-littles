@@ -1,390 +1,178 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { UiService } from '../../core/services/ui.service';
+import { PROGRAMS, avatarColor, cleanPhone, initials, isMobile, programColor, rupees } from '../../core/school';
+
+/**
+ * Access a teacher can be given. Only switches that the API actually honours
+ * are shown (adding students, taking fees, prices, staff and expenses stay
+ * with the owner).
+ */
+const ACCESS = [
+  { key: 'studentsView',   label: 'See students',        hint: 'Names, parents and phone numbers' },
+  { key: 'attendanceView', label: 'See attendance',      hint: '' },
+  { key: 'attendanceEdit', label: 'Mark attendance',     hint: 'Needs “See attendance”', needs: 'attendanceView' },
+  { key: 'feesView',       label: 'See fees',            hint: 'Bills and balances (read-only)' },
+  { key: 'enquiriesView',  label: 'See enquiries',       hint: '' },
+  { key: 'enquiriesEdit',  label: 'Handle enquiries',    hint: 'Add, update and delete', needs: 'enquiriesView' },
+  { key: 'reportsView',    label: 'See analytics',       hint: 'Money in and out, admissions' },
+];
+const ROLES = ['Class Teacher', 'Assistant Teacher', 'Caretaker', 'Coordinator', 'Office Staff'];
+
+function emptyPermissions(): Record<string, boolean> {
+  return {
+    studentsView: true, studentsEdit: false, attendanceView: true, attendanceEdit: true,
+    feesView: false, feesEdit: false, feeStructureView: false, feeStructureEdit: false,
+    enquiriesView: false, enquiriesEdit: false, teachersView: false, teachersEdit: false,
+    reportsView: false, fullAccess: false,
+  };
+}
 
 @Component({
   selector: 'app-teachers',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './teachers.html',
   styleUrl: './teachers.scss'
 })
 export class TeachersComponent implements OnInit {
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+  private ui = inject(UiService);
 
-  teachers  = signal<any[]>([]);
-  loading   = signal(true);
-  showForm  = false;
-  editMode  = false;
-  editId: number | null = null;
-  search    = '';
+  access = ACCESS; roles = ROLES; programs: readonly string[] = PROGRAMS;
+  rupees = rupees; initials = initials; avatarColor = avatarColor; programColor = programColor;
+  Number = Number;
+  thisMonth = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
-  // Password UI state
-  showPassword        = false;
-  showConfirmPassword = false;
-  generatedPassword   = '';
-  copyLabel           = '📋 Copy';
-  toastMsg            = '';
-  toastVisible        = false;
-  toastType           = 'success';
+  teachers = signal<any[]>([]);
+  loading = signal(true);
+  search = signal('');
 
-  newTeacher = {
-    name: '', role: 'Class Teacher', program: 'Little Explorers',
-    salary: '', phone: '', email: '',
-    password: '', confirmPassword: '',
-    salary_month: '',
-    permissions: {
-      studentsView: true,
-      studentsEdit: false,
-      attendanceView: true,
-      attendanceEdit: false,
-      feesView: true,
-      feesEdit: false,
-      feeStructureView: true,
-      feeStructureEdit: false,
-      enquiriesView: true,
-      enquiriesEdit: false,
-      teachersView: false,
-      teachersEdit: false,
-      reportsView: false,
-      fullAccess: false
-    }
-  };
+  filtered = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    return this.teachers().filter(t => !q || [t.name, t.email, t.role, t.program, t.phone].some(v => (v || '').toLowerCase().includes(q)));
+  });
+  payroll = computed(() => this.teachers().reduce((s, t) => s + Number(t.salary || 0), 0));
+  unpaid = computed(() => this.teachers().filter(t => t.salary_status !== 'Paid' && Number(t.salary) > 0));
+  unpaidTotal = computed(() => this.unpaid().reduce((s, t) => s + Number(t.salary || 0), 0));
 
-  avatarColors = [
-    'linear-gradient(135deg,#667eea,#764ba2)',
-    'linear-gradient(135deg,#f093fb,#f5576c)',
-    'linear-gradient(135deg,#4facfe,#00f2fe)',
-    'linear-gradient(135deg,#43e97b,#38f9d7)',
-    'linear-gradient(135deg,#fa709a,#fee140)',
-    'linear-gradient(135deg,#a18cd1,#fbc2eb)',
-  ];
+  accessSummary(t: any): string[] {
+    const p = t.permissions || {};
+    if (p.fullAccess) return ['Everything a teacher can have'];
+    return ACCESS.filter(a => p[a.key]).map(a => a.label);
+  }
 
-  ngOnInit() { this.loadTeachers(); }
+  ngOnInit() { this.load(); }
 
-  loadTeachers() {
+  load() {
     this.loading.set(true);
     this.api.getTeachers().subscribe({
-      next: data => {
-        const mapped = data.map(t => ({
-          id:           t.id,
-          user_id:      t.user_id,
-          name:         t.name,
-          email:        t.email,
-          role:         t.role,
-          program:      t.program,
-          phone:        t.phone,
-          salary:       parseFloat(t.salary || 0),
-          salaryStatus: t.salary_status || 'Pending',
-          salaryMonth:  t.salary_month,
-          joinDate:     t.join_date ? new Date(t.join_date).toLocaleDateString('en-IN') : '—',
-          avatar:       t.name?.charAt(0)?.toUpperCase() || '?',
-          permissions:  t.permissions || this.getDefaultPermissions()
-        }));
-        this.teachers.set(mapped);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
+      next: l => { this.teachers.set(l); this.loading.set(false); },
+      error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load teachers.'); }
     });
   }
 
-  getDefaultPermissions() {
-    return {
-      studentsView: true,
-      studentsEdit: false,
-      attendanceView: true,
-      attendanceEdit: false,
-      feesView: true,
-      feesEdit: false,
-      feeStructureView: true,
-      feeStructureEdit: false,
-      enquiriesView: true,
-      enquiriesEdit: false,
-      teachersView: false,
-      teachersEdit: false,
-      reportsView: false,
-      fullAccess: false
-    };
+  async markPaid(t: any) {
+    const ok = await this.ui.confirm({
+      title: `Mark ${t.name}'s salary as paid?`,
+      message: `${rupees(t.salary)} for ${this.thisMonth}. It's also added to Expenses as a Salary expense.`,
+      confirmLabel: 'Mark as paid',
+    });
+    if (!ok) return;
+    this.api.updateSalary(t.id, this.thisMonth).subscribe({
+      next: () => { this.teachers.update(l => l.map(x => x.id === t.id ? { ...x, salary_status: 'Paid', salary_month: this.thisMonth } : x)); this.ui.ok('Salary recorded.'); },
+      error: err => this.ui.errorFrom(err, 'Could not record the salary.')
+    });
   }
 
-  get filtered() {
-    const s = this.search.toLowerCase();
-    if (!s) return this.teachers();
-    return this.teachers().filter(t =>
-      t.name?.toLowerCase().includes(s) ||
-      t.role?.toLowerCase().includes(s)
-    );
+  async remove(t: any) {
+    const ok = await this.ui.confirm({
+      title: `Remove ${t.name}?`,
+      message: 'Their login stops working straight away. Attendance they marked is kept.',
+      confirmLabel: 'Remove teacher', danger: true,
+    });
+    if (!ok) return;
+    this.api.deleteTeacher(t.id).subscribe({
+      next: () => { this.teachers.update(l => l.filter(x => x.id !== t.id)); this.ui.ok(`${t.name} was removed.`); },
+      error: err => this.ui.errorFrom(err, 'Could not remove the teacher.')
+    });
   }
 
-  avColor(i: number): string {
-    return this.avatarColors[i % this.avatarColors.length];
-  }
-
-  fmt(amount: number): string {
-    return '₹' + (amount || 0).toLocaleString('en-IN');
-  }
+  // ── Add / edit ──
+  showForm = false;
+  editId: number | null = null;
+  form: any = {};
+  perms: Record<string, boolean> = emptyPermissions();
+  showPassword = false;
+  changePassword = false;
+  formError = '';
+  saving = false;
 
   openAdd() {
-    this.editMode = false;
-    this.editId   = null;
-    this.newTeacher = {
-      name: '', role: 'Class Teacher', program: 'Little Explorers',
-      salary: '', phone: '', email: '',
-      password: '', confirmPassword: '',
-      salary_month: '',
-      permissions: {
-        studentsView: true,
-        studentsEdit: false,
-        attendanceView: true,
-        attendanceEdit: false,
-        feesView: true,
-        feesEdit: false,
-        feeStructureView: true,
-        feeStructureEdit: false,
-        enquiriesView: true,
-        enquiriesEdit: false,
-        teachersView: false,
-        teachersEdit: false,
-        reportsView: false,
-        fullAccess: false
-      }
-    };
-    this.generatedPassword   = '';
-    this.showPassword        = false;
-    this.showConfirmPassword = false;
+    this.editId = null;
+    this.form = { name: '', email: '', phone: '', role: 'Class Teacher', program: 'Little Explorers', salary: null, password: '' };
+    this.perms = emptyPermissions();
+    this.changePassword = true;
+    this.showPassword = false;
+    this.formError = '';
     this.showForm = true;
   }
 
   openEdit(t: any) {
-    this.editMode = true;
-    this.editId   = t.id;
-    
-    // Use NEW permission structure (studentsView, not viewStudents)
-    const perms = t.permissions || this.getDefaultPermissions();
-    
-    this.newTeacher = {
-      name: t.name, 
-      role: t.role, 
-      program: t.program,
-      salary: t.salary, 
-      phone: t.phone, 
-      email: t.email,
-      password: '', 
-      confirmPassword: '',
-      salary_month: t.salaryMonth || '',
-      permissions: {
-        studentsView: perms.studentsView ?? true,
-        studentsEdit: perms.studentsEdit ?? false,
-        attendanceView: perms.attendanceView ?? true,
-        attendanceEdit: perms.attendanceEdit ?? false,
-        feesView: perms.feesView ?? true,
-        feesEdit: perms.feesEdit ?? false,
-        feeStructureView: perms.feeStructureView ?? true,
-        feeStructureEdit: perms.feeStructureEdit ?? false,
-        enquiriesView: perms.enquiriesView ?? true,
-        enquiriesEdit: perms.enquiriesEdit ?? false,
-        teachersView: perms.teachersView ?? false,
-        teachersEdit: perms.teachersEdit ?? false,
-        reportsView: perms.reportsView ?? false,
-        fullAccess: perms.fullAccess ?? false
-      }
-    };
-    this.generatedPassword   = '';
-    this.showPassword        = false;
-    this.showConfirmPassword = false;
+    this.editId = t.id;
+    this.form = { name: t.name, email: t.email, phone: t.phone || '', role: t.role || 'Class Teacher', program: t.program || '', salary: Number(t.salary) || null, password: '' };
+    this.perms = { ...emptyPermissions(), ...(t.permissions || {}) };
+    this.changePassword = false;
+    this.showPassword = false;
+    this.formError = '';
     this.showForm = true;
   }
 
-  closeForm() {
-    this.showForm = false;
-    this.editMode = false;
-    this.editId   = null;
-  }
-
-  // ── Password helpers ───────────────────────────────────
-  get passwordStrength(): { label: string; cls: string; pct: number } {
-    const pw = this.newTeacher.password;
-    if (!pw) return { label: '', cls: '', pct: 0 };
-    let score = 0;
-    if (pw.length >= 8)           score++;
-    if (pw.length >= 12)          score++;
-    if (/[A-Z]/.test(pw))         score++;
-    if (/[0-9]/.test(pw))         score++;
-    if (/[^A-Za-z0-9]/.test(pw)) score++;
-    if (score <= 1) return { label: 'Weak',   cls: 'pw-weak',   pct: 20 };
-    if (score <= 2) return { label: 'Fair',   cls: 'pw-fair',   pct: 45 };
-    if (score <= 3) return { label: 'Good',   cls: 'pw-good',   pct: 72 };
-    return             { label: 'Strong', cls: 'pw-strong', pct: 100 };
-  }
-
-  get passwordMismatch(): boolean {
-    return !!(this.newTeacher.confirmPassword && this.newTeacher.password !== this.newTeacher.confirmPassword);
+  toggle(key: string, on: boolean) {
+    this.perms[key] = on;
+    const a = ACCESS.find(x => x.key === key)!;
+    if (on && a.needs) this.perms[a.needs] = true;                         // "mark" needs "see"
+    if (!on) ACCESS.filter(x => x.needs === key).forEach(x => this.perms[x.key] = false);
+    this.perms['fullAccess'] = ACCESS.every(x => this.perms[x.key]);
   }
 
   generatePassword() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
-    let pw = '';
-    for (let i = 0; i < 14; i++) {
-      pw += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    this.generatedPassword          = pw;
-    this.newTeacher.password        = pw;
-    this.newTeacher.confirmPassword = pw;
-    this.showPassword        = true;
-    this.showConfirmPassword = true;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const bytes = crypto.getRandomValues(new Uint32Array(12));
+    this.form.password = Array.from(bytes, b => chars[b % chars.length]).join('');
+    this.showPassword = true;
   }
 
   copyPassword() {
-    if (!this.generatedPassword) return;
-    navigator.clipboard.writeText(this.generatedPassword).then(() => {
-      this.copyLabel = '✅ Copied!';
-      setTimeout(() => this.copyLabel = '📋 Copy', 2000);
-    });
+    navigator.clipboard.writeText(this.form.password).then(() => this.ui.ok('Password copied — share it with the teacher.'));
   }
 
-  // ── Save (create or update) ────────────────────────────
-  saveTeacher() {
-    const { name, email, password, confirmPassword, permissions } = this.newTeacher;
+  save() {
+    const f = this.form;
+    if (!f.name.trim()) { this.formError = 'Enter the teacher’s name.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) { this.formError = 'Enter a valid email — it’s their login.'; return; }
+    if (f.phone && !isMobile(f.phone)) { this.formError = 'Enter a 10-digit mobile number.'; return; }
+    if ((this.changePassword || !this.editId) && (f.password || '').length < 8) { this.formError = 'The password needs at least 8 characters.'; return; }
+    if (f.salary !== null && f.salary !== '' && Number(f.salary) < 0) { this.formError = 'Salary can’t be negative.'; return; }
 
-    // Validation
-    if (!name?.trim()) {
-      this.showToast('Name is required.', 'error');
-      return;
-    }
-    if (!email?.trim()) {
-      this.showToast('Email is required.', 'error');
-      return;
-    }
-    
-    // Email format validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      this.showToast('Please enter a valid email address.', 'error');
-      return;
-    }
-    
-    if (!this.editMode && !password) {
-      this.showToast('Please set a password for this teacher.', 'error');
-      return;
-    }
-    if (password && password !== confirmPassword) {
-      this.showToast('Passwords do not match.', 'error');
-      return;
-    }
-    
-    // Password strength check for new passwords
-    if (password && password.length < 8) {
-      this.showToast('Password must be at least 8 characters long.', 'error');
-      return;
-    }
-
-    const payload: any = {
-      name:         name.trim(),
-      email:        email.trim().toLowerCase(),
-      role:         this.newTeacher.role,
-      program:      this.newTeacher.program,
-      phone:        this.newTeacher.phone,
-      salary:       this.newTeacher.salary,
-      salary_month: this.newTeacher.salary_month,
-      permissions:  permissions
+    const body: any = {
+      name: f.name.trim(), email: f.email.trim().toLowerCase(), phone: cleanPhone(f.phone) || null,
+      role: f.role, program: f.program || null, salary: f.salary === null || f.salary === '' ? 0 : Number(f.salary),
+      permissions: this.perms,
     };
-    if (password) payload.password = password;
+    if (this.changePassword || !this.editId) body.password = f.password;
 
-    const request = this.editMode 
-      ? this.api.updateTeacher(this.editId!, payload)
-      : this.api.createTeacher(payload);
-
-    request.subscribe({
+    this.saving = true;
+    const req = this.editId ? this.api.updateTeacher(this.editId, body) : this.api.createTeacher(body);
+    req.subscribe({
       next: () => {
-        const verb = this.editMode ? 'updated' : 'created';
-        this.showToast(`${name}'s account ${verb} successfully.`, 'success');
-        this.closeForm();
-        this.loadTeachers();
+        this.saving = false; this.showForm = false;
+        this.ui.ok(this.editId ? 'Teacher updated.' : `${body.name} can now sign in at the teacher login.`);
+        this.load();
       },
-      error: err => {
-        // Handle specific error messages
-        const errorMsg = err?.error?.error || 'Failed to save teacher.';
-        
-        if (errorMsg.includes('duplicate key') || errorMsg.includes('unique constraint')) {
-          this.showToast('This email address is already registered. Please use a different email.', 'error');
-        } else if (errorMsg.includes('null value') && errorMsg.includes('name')) {
-          this.showToast('Teacher name is required.', 'error');
-        } else if (errorMsg.includes('null value') && errorMsg.includes('email')) {
-          this.showToast('Email address is required.', 'error');
-        } else {
-          this.showToast(errorMsg, 'error');
-        }
-      }
+      error: err => { this.saving = false; this.formError = err?.error?.error || 'Could not save the teacher.'; this.cdr.markForCheck(); }
     });
-  }
-
-  // ── Permission helpers ─────────────────────────────────
-  toggleFullAccess() {
-    const isFullAccess = this.newTeacher.permissions.fullAccess;
-    if (isFullAccess) {
-      // Grant all permissions
-      this.newTeacher.permissions = {
-        studentsView: true,
-        studentsEdit: true,
-        attendanceView: true,
-        attendanceEdit: true,
-        feesView: true,
-        feesEdit: true,
-        feeStructureView: true,
-        feeStructureEdit: true,
-        enquiriesView: true,
-        enquiriesEdit: true,
-        teachersView: true,
-        teachersEdit: true,
-        reportsView: true,
-        fullAccess: true
-      };
-    } else {
-      // Reset to default permissions
-      this.newTeacher.permissions = {
-        studentsView: true,
-        studentsEdit: false,
-        attendanceView: true,
-        attendanceEdit: false,
-        feesView: true,
-        feesEdit: false,
-        feeStructureView: true,
-        feeStructureEdit: false,
-        enquiriesView: true,
-        enquiriesEdit: false,
-        teachersView: false,
-        teachersEdit: false,
-        reportsView: false,
-        fullAccess: false
-      };
-    }
-  }
-
-  markSalaryPaid(id: number) {
-    const month = new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' });
-    this.api.updateSalary(id, month).subscribe({
-      next: () => this.loadTeachers(),
-      error: () => this.showToast('Failed to update salary.', 'error')
-    });
-  }
-
-  deleteTeacher(id: number) {
-    if (!confirm('Delete this teacher? Their login will also be removed.')) return;
-    this.api.deleteTeacher(id).subscribe({
-      next: () => { this.showToast('Teacher removed.', 'success'); this.loadTeachers(); },
-      error: () => this.showToast('Failed to delete teacher.', 'error')
-    });
-  }
-
-  get totalSalary()   { return this.teachers().reduce((s, t) => s + t.salary, 0); }
-  get pendingSalary() { return this.teachers().filter(t => t.salaryStatus === 'Pending').reduce((s, t) => s + t.salary, 0); }
-
-  // ── Toast ──────────────────────────────────────────────
-  showToast(msg: string, type: 'success' | 'error') {
-    this.toastMsg     = msg;
-    this.toastType    = type;
-    this.toastVisible = true;
-    setTimeout(() => this.toastVisible = false, 3200);
   }
 }

@@ -1,390 +1,211 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth';
 import { PermissionService } from '../../core/services/permission.service';
-import { DatepickerComponent } from '../../shared/datepicker/Datepicker.component';
+import { UiService } from '../../core/services/ui.service';
+import {
+  PROGRAMS, avatarColor, cleanPhone, downloadCsv, feeBadge, initials, isMobile, niceDate,
+  programColor, rupees, todayISO,
+} from '../../core/school';
 
-interface PaymentItem {
-  name: string;
-  amount: number;
-  paid: boolean;
-  required: boolean;
-}
+const STATUSES = ['Active', 'Inactive', 'Graduated', 'Withdrawn'];
 
-interface DaycareOption {
-  type: 'monthly' | 'yearly' | 'none';
-  amount: number;
-  paid: boolean;
-}
-
+/**
+ * Student list + profile drawer.
+ * New students are added on the Admission page; money is changed only on the
+ * Fees page (so every rupee has a payment record). Here you look people up
+ * and edit their details.
+ */
 @Component({
   selector: 'app-students',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatepickerComponent],
+  imports: [FormsModule, RouterLink],
   templateUrl: './students.html',
   styleUrl: './students.scss'
 })
 export class StudentsComponent implements OnInit {
   private api = inject(ApiService);
   private auth = inject(AuthService);
-  private permissionService = inject(PermissionService);
+  private perms = inject(PermissionService);
+  private ui = inject(UiService);
+  private route = inject(ActivatedRoute);
 
-  students  = signal<any[]>([]);
-  loading   = signal(true);
-  saving = signal(false);
-  showForm  = false;
-  showReceipt = signal(false);
-  receiptData: any = null;
-  editMode  = false;
-  editId: number | null = null;
-  search    = '';
-  filterPrg = '';
+  readonly isOwner = this.auth.getUserRole() === 'owner';
+  readonly canEdit = this.isOwner;               // the API only lets the owner edit students
+  readonly canSeeFees = this.isOwner || this.perms.hasPermission('feesView');
 
-  // Check permissions
-  get isOwner() { return this.auth.getUserRole() === 'owner'; }
-  get canEdit() { return this.isOwner || this.permissionService.canEditStudents(); }
-  get canView() { return this.isOwner || this.permissionService.canViewStudents(); }
+  programs: readonly string[] = PROGRAMS;
+  Number = Number;
+  statuses = STATUSES;
+  rupees = rupees; niceDate = niceDate; initials = initials;
+  avatarColor = avatarColor; programColor = programColor; feeBadge = feeBadge;
 
-  // Form data - keep newStudent for compatibility with HTML
-  newStudent = {
-    name: '',
-    program: '',
-    dob: '',
-    parentName: '',
-    phone: '',
-    emergencyPhone: '', // new
-    address: '',
-    age: '', // new
-    feePlan: 'Total Payment'
-  };
+  students = signal<any[]>([]);
+  loading = signal(true);
 
-  // Programs with fees
-  programs = [
-    { 
-      name: 'Little Explorers', 
-      fees: { admission: 4500, kit: 4500, term: 10900 },
-      ageRange: '1.5 - 2.5 years'
-    },
-    { 
-      name: 'Little Juniors', 
-      fees: { admission: 4500, kit: 4800, term: 11900 },
-      ageRange: '2.5 - 4 years'
-    },
-    { 
-      name: 'Little Seniors', 
-      fees: { admission: 4500, kit: 4800, term: 11900 },
-      ageRange: '4 - 6 years'
-    }
-  ];
+  // filters
+  search = signal('');
+  program = signal('');
+  feeFilter = signal<'' | 'due' | 'paid'>('');
+  showLeft = signal(false);
 
-  // Payment tracking
-  payments: PaymentItem[] = [
-    { name: 'Admission Fee', amount: 0, paid: false, required: true },
-    { name: 'Admission Kit', amount: 0, paid: false, required: true },
-    { name: 'Term 1 Fee', amount: 0, paid: false, required: true }
-  ];
+  filtered = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    return this.students().filter(s => {
+      const active = (s.status || 'Active') === 'Active';
+      if (this.showLeft() ? active : !active) return false;
+      if (this.program() && s.program !== this.program()) return false;
+      if (this.feeFilter() === 'due' && !(Number(s.remaining) > 0)) return false;
+      if (this.feeFilter() === 'paid' && Number(s.remaining) > 0) return false;
+      if (!q) return true;
+      return [s.name, s.parent_name, s.phone, s.emergency_phone].some(v => (v || '').toLowerCase().includes(q));
+    });
+  });
 
-  // Daycare options
-  daycare: DaycareOption = {
-    type: 'none',
-    amount: 0,
-    paid: false
-  };
+  countFor(program: string) {
+    return this.students().filter(s => (s.status || 'Active') === 'Active' && (!program || s.program === program)).length;
+  }
+  leftCount = computed(() => this.students().filter(s => (s.status || 'Active') !== 'Active').length);
 
-  daycareOptions = [
-    { value: 'none', label: 'No Daycare', amount: 0 },
-    { value: 'monthly', label: 'Daycare Monthly (₹2,500)', amount: 2500 },
-    { value: 'yearly', label: 'Daycare Yearly (₹27,000 - Save ₹3,000)', amount: 27000 }
-  ];
+  // drawer
+  selected = signal<any | null>(null);
+  detailLoading = signal(false);
+  editing = false;
+  saving = false;
+  form: any = {};
+  errors: Record<string, string> = {};
+  maxDob = todayISO();
 
-  programColors: Record<string, string> = {
-    'Little Explorers': '#f093fb',
-    'Little Juniors':   '#4facfe',
-    'Little Seniors':   '#43e97b',
-    'DayCare':          '#fa709a',
-  };
+  ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    if (q.get('program')) this.program.set(q.get('program')!);
+    this.load(q.get('id') ? Number(q.get('id')) : null);
+  }
 
-  ngOnInit() { this.loadStudents(); }
-
-  loadStudents() {
+  load(openId: number | null = null) {
     this.loading.set(true);
     this.api.getStudents().subscribe({
-      next: data => {
-        const mapped = data.map(s => ({
-          id:         s.id,
-          name:       s.name,
-          program:    s.program || '',
-          dob:        s.dob || '',
-          parentName: s.parent_name || '',
-          phone:      s.phone || '',
-          emergencyPhone: s.emergency_phone || '',
-          address:    s.address || '',
-          age:        s.age || (s.dob ? this.calcAge(s.dob) : '—'),
-          feePlan:    s.fee_plan || 'Total Payment',
-          feeStatus:  s.fee_status || 'Pending',
-          academicYear: s.academic_year || '2027',
-          term: s.term || 'Term 1 (JAN - APRIL)',
-          admissionFeePaid: s.admission_fee_paid || false,
-          kitFeePaid: s.kit_fee_paid || false,
-          termFeePaid: s.term_fee_paid || false,
-          daycareType: s.daycare_type || 'none',
-          daycarePaid: s.daycare_paid || false,
-          totalFees: s.total_fees || 0,
-          totalPaid: s.total_paid || 0,
-          remaining: s.remaining || 0,
-          joinDate:   s.join_date
-            ? new Date(s.join_date).toLocaleDateString('en-IN')
-            : new Date(s.created_at).toLocaleDateString('en-IN'),
-          avatar:     s.name?.charAt(0)?.toUpperCase() || '?'
-        }));
-        this.students.set(mapped);
+      next: list => {
+        this.students.set(list);
         this.loading.set(false);
+        if (openId) { const s = list.find(x => x.id === openId); if (s) this.open(s); }
       },
-      error: () => this.loading.set(false)
+      error: err => { this.loading.set(false); this.ui.errorFrom(err, 'Could not load students.'); }
     });
   }
 
-  calcAge(dob: string): string {
-    const birth  = new Date(dob);
-    const today  = new Date();
-    const months = (today.getFullYear() - birth.getFullYear()) * 12
-      + (today.getMonth() - birth.getMonth());
-    if (months < 12) return `${months}m`;
-    return `${Math.floor(months / 12)}y ${months % 12}m`;
+  age(s: any): string {
+    if (!s.dob) return s.age ? String(s.age) : '';
+    const b = new Date(String(s.dob).slice(0, 10) + 'T00:00:00');
+    const now = new Date();
+    let m = (now.getFullYear() - b.getFullYear()) * 12 + now.getMonth() - b.getMonth();
+    if (now.getDate() < b.getDate()) m--;
+    if (m < 0) return '';
+    return m < 12 ? `${m} mo` : `${Math.floor(m / 12)} yr ${m % 12 ? (m % 12) + ' mo' : ''}`.trim();
   }
 
-  get filtered() {
-    return this.students().filter(s => {
-      const matchSearch = !this.search ||
-        s.name?.toLowerCase().includes(this.search.toLowerCase()) ||
-        s.parentName?.toLowerCase().includes(this.search.toLowerCase());
-      const matchPrg = !this.filterPrg || s.program === this.filterPrg;
-      return matchSearch && matchPrg;
+  paidPct(s: any) {
+    const t = Number(s.total_fees) || 0;
+    return t ? Math.min(100, Math.round(Number(s.total_paid || 0) / t * 100)) : 0;
+  }
+
+  // ── Drawer ──────────────────────────────────────
+  open(s: any) {
+    this.editing = false;
+    this.selected.set(s);
+    this.detailLoading.set(true);
+    this.api.getStudent(s.id).subscribe({
+      next: full => { if (this.selected()?.id === s.id) this.selected.set(full); this.detailLoading.set(false); },
+      error: () => this.detailLoading.set(false)
     });
   }
+  close() { this.selected.set(null); this.editing = false; }
 
-  feeClass(status: string): string {
-    switch (status) {
-      case 'Paid':    return 'badge-green';
-      case 'Partial': return 'badge-yellow';
-      case 'Overdue': return 'badge-red';
-      default:        return 'badge-gray';
-    }
+  firstOpenBill(s: any) {
+    return (s.fees || []).find((f: any) => Number(f.total_fee) > Number(f.paid_amount));
   }
 
-  get selectedProgram() {
-    return this.programs.find(p => p.name === this.newStudent.program);
-  }
-
-  get totalFees(): number {
-    const playscoolTotal = this.payments.reduce((sum, p) => sum + p.amount, 0);
-    const daycareTotal = this.daycare.type !== 'none' ? this.daycare.amount : 0;
-    return playscoolTotal + daycareTotal;
-  }
-
-  get totalPaid(): number {
-    const playscoolPaid = this.payments
-      .filter(p => p.paid)
-      .reduce((sum, p) => sum + p.amount, 0);
-    const daycarePaid = this.daycare.paid ? this.daycare.amount : 0;
-    return playscoolPaid + daycarePaid;
-  }
-
-  get totalRemaining(): number {
-    return this.totalFees - this.totalPaid;
-  }
-
-  get allRequiredPaid(): boolean {
-    return this.payments.every(p => !p.required || p.paid);
-  }
-
-  onProgramChange() {
-    const program = this.selectedProgram;
-    if (program) {
-      this.payments[0].amount = program.fees.admission;
-      this.payments[1].amount = program.fees.kit;
-      this.payments[2].amount = program.fees.term;
-    }
-  }
-
-  onDaycareChange() {
-    const selected = this.daycareOptions.find(d => d.value === this.daycare.type);
-    if (selected) {
-      this.daycare.amount = selected.amount;
-      this.daycare.paid = false;
-    }
-  }
-
-  openAdd() {
-    this.editMode  = false;
-    this.editId    = null;
-    this.resetForm();
-    this.showForm  = true;
-  }
-
-  openEdit(s: any) {
-    this.editMode  = true;
-    this.editId    = s.id;
-    this.newStudent = {
-      name: s.name,
-      program: s.program,
-      dob: s.dob ? s.dob.split('T')[0] : '',
-      parentName: s.parentName,
-      phone: s.phone,
-      emergencyPhone: s.emergencyPhone || '',
-      address: s.address,
-      age: s.age || '',
-      feePlan: s.feePlan || 'Total Payment'
+  startEdit() {
+    const s = this.selected();
+    this.form = {
+      name: s.name || '',
+      dob: s.dob ? String(s.dob).slice(0, 10) : '',
+      program: s.program || '',
+      parent_name: s.parent_name || '',
+      phone: s.phone || '',
+      emergency_phone: s.emergency_phone || '',
+      address: s.address || '',
+      status: s.status || 'Active',
     };
-    
-    // Load payment data if program exists
-    if (s.program) {
-      const prog = this.programs.find(p => p.name === s.program);
-      if (prog) {
-        this.payments[0].amount = prog.fees.admission;
-        this.payments[0].paid = s.admissionFeePaid || false;
-        this.payments[1].amount = prog.fees.kit;
-        this.payments[1].paid = s.kitFeePaid || false;
-        this.payments[2].amount = prog.fees.term;
-        this.payments[2].paid = s.termFeePaid || false;
-      }
-    }
-    
-    this.daycare.type = s.daycareType || 'none';
-    this.daycare.paid = s.daycarePaid || false;
-    this.onDaycareChange();
-    
-    this.showForm = true;
+    this.errors = {};
+    this.editing = true;
   }
 
-  closeForm() { 
-    this.showForm = false; 
-    this.resetForm();
+  validate() {
+    const e: Record<string, string> = {};
+    if (!this.form.name.trim()) e['name'] = 'Enter the child’s name.';
+    if (!this.form.parent_name.trim()) e['parent_name'] = 'Enter a parent’s name.';
+    if (!isMobile(this.form.phone)) e['phone'] = 'Enter a 10-digit mobile number.';
+    if (this.form.emergency_phone && !isMobile(this.form.emergency_phone)) e['emergency_phone'] = 'Enter a 10-digit mobile number.';
+    this.errors = e;
+    return !Object.keys(e).length;
   }
 
-  resetForm() {
-    this.newStudent = {
-      name: '',
-      program: '',
-      dob: '',
-      parentName: '',
-      phone: '',
-      emergencyPhone: '',
-      address: '',
-      age: '',
-      feePlan: 'Total Payment'
+  save() {
+    if (!this.validate()) return;
+    const id = this.selected().id;
+    const body = {
+      ...this.form,
+      name: this.form.name.trim(),
+      parent_name: this.form.parent_name.trim(),
+      phone: cleanPhone(this.form.phone),
+      emergency_phone: cleanPhone(this.form.emergency_phone),
+      address: this.form.address.trim(),
+      dob: this.form.dob || null,
     };
-    this.payments.forEach(p => {
-      p.amount = 0;
-      p.paid = false;
-    });
-    this.daycare = { type: 'none', amount: 0, paid: false };
-  }
-
-  validateForm(): boolean {
-    if (!this.newStudent.name.trim()) {
-      alert('❌ Student name is required');
-      return false;
-    }
-
-    if (!this.newStudent.program) {
-      alert('❌ Please select a program');
-      return false;
-    }
-
-    // Validate phone if provided
-    if (this.newStudent.phone) {
-      const phoneRegex = /^[6-9]\d{9}$/;
-      const cleanPhone = this.newStudent.phone.replace(/[\s\-\(\)]/g, '');
-      if (!phoneRegex.test(cleanPhone)) {
-        alert('❌ Invalid phone number. Must be 10 digits starting with 6-9');
-        return false;
-      }
-    }
-
-    // Validate emergency phone if provided
-    if (this.newStudent.emergencyPhone) {
-      const phoneRegex = /^[6-9]\d{9}$/;
-      const cleanPhone = this.newStudent.emergencyPhone.replace(/[\s\-\(\)]/g, '');
-      if (!phoneRegex.test(cleanPhone)) {
-        alert('❌ Invalid emergency phone. Must be 10 digits starting with 6-9');
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  async saveStudent() {
-    if (!this.validateForm()) return;
-
-    this.saving.set(true);
-
-    // Calculate DOB from age if age provided but no DOB
-    let dob = this.newStudent.dob;
-    if (!dob && this.newStudent.age) {
-      const ageMatch = this.newStudent.age.match(/(\d+\.?\d*)/);
-      const ageYears = ageMatch ? parseFloat(ageMatch[1]) : 2;
-      const dobDate = new Date();
-      dobDate.setFullYear(dobDate.getFullYear() - Math.floor(ageYears));
-      dob = dobDate.toISOString().split('T')[0];
-    }
-    
-    const payload = {
-      name: this.newStudent.name.trim(),
-      parent_name: this.newStudent.parentName?.trim() || '',
-      phone: this.newStudent.phone?.trim() || '',
-      emergency_phone: this.newStudent.emergencyPhone?.trim() || '',
-      age: this.newStudent.age || '',
-      address: this.newStudent.address?.trim() || '',
-      program: this.newStudent.program,
-      dob: dob || null,
-      fee_plan: this.newStudent.feePlan,
-      academic_year: '2027',
-      term: 'Term 1 (JAN - APRIL)',
-      admission_fee_paid: this.payments[0].paid,
-      kit_fee_paid: this.payments[1].paid,
-      term_fee_paid: this.payments[2].paid,
-      daycare_type: this.daycare.type,
-      daycare_paid: this.daycare.paid,
-      total_fees: this.totalFees,
-      total_paid: this.totalPaid,
-      remaining: this.totalRemaining
-    };
-
-    const req = this.editId
-      ? this.api.updateStudent(this.editId, payload)
-      : this.api.createStudent(payload);
-
-    req.subscribe({
-      next: (response: any) => {
-        this.saving.set(false);
-        this.closeForm();
-        this.loadStudents();
-        const message = this.editId ? '✅ Student updated successfully!' : '✅ Student added successfully!';
-        alert(message);
+    this.saving = true;
+    this.api.updateStudent(id, body).subscribe({
+      next: res => {
+        this.saving = false;
+        this.editing = false;
+        const updated = res.data;
+        this.students.update(list => list.map(x => x.id === id ? updated : x));
+        this.selected.update(cur => ({ ...cur, ...updated }));
+        this.ui.ok('Student details saved.');
       },
-      error: (err) => {
-        this.saving.set(false);
-        console.error('Save error:', err);
-        
-        let errorMsg = 'Failed to save student.';
-        if (err?.error?.error) errorMsg = err.error.error;
-        else if (err?.error?.message) errorMsg = err.error.message;
-        else if (err?.message) errorMsg = err.message;
-        
-        alert('❌ Error: ' + errorMsg);
-      }
+      error: err => { this.saving = false; this.ui.errorFrom(err, 'Could not save the changes.'); }
     });
   }
 
-  deleteStudent(id: number) {
-    if (!confirm('Delete this student? This cannot be undone.')) return;
-    this.api.deleteStudent(id).subscribe({
-      next: () => this.loadStudents(),
-      error: () => alert('Failed to delete student.')
+  async remove() {
+    const s = this.selected();
+    const ok = await this.ui.confirm({
+      title: `Delete ${s.name}?`,
+      message: 'This permanently removes the student with their attendance, bills and payment history. ' +
+               'If they have left the school, set their status to “Withdrawn” instead to keep the records.',
+      confirmLabel: 'Delete permanently',
+      danger: true,
     });
+    if (!ok) return;
+    this.api.deleteStudent(s.id).subscribe({
+      next: () => {
+        this.students.update(list => list.filter(x => x.id !== s.id));
+        this.close();
+        this.ui.ok(`${s.name} was deleted.`);
+      },
+      error: err => this.ui.errorFrom(err, 'Could not delete the student.')
+    });
+  }
+
+  exportCsv() {
+    downloadCsv(`students-${todayISO()}.csv`, [
+      ['Name', 'Program', 'Date of birth', 'Parent', 'Mobile', 'Emergency', 'Address', 'Status', 'Total fees', 'Paid', 'Balance'],
+      ...this.filtered().map(s => [
+        s.name, s.program, s.dob ? String(s.dob).slice(0, 10) : '', s.parent_name, s.phone, s.emergency_phone,
+        s.address, s.status || 'Active', s.total_fees, s.total_paid, s.remaining,
+      ]),
+    ]);
   }
 }
