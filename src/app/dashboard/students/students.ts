@@ -47,17 +47,17 @@ export class StudentsComponent implements OnInit {
   get canEdit() { return this.isOwner || this.permissionService.canEditStudents(); }
   get canView() { return this.isOwner || this.permissionService.canViewStudents(); }
 
-  // New admission form data
-  studentData = {
+  // Form data - keep newStudent for compatibility with HTML
+  newStudent = {
     name: '',
-    parentName: '',
-    age: '',
-    address: '',
-    phone: '',
-    emergencyPhone: '',
     program: '',
-    year: '2027',
-    term: 'Term 1 (JAN - APRIL)',
+    dob: '',
+    parentName: '',
+    phone: '',
+    emergencyPhone: '', // new
+    address: '',
+    age: '', // new
+    feePlan: 'Total Payment'
   };
 
   // Programs with fees
@@ -100,10 +100,10 @@ export class StudentsComponent implements OnInit {
   ];
 
   programColors: Record<string, string> = {
-    'Little Explorers': '#f093fb',  // Pink/Purple
-    'Little Juniors':   '#4facfe',  // Blue
-    'Little Seniors':   '#43e97b',  // Green
-    'DayCare':          '#fa709a',  // Orange/Pink
+    'Little Explorers': '#f093fb',
+    'Little Juniors':   '#4facfe',
+    'Little Seniors':   '#43e97b',
+    'DayCare':          '#fa709a',
   };
 
   ngOnInit() { this.loadStudents(); }
@@ -175,7 +175,7 @@ export class StudentsComponent implements OnInit {
   }
 
   get selectedProgram() {
-    return this.programs.find(p => p.name === this.studentData.program);
+    return this.programs.find(p => p.name === this.newStudent.program);
   }
 
   get totalFees(): number {
@@ -220,41 +220,40 @@ export class StudentsComponent implements OnInit {
   openAdd() {
     this.editMode  = false;
     this.editId    = null;
-    this.resetAdmissionForm();
+    this.resetForm();
     this.showForm  = true;
   }
 
   openEdit(s: any) {
     this.editMode  = true;
     this.editId    = s.id;
-    // Load student data into form
-    this.studentData = {
+    this.newStudent = {
       name: s.name,
-      parentName: s.parentName,
-      age: s.age,
-      address: s.address,
-      phone: s.phone,
-      emergencyPhone: s.emergencyPhone,
       program: s.program,
-      year: s.academicYear || '2027',
-      term: s.term || 'Term 1 (JAN - APRIL)'
+      dob: s.dob ? s.dob.split('T')[0] : '',
+      parentName: s.parentName,
+      phone: s.phone,
+      emergencyPhone: s.emergencyPhone || '',
+      address: s.address,
+      age: s.age || '',
+      feePlan: s.feePlan || 'Total Payment'
     };
     
-    // Load payment data
+    // Load payment data if program exists
     if (s.program) {
       const prog = this.programs.find(p => p.name === s.program);
       if (prog) {
         this.payments[0].amount = prog.fees.admission;
-        this.payments[0].paid = s.admissionFeePaid;
+        this.payments[0].paid = s.admissionFeePaid || false;
         this.payments[1].amount = prog.fees.kit;
-        this.payments[1].paid = s.kitFeePaid;
+        this.payments[1].paid = s.kitFeePaid || false;
         this.payments[2].amount = prog.fees.term;
-        this.payments[2].paid = s.termFeePaid;
+        this.payments[2].paid = s.termFeePaid || false;
       }
     }
     
     this.daycare.type = s.daycareType || 'none';
-    this.daycare.paid = s.daycarePaid;
+    this.daycare.paid = s.daycarePaid || false;
     this.onDaycareChange();
     
     this.showForm = true;
@@ -262,73 +261,57 @@ export class StudentsComponent implements OnInit {
 
   closeForm() { 
     this.showForm = false; 
-    this.resetAdmissionForm();
+    this.resetForm();
   }
 
-  resetAdmissionForm() {
-    this.studentData = {
+  resetForm() {
+    this.newStudent = {
       name: '',
+      program: '',
+      dob: '',
       parentName: '',
-      age: '',
-      address: '',
       phone: '',
       emergencyPhone: '',
-      program: '',
-      year: '2027',
-      term: 'Term 1 (JAN - APRIL)',
+      address: '',
+      age: '',
+      feePlan: 'Total Payment'
     };
-    this.payments.forEach(p => p.paid = false);
+    this.payments.forEach(p => {
+      p.amount = 0;
+      p.paid = false;
+    });
     this.daycare = { type: 'none', amount: 0, paid: false };
   }
 
   validateForm(): boolean {
-    if (!this.studentData.name.trim()) {
+    if (!this.newStudent.name.trim()) {
       alert('❌ Student name is required');
       return false;
     }
 
-    if (!this.studentData.parentName.trim()) {
-      alert('❌ Parent name is required');
-      return false;
-    }
-
-    if (!this.studentData.age.trim()) {
-      alert('❌ Student age is required');
-      return false;
-    }
-
-    if (!this.studentData.phone.trim()) {
-      alert('❌ Parent phone number is required');
-      return false;
-    }
-
-    if (!this.studentData.emergencyPhone.trim()) {
-      alert('❌ Emergency phone number is required');
-      return false;
-    }
-
-    if (!this.studentData.program) {
+    if (!this.newStudent.program) {
       alert('❌ Please select a program');
       return false;
     }
 
-    // Validate phone numbers
-    const phoneRegex = /^[6-9]\d{9}$/;
-    const cleanPhone = this.studentData.phone.replace(/[\s\-\(\)]/g, '');
-    const cleanEmergency = this.studentData.emergencyPhone.replace(/[\s\-\(\)]/g, '');
-
-    if (!phoneRegex.test(cleanPhone)) {
-      alert('❌ Invalid phone number. Please enter a 10-digit number starting with 6-9');
-      return false;
+    // Validate phone if provided
+    if (this.newStudent.phone) {
+      const phoneRegex = /^[6-9]\d{9}$/;
+      const cleanPhone = this.newStudent.phone.replace(/[\s\-\(\)]/g, '');
+      if (!phoneRegex.test(cleanPhone)) {
+        alert('❌ Invalid phone number. Must be 10 digits starting with 6-9');
+        return false;
+      }
     }
 
-    if (!phoneRegex.test(cleanEmergency)) {
-      alert('❌ Invalid emergency phone number. Please enter a 10-digit number starting with 6-9');
-      return false;
-    }
-
-    if (cleanPhone === cleanEmergency) {
-      alert('⚠️ Warning: Phone number and emergency number are the same');
+    // Validate emergency phone if provided
+    if (this.newStudent.emergencyPhone) {
+      const phoneRegex = /^[6-9]\d{9}$/;
+      const cleanPhone = this.newStudent.emergencyPhone.replace(/[\s\-\(\)]/g, '');
+      if (!phoneRegex.test(cleanPhone)) {
+        alert('❌ Invalid emergency phone. Must be 10 digits starting with 6-9');
+        return false;
+      }
     }
 
     return true;
@@ -339,34 +322,28 @@ export class StudentsComponent implements OnInit {
 
     this.saving.set(true);
 
-    // Calculate DOB from age
-    const ageMatch = this.studentData.age.match(/(\d+\.?\d*)/);
-    const ageYears = ageMatch ? parseFloat(ageMatch[1]) : 2;
-    const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - Math.floor(ageYears));
-    
-    // Determine fee plan
-    let feePlan = 'Term I Fee';
-    if (this.daycare.type === 'monthly') {
-      feePlan = 'Playschool + Daycare Monthly';
-    } else if (this.daycare.type === 'yearly') {
-      feePlan = 'Playschool + Daycare Annual';
-    } else if (this.allRequiredPaid) {
-      feePlan = 'Total Payment';
+    // Calculate DOB from age if age provided but no DOB
+    let dob = this.newStudent.dob;
+    if (!dob && this.newStudent.age) {
+      const ageMatch = this.newStudent.age.match(/(\d+\.?\d*)/);
+      const ageYears = ageMatch ? parseFloat(ageMatch[1]) : 2;
+      const dobDate = new Date();
+      dobDate.setFullYear(dobDate.getFullYear() - Math.floor(ageYears));
+      dob = dobDate.toISOString().split('T')[0];
     }
-
+    
     const payload = {
-      name: this.studentData.name.trim(),
-      parent_name: this.studentData.parentName.trim(),
-      phone: this.studentData.phone.trim(),
-      emergency_phone: this.studentData.emergencyPhone.trim(),
-      age: this.studentData.age,
-      address: this.studentData.address.trim(),
-      program: this.studentData.program,
-      dob: dob.toISOString().split('T')[0],
-      fee_plan: feePlan,
-      academic_year: this.studentData.year,
-      term: this.studentData.term,
+      name: this.newStudent.name.trim(),
+      parent_name: this.newStudent.parentName?.trim() || '',
+      phone: this.newStudent.phone?.trim() || '',
+      emergency_phone: this.newStudent.emergencyPhone?.trim() || '',
+      age: this.newStudent.age || '',
+      address: this.newStudent.address?.trim() || '',
+      program: this.newStudent.program,
+      dob: dob || null,
+      fee_plan: this.newStudent.feePlan,
+      academic_year: '2027',
+      term: 'Term 1 (JAN - APRIL)',
       admission_fee_paid: this.payments[0].paid,
       kit_fee_paid: this.payments[1].paid,
       term_fee_paid: this.payments[2].paid,
@@ -384,37 +361,23 @@ export class StudentsComponent implements OnInit {
     req.subscribe({
       next: (response: any) => {
         this.saving.set(false);
-        if (!this.editId) {
-          // Show receipt for new admission
-          this.receiptData = {
-            ...payload,
-            admissionDate: new Date().toLocaleDateString('en-IN'),
-            id: response.data?.student?.id || response.data?.id || 'NEW'
-          };
-          this.showReceipt.set(true);
-        } else {
-          this.closeForm();
-          this.loadStudents();
-          alert('✅ Student updated successfully!');
-        }
+        this.closeForm();
+        this.loadStudents();
+        const message = this.editId ? '✅ Student updated successfully!' : '✅ Student added successfully!';
+        alert(message);
       },
       error: (err) => {
         this.saving.set(false);
         console.error('Save error:', err);
-        alert('❌ Failed to save: ' + (err.error?.message || err.message));
+        
+        let errorMsg = 'Failed to save student.';
+        if (err?.error?.error) errorMsg = err.error.error;
+        else if (err?.error?.message) errorMsg = err.error.message;
+        else if (err?.message) errorMsg = err.message;
+        
+        alert('❌ Error: ' + errorMsg);
       }
     });
-  }
-
-  printReceipt() {
-    window.print();
-  }
-
-  closeReceipt() {
-    this.showReceipt.set(false);
-    this.showForm = false;
-    this.resetAdmissionForm();
-    this.loadStudents();
   }
 
   deleteStudent(id: number) {
