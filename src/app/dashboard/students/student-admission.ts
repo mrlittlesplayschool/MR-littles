@@ -30,7 +30,7 @@ export class StudentAdmissionComponent {
   studentData = {
     name: '',
     parentName: '',
-    age: '',
+    dob: '',
     address: '',
     phone: '',
     emergencyPhone: '',
@@ -38,6 +38,8 @@ export class StudentAdmissionComponent {
     year: '2027',
     term: 'Term 1 (JAN - APRIL)',
   };
+
+  calculatedAge = '';
 
   // Programs with fees
   programs = [
@@ -81,6 +83,11 @@ export class StudentAdmissionComponent {
   saving = signal(false);
   showReceipt = signal(false);
   receiptData: any = null;
+  
+  // Today's date for DOB max value
+  get today(): string {
+    return new Date().toISOString().split('T')[0];
+  }
 
   get selectedProgram() {
     return this.programs.find(p => p.name === this.studentData.program);
@@ -100,6 +107,42 @@ export class StudentAdmissionComponent {
     if (selected) {
       this.daycare.amount = selected.amount;
       this.daycare.paid = false; // Reset payment status
+    }
+  }
+
+  // Calculate age from DOB
+  onDobChange() {
+    if (!this.studentData.dob) {
+      this.calculatedAge = '';
+      return;
+    }
+
+    const birthDate = new Date(this.studentData.dob);
+    const today = new Date();
+    
+    let years = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth() - birthDate.getMonth();
+    
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    
+    // Adjust if birth day hasn't occurred yet this month
+    if (today.getDate() < birthDate.getDate()) {
+      months--;
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+    }
+    
+    if (years > 0 && months > 0) {
+      this.calculatedAge = `${years} years ${months} months`;
+    } else if (years > 0) {
+      this.calculatedAge = `${years} years`;
+    } else {
+      this.calculatedAge = `${months} months`;
     }
   }
 
@@ -137,8 +180,8 @@ export class StudentAdmissionComponent {
       return false;
     }
 
-    if (!this.studentData.age.trim()) {
-      alert('❌ Student age is required');
+    if (!this.studentData.dob) {
+      alert('❌ Student date of birth is required');
       return false;
     }
 
@@ -210,12 +253,6 @@ export class StudentAdmissionComponent {
 
     this.saving.set(true);
 
-    // Calculate DOB from age
-    const ageMatch = this.studentData.age.match(/(\d+\.?\d*)/);
-    const ageYears = ageMatch ? parseFloat(ageMatch[1]) : 2;
-    const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - Math.floor(ageYears));
-    
     // Determine fee plan based on what's selected
     let feePlan = 'Term I Fee';
     if (this.daycare.type === 'monthly') {
@@ -232,10 +269,10 @@ export class StudentAdmissionComponent {
       parent_name: this.studentData.parentName.trim(),
       phone: this.studentData.phone.trim(),
       emergency_phone: this.studentData.emergencyPhone.trim(),
-      age: this.studentData.age,
+      age: this.calculatedAge, // Send calculated age
+      dob: this.studentData.dob,
       address: this.studentData.address.trim(),
       program: this.studentData.program,
-      dob: dob.toISOString().split('T')[0],
       fee_plan: feePlan,
       academic_year: this.studentData.year,
       term: this.studentData.term,
@@ -281,7 +318,7 @@ export class StudentAdmissionComponent {
     this.studentData = {
       name: '',
       parentName: '',
-      age: '',
+      dob: '',
       address: '',
       phone: '',
       emergencyPhone: '',
@@ -289,6 +326,7 @@ export class StudentAdmissionComponent {
       year: '2027',
       term: 'Term 1 (JAN - APRIL)',
     };
+    this.calculatedAge = '';
     this.payments.forEach(p => p.paid = false);
     this.daycare = { type: 'none', amount: 0, paid: false };
   }
