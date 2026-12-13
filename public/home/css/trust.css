@@ -1,0 +1,18 @@
+/* ───────── trust bento ───────── */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(200px,auto);gap:20px;margin-top:56px}
+.cell{border-radius:var(--r);padding:28px;background:var(--bg,#fff);box-shadow:var(--clay);position:relative;overflow:hidden;transition:transform .35s var(--spring)}
+.cell:hover{transform:translateY(-6px) rotate(-.4deg)}
+.cell h3{font-size:24px;margin:14px 0 6px}
+.cell p{color:var(--soft);font-size:15.5px;max-width:320px}
+.blob-ic{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:var(--c);box-shadow:inset -5px -6px 0 rgba(0,0,0,.14),inset 4px 5px 0 rgba(255,255,255,.3),0 14px 22px -12px var(--c)}
+.blob-ic svg{width:32px;height:32px}
+.c-cctv{grid-column:span 3;grid-row:span 2;background:linear-gradient(160deg,var(--green-pp),var(--green-p))}
+.c-cctv .cam{position:absolute;right:-10px;bottom:-10px;width:62%}
+.c-teach{grid-column:span 3;background:var(--blue-pp)}
+.c-room{grid-column:span 2;background:var(--red-pp)}
+.c-small{grid-column:span 1;background:var(--yellow-pp)}
+.c-small .n{font:700 64px/1 Fredoka;color:var(--yellow-ink)}
+.c-wide{grid-column:span 6;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;background:#fff;padding:20px}
+.mini{border-radius:22px;padding:18px;background:var(--cream)}
+.mini b{display:block;font:700 16.5px/1.2 Fredoka;margin-bottom:4px}
+.mini span{font-size:13.5px;color:var(--soft)}

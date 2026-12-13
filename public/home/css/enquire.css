@@ -1,0 +1,56 @@
+/* ───────── enquire ───────── */
+.enq-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;align-items:start}
+.contact{display:grid;gap:12px;margin-top:30px}
+.cline{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;background:#fff;box-shadow:var(--clay-sm);transition:transform .3s var(--spring)}
+.cline:hover{transform:translateX(6px)}
+.cline .ic{width:50px;height:50px;border-radius:17px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;box-shadow:inset -3px -4px 0 rgba(0,0,0,.14)}
+.cline .ic svg{width:24px;height:24px}
+.cline b{display:block;font:700 17px Fredoka}
+.cline small{color:var(--mute);font-weight:700}
+.form{border-radius:40px;background:#fff;box-shadow:var(--clay);padding:clamp(24px,3vw,40px);position:relative;overflow:hidden}
+.form h3{font-size:32px}
+.form .sub{color:var(--mute);font-weight:700;margin:6px 0 24px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:grid;gap:8px;margin-bottom:16px}
+.fg label{font:800 13.5px Nunito;letter-spacing:.02em}
+.fg input,.fg textarea,.fg select{font:700 16px Nunito;color:var(--ink);padding:16px 18px;border-radius:18px;border:0;background:var(--cream);box-shadow:inset 3px 4px 8px rgba(20,26,58,.08),inset -3px -4px 8px rgba(255,255,255,.9);outline:none;transition:box-shadow .2s}
+.fg input:focus,.fg textarea:focus,.fg select:focus{box-shadow:inset 3px 4px 8px rgba(20,26,58,.08),0 0 0 3px var(--blue-p)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:inline-flex;align-items:center;gap:8px;font:700 14.5px Fredoka;padding:11px 15px;border-radius:99px;background:var(--cream);box-shadow:var(--clay-sm);transition:all .25s var(--spring)}
+.pills span::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pills input:checked+span{background:var(--c);color:#fff;transform:translateY(-2px)}
+.pills input:checked+span::before{background:#fff}
+.pills input:focus-visible+span{outline:3px solid var(--blue-p)}
+.form .btn{width:100%;justify-content:center;margin-top:8px;padding:20px}
+.priv{text-align:center;font-size:13px;color:var(--mute);font-weight:700;margin-top:14px}
+.thanks{position:absolute;inset:0;background:var(--green-pp);display:grid;place-items:center;text-align:center;padding:40px;transform:translateY(100%);transition:transform .6s var(--spring)}
+.form.sent .thanks{transform:none}
+.thanks img{height:200px;margin:0 auto 14px}
+.thanks h3{font-size:34px}
+.thanks p{color:var(--soft);margin:8px auto 22px;max-width:320px}
+
+/* map card */
+.where{margin-top:70px;display:grid;grid-template-columns:1fr 1.3fr;border-radius:44px;overflow:hidden;box-shadow:var(--clay);background:#fff}
+.where .info{padding:40px}
+.where h3{font-size:clamp(32px,3.4vw,44px);margin:14px 0 12px}
+.where address{font-style:normal;color:var(--soft);margin-bottom:24px;font-weight:700}
+.toymap{position:relative;background:var(--green-pp);min-height:360px;overflow:hidden}
+.toymap svg{position:absolute;inset:0;width:100%;height:100%}
+.pinmark{position:absolute;left:55%;top:44%;transform:translate(-50%,-100%);animation:hover 2.4s ease-in-out infinite}
+@keyframes hover{50%{transform:translate(-50%,-112%)}}
+.pinmark .lbl{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:8px;white-space:nowrap;background:var(--ink);color:#fff;font:700 13px Fredoka;padding:8px 12px;border-radius:99px}
+
+
+/* enquiry states: error line, sending, spam trap */
+.ferr{color:var(--red);font:700 14px/1.4 Nunito;margin:-2px 0 12px}
+.ferr:empty{display:none}
+.form.busy button[type=submit]{opacity:.7;pointer-events:none}
+.fg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+
+.fg select{appearance:none;-webkit-appearance:none;width:100%;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141a3a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px;padding-right:44px}
+.fg select:has(option[value=""]:checked){color:var(--mute)}
+.fg select option{color:var(--ink)}
+.again{display:block;margin:16px auto 0;font:700 15px Fredoka;color:var(--soft);text-decoration:underline;text-underline-offset:4px;padding:8px}
