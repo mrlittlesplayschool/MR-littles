@@ -1,0 +1,23 @@
+/* ───────── a day: pinned sky ───────── */
+.day{height:320vh}
+.day .pin{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--sky,#ffe6d6);transition:background .2s linear}
+.day .pin .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center}
+.sun{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c9,#ffd23f 55%,#f2b200);box-shadow:0 0 0 18px rgba(255,214,80,.25),0 0 0 44px rgba(255,214,80,.12);left:0;top:0;will-change:transform}
+.sun::after{content:"";position:absolute;left:30%;top:52%;width:40%;height:14%;border-bottom:5px solid var(--ink);border-radius:0 0 40px 40px;opacity:.75}
+.sun i{position:absolute;top:36%;width:9px;height:12px;border-radius:50%;background:var(--ink)}
+.sun i:first-child{left:32%}.sun i:last-child{right:32%}
+.arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hills{position:absolute;left:0;bottom:0;width:100%;height:34vh}
+.day-copy{position:relative;z-index:2;max-width:520px}
+.clock{display:inline-flex;align-items:baseline;gap:8px;font:700 clamp(64px,9vw,128px)/1 Fredoka;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.clock small{font-size:.32em;color:var(--soft)}
+.moment h3{font-size:clamp(26px,3vw,40px)}
+.moment p{font-size:18px;color:var(--soft);margin-top:8px;max-width:420px}
+.dots{display:flex;gap:10px;margin-top:28px}
+.dots i{height:10px;width:10px;border-radius:9px;background:rgba(20,26,58,.18);transition:width .4s var(--spring),background .3s}
+.dots i.on{width:38px;background:var(--ink)}
+.split{position:absolute;right:4vw;top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:14px;width:min(300px,40vw)}
+.split div{background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:18px 20px;transition:transform .4s var(--spring),opacity .3s;opacity:.55}
+.split div.on{opacity:1;transform:scale(1.04)}
+.split b{font:700 18px Fredoka;display:block}
+.split span{font-size:14.5px;color:var(--soft);font-weight:700}

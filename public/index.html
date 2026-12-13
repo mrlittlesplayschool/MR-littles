@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MR Littles Playschool</title>
 <meta name="description" content="MR.Littles Playschool and Daycare in Avadi, Chennai. Play-based, Montessori-inspired learning for children from 1.5 to 6 years. Admissions open for the January to April 2027 term, classes start 6 January. Call +91 93608 25032.">
 <meta name="theme-color" content="#1f6fe0">
@@ -18,821 +18,398 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Preschool","name":"MR.Littles Playschool","alternateName":"MR.Littles Playschool and Daycare","url":"https://www.mrlittles.in/","logo":"https://www.mrlittles.in/site/logo.webp","image":"https://www.mrlittles.in/site/og.jpg","telephone":"+91 93608 25032","address":{"@type":"PostalAddress","streetAddress":"2583, 5th Block Road, Nehru Nagar, TNHB MIG V Block","addressLocality":"Avadi, Chennai","addressRegion":"Tamil Nadu","postalCode":"600071","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":13.1119557,"longitude":80.1020927},"hasMap":"https://maps.app.goo.gl/KqvRdn13kjrcK78H7","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"17:00"}],"sameAs":["https://www.instagram.com/mr.littlesplayschool/"]}</script>
-<meta name="claude:search" content="An animated storytelling website for MR.Littles Playschool and Daycare in Avadi, Chennai, starring its crayon mascots, in English with a Tamil switch. Visitors scroll a pinned crayon story of the four programs, play a three-chapter interactive crayon story (unzip a crayon case, trace a star, colour a house) with praise after each task and a note for parents, see daycare timings, what the school offers, why parents trust it (CCTV, trained teachers, classrooms, small batches), admission in 3 steps with an FAQ, then send an enquiry that goes to the staff admin portal, call or WhatsApp, and find the school on a map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE  occasion: a brand-new playschool opening its doors, joyful, warm and clear for parents
-   IDEA   the crayon box: every program is a crayon with its own colour, and the crayons tell the story
-   PICTURE the MR.Littles crew in the hero, then Mr. Benny, Mr. Ruddy and Mr. Greenz peeking into a pinned scroll story, one colour per program
-   COLOUR pure white ground, deep ink navy, program colours: blue Explorer, red Junior, green Senior, yellow Daycare
-   TYPE   Fredoka (round, like the logo letters) + Nunito
-   LAYOUT hero text left, crew right; phone: text, then crew; story stage art beside copy, stacked on phones */
-:root{color-scheme:light;--bg:#fff;--ink:#141a3a;--soft:#4a5070;--blue:#1f6fe0;--red:#e0262b;--green:#2a9d2a;--yellow:#f2b200;--pink:#e2338f;--glass:rgba(255,255,255,.6);--edge:rgba(255,255,255,.85)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-p{margin:0}
-.band{padding:clamp(56px,8vw,110px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--edge);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 40px -24px rgba(20,26,58,.35)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:800 17px Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:box-shadow .2s,background .2s}
-.btn.main{background:var(--ink);color:#fff;box-shadow:0 6px 0 #000a,0 14px 30px -12px rgba(20,26,58,.6)}
-.btn.main:active{box-shadow:0 2px 0 #000a}
-.btn.ghost{color:var(--ink)}
-.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.nw{white-space:nowrap}
-.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 6vw;align-items:end;margin-bottom:40px}
-.sec-head h2,.h2{font-size:clamp(34px,4.6vw,56px)}
-.sec-head p{color:var(--soft);max-width:32em}
-nav{position:fixed;inset:12px max(2vw,10px) auto;z-index:50;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:999px;max-width:1240px;margin:0 auto}
-nav .logo{height:40px;width:auto}
-nav .links{display:flex;gap:2px;margin-left:auto}
-nav .links a{padding:10px 13px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px}
-nav .links a:hover{background:rgba(20,26,58,.06)}
-nav .call{font-weight:800;font-size:15px;text-decoration:none;padding:10px 12px}
-nav .btn{min-height:44px;padding:0 20px;font-size:15px}
-.blobs{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
-.blobs i{position:absolute;border-radius:50%;opacity:.32;filter:blur(60px)}
-.hero{position:relative;min-height:min(100svh,900px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:3vw;padding:110px max(5vw,16px) 50px;overflow:hidden}
-.hero .copy{position:relative;z-index:3;padding:34px clamp(20px,3.4vw,42px);border-radius:36px}
-.badge{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:#fff;border:1px solid rgba(20,26,58,.1);font-weight:800;font-size:15px;white-space:nowrap;max-width:100%;margin-bottom:18px}
-.hero .copy{container-type:inline-size}
-.badge .bs{display:none}
-@container (max-width:520px){.badge{font-size:13px}}
-@container (max-width:400px){.badge .bl{display:none}.badge .bs{display:inline}.badge{font-size:14px}}
-:lang(ta) .badge{white-space:normal}
-@media (max-width:380px){.badge{gap:7px;padding:7px 11px 7px 9px}}
-.badge i{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none;animation:ping 1.8s infinite}
-.hero h1{font-size:clamp(46px,6.4vw,84px);font-weight:700}
-.hero h1 .w{display:inline-block;animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
-.hero h1 .scr{position:relative;white-space:nowrap}
-.hero h1 svg{position:absolute;left:-4%;bottom:-.1em;width:108%;height:.4em;overflow:visible}
-.hero h1 svg path{fill:none;stroke:var(--yellow);stroke-width:9;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.1s .9s ease-out forwards}
-.hero .copy p{margin:18px 0 24px;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:30em}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.facts span{padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;color:#fff;background:var(--c)}
-.facts span.y{color:var(--ink)}
-.stagecrew{position:relative;z-index:2;display:grid;place-items:center}
-.stagecrew .float{will-change:transform}
-.stagecrew img{width:min(100%,620px);height:auto;filter:drop-shadow(0 30px 24px rgba(20,26,58,.18));animation:bob 4s ease-in-out infinite;cursor:pointer}
-.stagecrew img.jump{animation:jump .8s cubic-bezier(.3,1.4,.5,1)}
-.stagecrew .bub{position:absolute;top:2%;right:4%;padding:10px 16px;border-radius:20px 20px 20px 4px;font:600 17px Fredoka,sans-serif;animation:bob 3s ease-in-out infinite reverse}
-.marq{overflow:hidden;padding:20px 0;border-block:1px solid rgba(20,26,58,.08);background:#fff}
-.marq .row{display:flex;gap:30px;width:max-content;will-change:transform}
-.marq span{font:600 clamp(30px,4.4vw,56px)/1 Fredoka,sans-serif;display:flex;align-items:center;gap:30px;white-space:nowrap}
-.marq svg{width:38px;height:38px;flex:none}
-.story{position:relative;height:520vh;background:#fff}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4vw;padding:90px max(6vw,16px) 40px}
-.tint{position:absolute;inset:0;background:radial-gradient(60% 70% at 72% 50%,var(--cc,#1f6fe0) 0%,transparent 70%);opacity:.14;transition:background .8s}
-.scrib{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.scrib path{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:stroke .8s}
-.st-copy{position:relative;z-index:2;display:grid}
-.chap{grid-area:1/1;padding:clamp(24px,3vw,40px);border-radius:32px;will-change:transform,opacity}
-.chap .k{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;background:var(--c);color:#fff;margin-bottom:14px}
-.chap .k.y{color:var(--ink)}
-.chap h2{font-size:clamp(32px,4.2vw,54px)}
-.chap p{margin-top:14px;color:var(--soft);font-size:clamp(16px,1.35vw,18.5px);max-width:30em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chips b{font-size:14px;font-weight:800;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#141a3a)}
-.st-art{position:relative;z-index:1;height:min(74svh,640px)}
-.panel{position:absolute;inset:0;border-radius:40px;overflow:hidden;will-change:transform,opacity;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 48%,#fff));border:1px solid rgba(255,255,255,.8)}
-.panel::before{content:"";position:absolute;width:70%;aspect-ratio:1;left:8%;top:12%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,transparent 70%);opacity:.7}
-.panel img{position:absolute;right:50%;translate:50% 0;bottom:4%;height:80%;width:auto;max-width:94%;object-fit:contain;filter:drop-shadow(0 24px 20px rgba(20,26,58,.2))}
-.panel img.photo{inset:0;translate:none;width:100%;height:100%;max-width:none;object-fit:cover;filter:none}
-.panel:has(.photo)::before{display:none}
-.panel .hi{position:absolute;left:7%;top:8%;padding:12px 18px;border-radius:22px 22px 22px 6px;font:600 clamp(18px,1.8vw,24px)/1.2 Fredoka,sans-serif;max-width:52%;z-index:1}
-.panel .hi small{display:block;font:600 14px Nunito,sans-serif;color:var(--soft);margin-top:4px}
-.dots{position:absolute;right:max(1.6vw,10px);top:50%;translate:0 -50%;display:grid;gap:10px;z-index:3}
-.dots i{width:10px;height:10px;border-radius:50%;background:rgba(20,26,58,.18);transition:background .3s,scale .3s}
-.dots i.on{background:var(--ink);scale:1.4}
-.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.pg{position:relative;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(20,26,58,.06);background:#fff;transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 20px 40px -28px rgba(20,26,58,.4)}
-.pg .art{position:relative;height:220px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#fff),var(--c));overflow:hidden}
-.pg .art img{position:absolute;right:50%;translate:50% 0;bottom:-14px;height:215px;width:auto;max-width:none;filter:drop-shadow(0 14px 12px rgba(20,26,58,.2));transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
-.pg:hover .art img{transform:translateY(-12px)}
-.pg .age{position:absolute;left:16px;top:16px;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;background:#fff;color:var(--ink);white-space:nowrap;z-index:1}
-.pg .bd{padding:20px 22px 24px}
-.pg h3{font-size:26px;color:color-mix(in srgb,var(--c) 80%,#141a3a)}
-.pg p{color:var(--soft);font-size:15.5px;margin-top:6px}
-.pg ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;font-weight:700}
-.pg li{display:flex;gap:10px;align-items:center}
-.pg li::before{content:"";width:14px;height:6px;border-radius:3px;background:var(--c);flex:none}
-.acts2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.act{border-radius:30px;overflow:hidden;background:#fff;border:1px solid rgba(20,26,58,.06);box-shadow:0 20px 40px -28px rgba(20,26,58,.4);display:flex;flex-direction:column}
-.act img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.act:hover img{transform:scale(1.04)}
-.act div{padding:18px 22px 22px}
-.act strong{display:block;font:600 22px Fredoka,sans-serif}
-.act p{font-size:15.5px;color:var(--soft);margin-top:4px}
-.addr .bldg{margin:-28px -28px 4px;height:220px;object-fit:cover;object-position:center 40%;width:calc(100% + 56px);max-width:none}
-.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center}
-.tl{border-radius:32px;padding:28px}
-.tl ol{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px dashed rgba(20,26,58,.15)}
-.tl li:first-child{border-top:0}
-.tl time{font:700 clamp(24px,2.6vw,34px)/1 Fredoka,sans-serif;white-space:nowrap;min-width:4.6em;color:var(--c)}
-.tl strong{display:block;font:600 20px Fredoka,sans-serif}
-.tl span{font-size:15px;color:var(--soft)}
-.week{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
-.week b{width:46px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:14px;background:var(--yellow);color:var(--ink)}
-.week b.off{background:#eef0f5;color:#8a90a8}
-.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.of{border-radius:24px;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.of svg{width:44px;height:44px}
-.of strong{display:block;font:600 20px Fredoka,sans-serif}
-.of p{font-size:15px;color:var(--soft);margin-top:2px}
-.kit{margin-top:clamp(40px,6vw,72px);border-radius:36px;padding:clamp(24px,4vw,44px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:28px;align-items:center;background:linear-gradient(120deg,#fff6d6,#ffe9ef 50%,#e6f0ff)}
-.kit h3{font-size:clamp(30px,3.4vw,42px)}
-.kit p{color:var(--soft);margin-top:10px}
-.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.ki{border-radius:24px;padding:18px 12px;text-align:center;font-weight:800;font-size:15px}
-.ki svg{width:64px;height:64px;margin:0 auto 8px;display:block}
-.enq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.open{border-radius:36px;padding:clamp(26px,4vw,44px);position:relative;overflow:hidden;background:linear-gradient(140deg,#1f6fe0,#5a3fd1 60%,#e2338f);color:#fff;min-height:100%}
-.open h2{font-size:clamp(36px,4.6vw,58px);max-width:8em}
-.open p{opacity:.92;margin-top:12px;max-width:22em}
-.count{display:flex;gap:12px;margin:24px 0;flex-wrap:wrap}
-.count div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:14px 18px;min-width:96px}
-.count b{display:block;font:700 clamp(34px,4vw,48px)/1 Fredoka,sans-serif;white-space:nowrap}
-.count span{font-size:14px;font-weight:700;opacity:.9}
-.open .btn.main{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.open .tel{display:inline-block;margin-top:16px;font:600 22px Fredoka,sans-serif;text-decoration:none;position:relative;z-index:1}
-.open .peek{position:absolute;right:10px;bottom:-20px;height:280px;width:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 16px 14px rgba(0,0,0,.25))}
-form{border-radius:32px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-form h3{grid-column:1/-1;font-size:30px}
-form .full{grid-column:1/-1}
-label{display:grid;gap:6px;font-weight:800;font-size:14px}
-input,select,textarea{font:16px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(20,26,58,.18);background:#fff;color:var(--ink);min-height:48px;width:100%}
-textarea{min-height:90px;resize:vertical}
-.err{color:var(--red);font-size:14px;font-weight:700;min-height:1em}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.done{grid-column:1/-1;border-radius:20px;padding:18px;background:#eaf8ea;border:1px solid #bfe5bf}
-.done strong{font:600 20px Fredoka,sans-serif;display:block}
-.done .acts{margin-top:12px}
-.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px;align-items:stretch}
-.addr,.qr{border-radius:30px;padding:28px;display:flex;flex-direction:column;gap:14px}
-.addr h3{font-size:30px}
-.addr address{font-style:normal;font-size:17px;line-height:1.55;font-weight:600}
-.addr .acts{flex-direction:column;margin-top:auto}
-.map{position:relative;display:block;border-radius:30px;overflow:hidden;min-height:340px;background:#e9f6e4;text-decoration:none;border:1px solid rgba(20,26,58,.08)}
-.map>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
-.map .tag{position:absolute;left:50%;top:calc(58% + 16px);translate:-50% 0;padding:10px 16px;border-radius:18px;text-align:center;white-space:nowrap}
-.map .tag b{display:block;font:600 18px Fredoka,sans-serif}
-.map .tag span{font-size:14px;color:var(--soft);font-weight:600}
-.map .pin{position:absolute;left:50%;top:58%;width:64px;translate:-50% -100%;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 8px rgba(20,26,58,.25))}
-.map .om{position:absolute;right:14px;bottom:14px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px}
-.qr{align-items:center;text-align:center}
-.qr img{width:100%;max-width:200px;border-radius:16px;background:#fff;padding:10px;border:1px solid rgba(20,26,58,.08)}
-.qr p{font-size:15px;color:var(--soft)}
-footer{padding:48px max(5vw,16px) 36px;border-top:1px solid rgba(20,26,58,.08)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
-footer img{height:120px;width:auto;border-radius:18px}
-footer .fl{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:800;font-size:15px}
-footer .fl a{text-decoration:none}
-footer .ct{width:100%;font-size:15px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 24px}
-.tale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-radius:28px;padding:14px 22px 14px 14px;margin-bottom:20px;position:relative;z-index:2}
-.tale .nar{width:64px;height:64px;border-radius:50%;background:#eef3ff;overflow:hidden;display:grid;place-items:end center}
-.tale .nar img{height:60px;width:auto;transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
-.tale .nar img.bob{animation:bob .6s cubic-bezier(.3,1.7,.5,1)}
-.tale b{font:700 13px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.tale p{font:600 clamp(16px,1.6vw,19px)/1.35 Fredoka,sans-serif;color:var(--ink);margin:2px 0 0}
-.steps{display:flex;gap:8px;list-style:none;margin:0;padding:0}
-.steps button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px dashed #b9c0d6;background:#fff;color:#b9c0d6;font:700 22px Fredoka,sans-serif;cursor:pointer;transition:all .3s}
-.steps button.now{border-style:solid;border-color:var(--ink);color:var(--ink)}
-.steps button.won{border:0;background:var(--yellow);color:#fff;box-shadow:0 6px 12px -6px rgba(196,143,0,.9);animation:bob .6s cubic-bezier(.3,1.7,.5,1)}
-.kick{display:inline-block;font:800 12px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--ink);padding:5px 12px;border-radius:999px;margin-bottom:8px}
-.blk.won .kick{background:var(--green)}
-.blk.won .kick::after{content:" \2605 done"}
-.praise{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
-.praise.show{opacity:1;pointer-events:auto}
-.pcard{width:min(92%,380px);background:#fff;border-radius:30px;padding:22px 22px 20px;text-align:center;box-shadow:0 30px 60px -24px rgba(20,26,58,.45);scale:.6;transition:scale .5s cubic-bezier(.3,1.7,.5,1)}
-.praise.show .pcard{scale:1}
-.pcard img{height:120px;width:auto;margin:-4px auto 4px;display:block;animation:wave 1s ease-in-out 2}
-.pcard .stars{color:var(--yellow);font-size:30px;letter-spacing:4px;line-height:1}
-.pcard h4{font:700 28px/1.1 Fredoka,sans-serif;margin:8px 0 4px;color:var(--ink)}
-.pcard p{color:var(--soft);font-size:15.5px;margin:0 0 14px}
-.pcard .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.pcard .go{background:var(--ink);color:#fff;border-color:var(--ink)}
-.parent{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:20px;border-radius:30px;padding:22px 26px;color:#fff;background:linear-gradient(120deg,#1f6fe0,#7b4be0 55%,#e0262b);box-shadow:0 26px 50px -26px rgba(31,111,224,.7)}
-.parent[hidden]{display:none}
-.parent.pop{animation:rise .7s cubic-bezier(.3,1.5,.5,1)}
-.parent .medal{width:76px;height:76px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font:700 40px Fredoka,sans-serif;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
-.parent h3{color:#fff;font-size:clamp(22px,2.2vw,28px)}
-.parent p{color:rgba(255,255,255,.92);margin:6px 0 0;font-size:16px}
-.parent .btn{background:#fff;color:var(--ink);white-space:nowrap}
-@keyframes bob{0%{transform:scale(.6)}100%{transform:scale(1)}}
-@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
-@media (max-width:860px){.tale{grid-template-columns:auto minmax(0,1fr);position:relative;top:auto}.steps{grid-column:1/-1;justify-content:center}.parent{grid-template-columns:auto minmax(0,1fr)}.parent .btn{grid-column:1/-1;justify-self:start}}
-@media (max-width:520px){.tale{padding:10px 14px 10px 10px;gap:10px}.tale .nar{width:52px;height:52px}.tale .nar img{height:48px}.steps button{width:38px;height:38px;font-size:18px}.parent{padding:18px}.parent .medal{width:56px;height:56px;font-size:30px}}
-/* nav call icon */
-nav .callic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid rgba(20,26,58,.12);flex:none;margin-left:6px}
-nav .callic svg{width:20px;height:20px}
-nav .lang{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(20,26,58,.12);background:#fff;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;flex:none}
-/* floating dock (phones) */
-.dock{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:none;flex-direction:column;gap:10px;transition:opacity .3s,translate .3s}
-.dock a{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;box-shadow:0 12px 24px -10px rgba(20,26,58,.6)}
-.dock a svg{width:28px;height:28px}
-.dock .wa{background:#25d366}.dock .ph{background:var(--ink)}
-.dock.hide{opacity:0;translate:0 20px;pointer-events:none}
-/* trust */
-.trust{background:linear-gradient(180deg,#fff,#eefaf0 45%,#fff)}
-.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.tc{border-radius:28px;padding:26px 22px;text-align:center}
-.tc .ico{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;display:grid;place-items:center;background:var(--c);box-shadow:0 14px 24px -14px var(--c);rotate:-4deg;transition:rotate .4s cubic-bezier(.3,1.7,.5,1)}
-.tc:hover .ico{rotate:4deg}
-.tc .ico svg{width:46px;height:46px}
-.tc h3{font-size:21px}
-.tc p{color:var(--soft);font-size:15.5px;margin-top:6px}
-/* admission steps */
-.adm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s;position:relative}
-.as{border-radius:28px;padding:26px 24px;position:relative}
-.as .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 26px Fredoka,sans-serif;color:#fff;background:var(--c);margin-bottom:14px;box-shadow:0 10px 18px -10px var(--c)}
-.as h3{font-size:22px}
-.as p{color:var(--soft);font-size:15.5px;margin-top:6px}
-.as:not(:last-child)::after{content:"";position:absolute;right:-14px;top:50px;width:12px;height:12px;border-top:3px solid #b9c0d6;border-right:3px solid #b9c0d6;rotate:45deg;z-index:2}
-.faq{margin-top:clamp(40px,6vw,64px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:28px;align-items:start}
-.faq details{border-radius:22px;margin-bottom:10px;padding:0 20px;background:#fff;border:1px solid rgba(20,26,58,.08);box-shadow:0 10px 24px -20px rgba(20,26,58,.5)}
-.faq summary{cursor:pointer;list-style:none;font:600 18px Fredoka,sans-serif;padding:18px 34px 18px 0;position:relative}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:0;top:50%;translate:0 -50%;font-size:26px;color:var(--blue);transition:rotate .3s}
-.faq details[open] summary::after{rotate:45deg}
-.faq details p{color:var(--soft);padding:0 0 18px;margin:0}
-@media (max-width:1080px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.faq{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.dock{display:flex}.adm{grid-template-columns:minmax(0,1fr)}.as:not(:last-child)::after{right:auto;left:48px;top:auto;bottom:-14px;rotate:135deg}nav .lang{min-height:36px;padding:0 10px}}
-@media (max-width:420px){.tgrid{grid-template-columns:minmax(0,1fr)}nav{gap:8px;padding-left:12px}nav .btn{padding:0 14px;font-size:14px}nav .callic{width:40px;height:40px;margin-left:0}}
-@media (max-width:359px){nav .callic{display:none}}
-:lang(ta) body,:lang(ta) body *:not(svg):not(svg *){font-family:'Baloo Thambi 2',Nunito,sans-serif!important}
-:lang(ta) nav .links a{font-size:14px;padding:10px 8px;white-space:nowrap}
-@media (max-width:1400px){:lang(ta) nav .links{display:none}:lang(ta) nav .lang{margin-left:auto}}
-:lang(ta) .tl time{white-space:normal;min-width:0;max-width:5.2em;font-size:clamp(20px,2.2vw,28px);line-height:1.15}
-:lang(ta) .sec-head h2,:lang(ta) .h2,:lang(ta) .open h2{font-size:clamp(28px,4vw,48px);overflow-wrap:break-word}
-:lang(ta) .open h2{font-size:clamp(26px,4vw,48px)}
-:lang(ta) h1{font-size:clamp(38px,5.4vw,72px)}
-:lang(ta) .chap h2,:lang(ta) .sec-head h2,:lang(ta) .h2{line-height:1.2}
-.learn{background:linear-gradient(180deg,#fff,#f2f6ff 45%,#fff)}
-.lgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.blk{border-radius:32px;padding:clamp(20px,3vw,32px);position:relative;overflow:hidden}
-.blk h3{font-size:clamp(24px,2.4vw,32px)}
-.blk .how{color:var(--soft);font-size:15.5px;margin-top:6px}
-.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.seg button,.tbtn{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(20,26,58,.14);background:#fff;color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.status{min-height:1.6em;margin-top:12px;font-weight:800;color:var(--ink)}
-.zip{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:center}
-.bagwrap{position:relative;height:450px;user-select:none;-webkit-user-select:none;--p:0;--q:0}
-.front{position:absolute;left:5%;right:5%;bottom:10px;height:230px;border-radius:30px 30px 56px 56px;background:linear-gradient(170deg,#4a93ff,#1f6fe0 55%,#164fae);box-shadow:inset 0 -14px 0 rgba(0,0,0,.12),0 26px 30px -18px rgba(20,26,58,.5);z-index:2}
-.front::before{content:"";position:absolute;inset:16px;border:3px dashed rgba(255,255,255,.45);border-radius:20px 20px 44px 44px}
-.pocket{position:absolute;left:24%;right:24%;bottom:26px;height:96px;border-radius:18px 18px 32px 32px;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.1)}
-.pocket img{height:54px;width:auto;max-width:86%}
-.track{position:absolute;left:5%;right:5%;bottom:226px;height:28px;z-index:3}
-.teeth{position:absolute;left:0;right:0;top:9px;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#f2b200 0 6px,#c48f00 6px 7px,transparent 7px 10px)}
-.gap{position:absolute;left:0;top:50%;width:calc(var(--p)*100%);height:calc(8px + var(--p)*34px);translate:0 -50%;background:#0d1230;border-block:5px solid #f2b200;border-radius:0 999px 999px 0;box-shadow:inset 0 8px 12px rgba(0,0,0,.6)}
-.pull{position:absolute;top:50%;left:calc(var(--p)*100%);translate:-50% -50%;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff6c4,#f2b200 58%,#b98500);box-shadow:0 8px 14px rgba(20,26,58,.35);cursor:grab;touch-action:none;display:grid;place-items:center;z-index:4}
-.pull::after{content:"";width:12px;height:26px;border-radius:6px;border:3px solid rgba(20,26,58,.65)}
-.pull:active{cursor:grabbing}
-.pull.hint{animation:nudge 1.8s ease-in-out infinite}
-.pull:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
-.rise{position:absolute;left:5%;right:5%;bottom:240px;height:210px;overflow:hidden;z-index:1;pointer-events:none}
-.rise img{position:absolute;left:30%;bottom:0;height:200px;width:auto;max-width:none;translate:-50% calc((1 - var(--q))*105%);filter:drop-shadow(0 10px 10px rgba(20,26,58,.25))}
-.rise img.wave{animation:wave 1s ease-in-out 2}
-.zbub{position:absolute;right:2%;top:0;width:min(52%,280px);padding:16px 18px;border-radius:26px 26px 26px 8px;text-align:center;opacity:0;scale:.6;transform-origin:0 100%;transition:opacity .25s,scale .45s cubic-bezier(.3,1.7,.5,1);z-index:5}
-.zbub.show{opacity:1;scale:1}
-.zbig{display:block;font:700 76px/1 Fredoka,sans-serif}
-.zbig small{font-size:.6em;margin-left:6px;opacity:.75}
-.zvis{display:grid;place-items:center;min-height:90px}
-.zvis svg{width:96px;height:96px}
-.dotsrow{display:flex;gap:6px;justify-content:center;margin-top:6px}
-.dotsrow i{width:16px;height:16px;border-radius:50%}
-.zcap{display:block;font:600 19px Fredoka,sans-serif;margin-top:8px}
-.trace svg,.house svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
-.trace .guide{fill:none;stroke:#b9c0d6;stroke-width:6;stroke-dasharray:1 12;stroke-linecap:round}
-.trace .ink{fill:rgba(242,178,0,0);stroke:#f2b200;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;transition:fill .6s}
-.trace .ink.done{fill:rgba(242,178,0,.35)}
-.trace .start{fill:#2a9d2a;animation:ping2 1.4s infinite}
-.board{background:#fff;border-radius:24px;margin-top:14px;border:1px solid rgba(20,26,58,.08)}
-.house .rg{stroke:#141a3a;stroke-width:2.5;fill:#fff;cursor:pointer;transition:fill .35s;transform-box:fill-box;transform-origin:center}
-.house text{font:700 18px Fredoka,sans-serif;fill:#141a3a;pointer-events:none;text-anchor:middle;dominant-baseline:central}
-.house text.off{opacity:0;transition:opacity .3s}
-.pal{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.pal button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 8px;border-radius:999px;border:2px solid transparent;background:#fff;font:800 16px Nunito,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 4px 10px -6px rgba(20,26,58,.4)}
-.pal button svg{width:30px;height:30px}
-.pal button[aria-pressed=true]{border-color:var(--ink);transform:translateY(-3px)}
-.conf{position:absolute;width:10px;height:16px;border-radius:3px;pointer-events:none;z-index:9}
-@keyframes nudge{0%,100%{translate:-50% -50%}50%{translate:-20% -50%}}
-@keyframes wave{0%,100%{rotate:0deg}30%{rotate:-8deg}70%{rotate:8deg}}
-@keyframes ping2{0%,100%{r:9}50%{r:13}}
-@media (max-width:860px){.zip{grid-template-columns:minmax(0,1fr)}.lgrid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){.bagwrap{height:400px}.front{height:200px}.track{bottom:196px}.rise{bottom:210px;height:190px}.rise img{height:175px;left:26%}.zbub{width:56%;padding:12px}.zbig{font-size:56px}.zcap{font-size:16px}.pocket{height:80px}}
-#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes jump{0%{transform:none}15%{transform:translateY(6px) scale(1.06,.92)}45%{transform:translateY(-50px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}
-@keyframes pop{0%{opacity:0;transform:translateY(40px) scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(42,157,42,.6)}80%,100%{box-shadow:0 0 0 10px rgba(42,157,42,0)}}
-@supports (animation-timeline:view()){
-.rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
-@keyframes rv{from{opacity:0;transform:translateY(50px) scale(.97)}to{opacity:1;transform:none}}
-}
-@media (max-width:1080px){
-nav .links{display:none}
-nav .lang{margin-left:auto}
-.pgrid,.offer{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kit,.enq,.day,.sec-head{grid-template-columns:minmax(0,1fr)}
-.find{grid-template-columns:minmax(0,1fr)}
-.map{grid-column:1/-1;grid-row:1}
-}
-@media (max-width:760px){
-.hero{grid-template-columns:minmax(0,1fr);padding-top:92px;min-height:auto;gap:0}
-.hero .copy{padding:22px 4px}
-.stagecrew img{width:min(100%,420px)}
-.stagecrew .bub{font-size:15px}
-.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:76px 16px 18px;gap:12px}
-.st-art{height:auto;align-self:stretch}
-.st-copy{grid-row:2}
-.chap{padding:18px 20px}
-.chap h2{font-size:27px}
-.chap p{font-size:15.5px;margin-top:8px}
-.chips{margin-top:10px}
-.chips b{font-size:13px;padding:4px 10px}
-.panel{border-radius:30px}
-.panel .hi{font-size:16px;max-width:62%}
-.dots{top:84px;right:14px;translate:none;grid-auto-flow:column}
-.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-form{grid-template-columns:minmax(0,1fr)}
-
-}
-@media (max-width:520px){
-.pgrid,.offer,.find,.acts2{grid-template-columns:minmax(0,1fr)}
-.map{grid-row:auto;min-height:280px}
-nav .logo{height:32px}
-.open .peek{height:190px;bottom:-16px;right:0}
-}
-@media (prefers-reduced-motion:reduce){
-*,*::before,*::after{animation:none!important;transition:none!important}
-.hero h1 svg path{stroke-dashoffset:0}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="home/css/base.css">
+<link rel="stylesheet" href="home/css/nav.css">
+<link rel="stylesheet" href="home/css/hero.css">
+<link rel="stylesheet" href="home/css/programs.css">
+<link rel="stylesheet" href="home/css/day.css">
+<link rel="stylesheet" href="home/css/doodle.css">
+<link rel="stylesheet" href="home/css/trust.css">
+<link rel="stylesheet" href="home/css/kit.css">
+<link rel="stylesheet" href="home/css/admission.css">
+<link rel="stylesheet" href="home/css/faq.css">
+<link rel="stylesheet" href="home/css/enquire.css">
+<link rel="stylesheet" href="home/css/footer.css">
+<link rel="stylesheet" href="home/css/responsive.css">
+<noscript><style>.rv,.hero h1 .w{opacity:1!important;transform:none!important}</style></noscript>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="home/js/core/dom.js">
+<link rel="modulepreload" href="home/js/core/haptics.js">
+<link rel="modulepreload" href="home/js/core/config.js">
+<link rel="modulepreload" href="home/js/core/i18n.js">
+<script type="module" src="home/js/main.js"></script>
+<script type="module" src="home/js/scene/crayon-town.js"></script>
 </head>
 <body>
-<nav class="glass" aria-label="Main">
-  <a href="#top" aria-label="MR.Littles Playschool home"><img class="logo" src="site/logo.webp" alt="MR.Littles Playschool" width="760" height="244"></a>
-  <div class="links"><a href="#learn">Play and learn</a><a href="#programs">Programs</a><a href="#daycare">Daycare</a><a href="#trust">Why us</a><a href="#admission">Admission</a><a href="#find">Find us</a></div>
-  <button type="button" class="lang" id="lang" lang="ta" aria-label="தமிழில் படிக்க / Read in Tamil">தமிழ்</button>
-  <a class="callic" href="tel:+919360825032" aria-label="Call +91 93608 25032"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#141a3a" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a>
-  <a class="btn main mag nw" href="#enquire" data-ta="விசாரிக்க">Enquire now</a>
-</nav>
-<div class="dock hide" id="dock"><a class="wa" href="https://wa.me/919360825032" target="_blank" rel="noopener" aria-label="WhatsApp us"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg></a><a class="ph" href="tel:+919360825032" aria-label="Call us"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a></div>
 
-<header class="hero" id="top">
-  <div class="blobs"><i style="width:44vw;height:44vw;left:-12vw;top:-10vw;background:var(--yellow)"></i><i style="width:40vw;height:40vw;right:-10vw;top:0;background:var(--blue)"></i><i style="width:36vw;height:36vw;left:34vw;bottom:-22vw;background:var(--red)"></i><i style="width:30vw;height:30vw;right:6vw;bottom:-14vw;background:var(--green)"></i></div>
-  <div class="copy glass">
-    <span class="badge"><i></i><span class="bl">Admissions open for Jan–Apr 2027 · Classes from 6 Jan</span><span class="bs">Admissions open for Jan–Apr 2027</span></span>
-    <h1 id="h1">Where every morning is <span class="scr">magic<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C 50 2, 90 18, 130 8 S 180 6, 196 12"/></svg></span></h1>
-    <p>MR.Littles is a brand-new playschool and daycare in Avadi, Chennai. Play-based, Montessori-inspired learning for little ones from 1.5 to 6 years.</p>
-    <div class="acts"><a class="btn main mag" href="#enquire">Enquire now</a><a class="btn ghost glass mag nw" href="tel:+919360825032">Call +91 93608 25032</a></div>
-    <div class="facts"><span style="--c:var(--blue)">Little Explorer</span><span style="--c:var(--red)">Little Junior</span><span style="--c:var(--green)">Little Senior</span><span class="y" style="--c:var(--yellow)">Daycare</span></div>
+<!-- NAV -->
+<header class="nav" id="nav"><div class="wrap bar">
+  <a class="brand" href="#top" aria-label="MR.Littles Playschool and Daycare, home">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="15" fill="#fff6d6"/><g transform="rotate(-24 24 24)"><rect x="17" y="15" width="14" height="27" rx="4" fill="#1f6fe0"/><path d="M17 16 L24 4 L31 16Z" fill="#1f6fe0"/><path d="M17 19 h14 M17 37 h14" stroke="#0d3f8f" stroke-width="2.4"/><circle cx="21.5" cy="25" r="2.2" fill="#fff"/><circle cx="26.5" cy="25" r="2.2" fill="#fff"/><circle cx="21.8" cy="25.3" r="1" fill="#141a3a"/><circle cx="26.8" cy="25.3" r="1" fill="#141a3a"/><path d="M21 29.5 q3 2.6 6 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>
+    <span class="wm"><span class="wm-top"><b style="--c:#1f6fe0">M</b><b style="--c:#e0262b">R</b><b class="dt" style="--c:#f2b200">.</b><b style="--c:#2a9d2a">L</b><b style="--c:#f2b200">i</b><b style="--c:#1f6fe0">t</b><b style="--c:#e0262b">t</b><b style="--c:#2a9d2a">l</b><b style="--c:#e2338f">e</b><b style="--c:#1f6fe0">s</b></span><span class="wm-sub">Playschool &amp; Daycare</span></span>
+  </a>
+  <ul id="navlinks">
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#day">A day here</a></li>
+    <li><a href="#doodle">Play</a></li>
+    <li><a href="#trust">Why us</a></li>
+    <li><a href="#faq">Ask us</a></li>
+  </ul>
+  <div class="seg" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="ta">தமிழ்</button></div>
+  <a class="btn red nav-cta" href="#enquire">Book a visit</a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span><i></i><i></i><i></i></span></button>
+</div></header>
+<div class="sheet" id="sheet">
+  <a class="big" href="#programs" style="--c:var(--blue)">Programs</a>
+  <a class="big" href="#day" style="--c:var(--red)">A day here</a>
+  <a class="big" href="#doodle" style="--c:var(--green)">Play</a>
+  <a class="big" href="#trust" style="--c:var(--yellow)">Why us</a>
+  <a class="big" href="#faq" style="--c:var(--pink)">Ask us</a>
+  <div class="seg" role="group" aria-label="Language" style="display:flex;align-self:flex-start;margin:6px 0 0"><button type="button" aria-pressed="true">English</button><button type="button" aria-pressed="false" lang="ta">தமிழ்</button></div>
+  <div class="row2"><a class="btn ghost" href="tel:+919360825032">Call us</a><a class="btn red" href="#enquire">Book a visit</a></div>
+</div>
+<div class="dock dock-b" id="dockB" aria-label="Quick actions">
+  <div class="fan">
+    <a href="https://wa.me/919360825032" style="--c:#25a244"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span><em>WhatsApp us</em></a>
+    <a href="tel:+919360825032" style="--c:#1f6fe0"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><em>Call the school</em></a>
   </div>
-  <div class="stagecrew"><div class="float" id="crewf"><img id="crewimg" src="site/crew.webp" alt="The MR.Littles crayon crew: blue, red, green and yellow crayons" width="1184" height="1100"></div><span class="bub glass" id="bub">Hello! We're the MR.Littles crew!</span></div>
-</header>
-
-<div class="marq" aria-hidden="true"><div class="row" id="marq"></div></div>
-
-<section class="story" id="story" aria-label="Meet our programs">
-  <div class="stage" id="stage">
-    <div class="tint"></div>
-    <svg class="scrib" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path id="scrib"/></svg>
-    <div class="st-copy" id="chaps"></div>
-    <div class="st-art" id="arts"></div>
-    <div class="dots" id="dots"></div>
+  <div class="pill">
+    <button class="plus" type="button" aria-label="More ways to reach us" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <a class="go" href="#enquire">Book a visit <i>→</i></a>
+    <span class="bar"><b></b></span>
   </div>
-</section>
-
-<section class="band learn" id="learn">
+</div>
+<!-- HERO: 3D crayon town -->
+<section class="hero" id="top">
+  <div class="scene" id="scene" aria-label="Four 3D crayon friends standing in Crayon Town. Tap a crayon to make it jump.">
+    <img class="fallback" src="site/crew.webp" alt="The MR.Littles crayon crew">
+  </div>
+  <div class="bubble" id="bubble"></div>
   <div class="wrap">
-    <div class="sec-head rv"><h2>A little crayon story, played by your child</h2><p>Three short chapters, just like a morning in our class. Your child opens, traces and colours, and gets a cheer for every win. Works with a mouse or a finger.</p></div>
-    <div class="tale glass" id="tale"><div class="nar"><img id="tnar" src="site/benny.webp" alt="" width="548" height="1100"></div><div><b id="tchap">Chapter 1 of 3</b><p id="ttext" aria-live="polite"></p></div><ol class="steps" aria-label="Story stars"><li><button type="button" data-c="0" aria-label="Chapter 1">1</button></li><li><button type="button" data-c="1" aria-label="Chapter 2">2</button></li><li><button type="button" data-c="2" aria-label="Chapter 3">3</button></li></ol></div>
-    <div class="lgrid">
-      <div class="blk glass zip">
-        <div class="bagwrap" id="bag">
-          <div class="rise"><img id="zimg" src="site/benny.webp" alt="" width="548" height="1100"></div>
-          <div class="zbub glass" id="zbub" aria-live="polite"><div class="zvis" id="zvis"></div><span class="zcap" id="zcap"></span></div>
-          <div class="front"><div class="pocket"><img src="site/logo.webp" alt="" width="760" height="244"></div></div>
-          <div class="track" id="track"><div class="teeth"></div><div class="gap"></div><button class="pull hint" id="pull" role="slider" aria-label="Zip pull: drag right to open the crayon case" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></button></div>
-        </div>
-        <div>
-          <span class="kick">Chapter 1</span><h3>Unzip the crayon case</h3>
-          <p class="how">Drag the yellow zip pull to the right. A crayon friend pops out with a little lesson. Zip it closed and open it again for the next one.</p>
-          <div class="seg" id="zset"><button type="button" data-s="letters" aria-pressed="true">Letters</button><button type="button" data-s="numbers" aria-pressed="false">Numbers</button><button type="button" data-s="shapes" aria-pressed="false">Shapes</button><button type="button" data-s="colours" aria-pressed="false">Colours</button></div>
-          <div class="seg"><button type="button" class="tbtn" id="zauto">Open it for me</button></div>
-        </div>
-      </div>
-      <div class="blk glass trace">
-        <span class="kick">Chapter 2</span><h3>Trace with me</h3>
-        <p class="how">Start at the green dot and follow the dotted line with your finger or mouse.</p>
-        <div class="seg" id="tset"><button type="button" data-t="star" aria-pressed="true">Star</button><button type="button" data-t="heart" aria-pressed="false">Heart</button><button type="button" data-t="A" aria-pressed="false">Letter A</button><button type="button" class="tbtn" id="treset">Try again</button></div>
-        <div class="board"><svg id="tsvg" viewBox="0 0 300 300" aria-label="Tracing board"><path class="guide" id="tguide"/><path class="ink" id="tink"/><circle class="start" id="tstart" r="10"/><g id="tpen"><g transform="rotate(35)"><path d="M0 0 L-9 -18 L9 -18Z" fill="#c48f00"/><rect x="-9" y="-80" width="18" height="62" rx="4" fill="#f2b200"/><rect x="-9" y="-42" width="18" height="6" fill="#141a3a" opacity=".55"/><rect x="-9" y="-64" width="18" height="6" fill="#141a3a" opacity=".55"/></g></g></svg></div>
-        <p class="status" id="tstat" aria-live="polite">Ready when you are!</p>
-      </div>
-      <div class="blk glass house">
-        <span class="kick">Chapter 3</span><h3>Colour by numbers</h3>
-        <p class="how">Pick a crayon, then tap every part with the same number.</p>
-        <div class="pal" id="hpal"></div>
-        <div class="board"><svg id="hsvg" viewBox="0 0 320 260" aria-label="House to colour"></svg></div>
-        <p class="status" id="hstat" aria-live="polite">Pick crayon number 1 to start.</p>
+    <div class="hero-copy">
+      <span class="tag"><b>NEW</b>Playschool and daycare in Avadi, Chennai</span>
+      <h1 id="h1"><span class="w">Where</span> <span class="w">every</span> <span class="w">morning</span> <span class="w">is</span> <span class="w magic"><span>m</span><span>a</span><span>g</span><span>i</span><span>c</span><svg class="scribble" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M4 18 C50 4 90 28 140 14 S230 6 296 16" stroke="#f2b200" stroke-width="10" fill="none" stroke-linecap="round"/></svg></span></h1>
+      <p class="lede">Play-based, Montessori-inspired learning for little ones from 1.5 to 6 years. Admissions are open for Jan–Apr 2027. Classes start 6 January.</p>
+      <div class="ctas">
+        <a class="btn red" href="#enquire">Book a visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#programs">Find my child's crayon</a>
       </div>
     </div>
-    <div class="parent" id="parent" hidden><div class="medal" aria-hidden="true">&#9733;</div><div><h3 id="ph">Your little one just earned a star!</h3><p id="pp">This is how we teach at MR.Littles. Every small win gets a big cheer, so children feel proud, try again happily and grow to love learning.</p></div><a class="btn main mag" href="#enquire">Enquire now</a></div>
+  </div>
+  <div class="hint"><i></i>Tap a crayon to say hello</div>
+</section>
+
+<div class="lines" id="lines" aria-hidden="true"><svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+  <path d="M-20 40 C200 10 360 80 600 46 S1040 10 1460 52" stroke="#8fb8ff"/>
+  <path d="M-20 58 C240 30 420 96 680 62 S1100 28 1460 70" stroke="#ff9f9f"/>
+  <path d="M-20 76 C180 52 470 110 760 78 S1160 46 1460 88" stroke="#9ddc90"/>
+  <path d="M-20 94 C260 70 520 124 820 94 S1200 66 1460 106" stroke="#ffd666"/>
+</svg></div>
+
+<!-- PROGRAMS: grow with us (scroll story) -->
+<section class="grow pinned" id="programs">
+  <div class="pin">
+    <div class="wrap">
+      <div class="g-copy">
+        <span class="kicker" style="--c:var(--blue)"><i></i>Programs</span>
+        <h2 class="h2">Grow with us,<br><em style="--c:var(--gc)">one crayon at a time</em></h2>
+        <div class="g-age"><b id="gAge">1½</b><span id="gUnit">years old</span></div>
+        <div class="g-card fade" id="gCard">
+          <span class="age" id="gRange">1.5 to 2.5 years</span>
+          <h3 id="gName">Little Explorer</h3>
+          <div class="hl" id="gHl">First steps into school life</div>
+          <p id="gTxt">A warm, gentle start. Sensory play, rhymes and lots of care help little ones feel safe and settled in a new place.</p>
+          <div class="chips" id="gChips"></div>
+        </div>
+        <div class="g-steps" id="gSteps">
+          <button type="button" style="--c:var(--blue)">Little Explorer<i></i></button>
+          <button type="button" style="--c:var(--red)">Little Junior<i></i></button>
+          <button type="button" style="--c:var(--green)">Little Senior<i></i></button>
+          <button type="button" style="--c:var(--yellow)">Daycare<i></i></button>
+        </div>
+      </div>
+      <div class="g-stage">
+        <div class="g-blob"></div>
+        <div class="ruler"><div class="fill" id="gFill"></div><div class="ticks"><span style="bottom:2%">1½</span><span style="bottom:24%">2½</span><span style="bottom:57%">4</span><span style="bottom:88%">6</span></div></div>
+        <img class="g-kid" id="gKid" src="site/benny.webp" alt="Mr. Benny, the blue crayon">
+        <div class="g-tag" id="gTag">Hi! I'm Mr. Benny</div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="band" id="programs">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>A crayon for every age</h2><p>Each program has its own colour and its own crayon friend, so children always know which class is theirs.</p></div>
-    <div class="pgrid" id="pgrid"></div>
+<!-- A DAY: pinned sky -->
+<section class="day pinned" id="day">
+  <div class="pin">
+    <svg class="arc" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M60 520 Q500 -80 940 520" stroke="rgba(20,26,58,.12)" stroke-width="3" stroke-dasharray="4 12" fill="none" stroke-linecap="round"/></svg>
+    <div class="sun" id="sun"><i></i><i></i></div>
+    <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 140 Q240 40 480 130 T960 120 T1440 110 V300 H0Z" fill="#cdeac2"/>
+      <path d="M0 200 Q300 120 620 190 T1200 180 T1440 170 V300 H0Z" fill="#b5dfa6"/>
+      <g transform="translate(1040 92)"><rect x="0" y="40" width="150" height="92" rx="10" fill="#fff"/><path d="M-12 46 L75 -10 L162 46Z" fill="#e0262b"/><rect x="62" y="84" width="28" height="48" rx="6" fill="#1f6fe0"/><rect x="16" y="66" width="30" height="24" rx="5" fill="#ffeeb8"/><rect x="106" y="66" width="30" height="24" rx="5" fill="#ffeeb8"/></g>
+    </svg>
+    <div class="wrap">
+      <div class="day-copy">
+        <span class="kicker" style="--c:var(--yellow)"><i></i>A day at MR.Littles</span>
+        <div class="clock" id="clock">9:00<small id="ampm">am</small></div>
+        <div class="moment fade" id="moment"><h3>Playschool begins</h3><p>Welcome circle, rhymes and the day's play-based learning.</p></div>
+        <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="split">
+      <div id="sp1" class="on"><b>Playschool</b><span>9:00 am to 12:30 pm</span></div>
+      <div id="sp2"><b>Daycare</b><span>12:30 pm to 5:00 pm · Mon to Fri</span></div>
+    </div>
   </div>
 </section>
 
-<section class="band" id="daycare" style="background:linear-gradient(180deg,#fff,#fff8de 40%,#fff)">
-  <div class="wrap day">
+<!-- DOODLE WALL -->
+<section class="doodle sec" id="doodle"><div class="wrap doodle-grid">
+  <div class="rv">
+    <span class="kicker" style="--c:var(--pink)"><i></i>Play and learn</span>
+    <h2 class="h2">Hand your child<br>a <em style="--c:var(--red)">crayon</em></h2>
+    <p class="lede">This is how mornings feel here. Pick a crayon and draw with a finger or a mouse. Every small win gets a big cheer.</p>
+    <div class="prompts" id="prompts">
+      <button data-p="sun">Draw a sun</button><button data-p="A">Trace the letter A</button><button data-p="house">Draw our school</button><button data-p="free">Free play</button>
+    </div>
+    <a class="btn yellow" href="#enquire">See it in a real class</a>
+  </div>
+  <div class="board rv">
+    <canvas id="pad" width="1200" height="900" aria-label="Drawing board"></canvas>
+    <div class="ghost" id="ghost">Start drawing here</div>
+    <div class="cheer" id="cheer">Super job! ★</div>
+    <div class="tools">
+      <button class="tool on" style="--c:#1f6fe0" data-c="#1f6fe0" aria-label="Blue crayon"></button>
+      <button class="tool" style="--c:#e0262b" data-c="#e0262b" aria-label="Red crayon"></button>
+      <button class="tool" style="--c:#2a9d2a" data-c="#2a9d2a" aria-label="Green crayon"></button>
+      <button class="tool" style="--c:#f2b200" data-c="#f2b200" aria-label="Yellow crayon"></button>
+      <button class="tool" style="--c:#e2338f" data-c="#e2338f" aria-label="Pink crayon"></button>
+      <span class="sp"></span>
+      <button class="tiny" id="clear">Clear</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- TRUST BENTO -->
+<section class="sec" id="trust"><div class="wrap">
+  <div class="rv center">
+    <span class="kicker" style="--c:var(--green)"><i></i>Why parents trust us</span>
+    <h2 class="h2">Safe hands,<br><em style="--c:var(--green)">happy hearts</em></h2>
+    <p class="lede">Your child's safety and happiness come first, every single day.</p>
+  </div>
+  <div class="bento">
+    <div class="cell c-cctv rv">
+      <div class="blob-ic" style="--c:var(--green)"><svg viewBox="0 0 48 48"><rect x="6" y="14" width="26" height="18" rx="5" fill="#fff"/><circle cx="19" cy="23" r="4" fill="#2a9d2a"/><path d="M32 19l10-5v18l-10-5z" fill="#fff"/></svg></div>
+      <h3>CCTV-monitored</h3><p>Cameras watch over our classrooms and play areas throughout the day.</p>
+      <svg class="cam" viewBox="0 0 300 260" aria-hidden="true">
+        <rect x="30" y="40" width="240" height="180" rx="34" fill="#fff"/><rect x="48" y="58" width="204" height="144" rx="22" fill="#d6f1cd"/>
+        <circle cx="100" cy="150" r="26" fill="#2a9d2a" opacity=".85"/><rect x="140" y="110" width="80" height="62" rx="14" fill="#ffeeb8"/><path d="M60 202 Q150 150 240 202Z" fill="#b5dfa6"/>
+        <circle cx="230" cy="76" r="7" fill="#e0262b"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+        <text x="196" y="81" font-family="Fredoka" font-weight="700" font-size="13" fill="#141a3a">LIVE</text>
+      </svg>
+    </div>
+    <div class="cell c-teach rv">
+      <div class="blob-ic" style="--c:var(--blue)"><svg viewBox="0 0 48 48"><path d="M4 18 24 9l20 9-20 9z" fill="#fff"/><path d="M12 22v9c0 3 6 6 12 6s12-3 12-6v-9l-12 5z" fill="#fff" opacity=".8"/></svg></div>
+      <h3>Trained teachers</h3><p>Caring teachers trained in early childhood education.</p>
+    </div>
+    <div class="cell c-room rv">
+      <div class="blob-ic" style="--c:var(--red)"><svg viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="22" width="26" height="18" rx="2" fill="#fff"/><rect x="20" y="29" width="8" height="11" fill="#e0262b"/></svg></div>
+      <h3>Bright classrooms</h3><p>Purpose-built and childproofed for little learners.</p>
+    </div>
+    <div class="cell c-small rv">
+      <div class="n">1:1</div>
+      <h3>Small batches</h3><p>Every child gets attention.</p>
+    </div>
+    <div class="cell c-wide rv">
+      <div class="mini"><b>Play-based</b><span>Joy, curiosity and hands-on exploration.</span></div>
+      <div class="mini"><b>Montessori-inspired</b><span>Focus, order and independence.</span></div>
+      <div class="mini"><b>Parents connected</b><span>Daily photos, attendance and updates.</span></div>
+      <div class="mini"><b>Child-sized washrooms</b><span>Clean, and built for independence.</span></div>
+      <div class="mini"><b>Art, music, stories</b><span>Craft, dance, drama and story time.</span></div>
+      <div class="mini"><b>Play area</b><span>Safe space for busy little bodies.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ADMISSION KIT -->
+<section class="kit sec" id="kit"><div class="wrap kit-grid">
+  <div class="rv">
+    <span class="kicker" style="--c:var(--blue)"><i></i>Admission kit</span>
+    <h2 class="h2">Ready for the<br><em>very first day</em></h2>
+    <p class="lede">Every new MR.Littles child gets a kit with everything for day one. Tap the bag to open it.</p>
+  </div>
+  <div class="bagzone">
+    <div class="item i1"><svg viewBox="0 0 64 64"><path d="M20 8 8 14l4 9 5-2v23h30V21l5 2 4-9-12-6c-1 4-5 6-9 6s-8-2-9-6z" fill="#1f6fe0"/></svg>3 sets of uniforms</div>
+    <div class="item i2"><svg viewBox="0 0 64 64"><rect x="14" y="16" width="36" height="42" rx="12" fill="#f2b200"/><path d="M24 16v-4a8 8 0 0 1 16 0v4" stroke="#141a3a" stroke-width="4" fill="none"/><rect x="20" y="34" width="24" height="14" rx="4" fill="#e0262b"/></svg>School bag</div>
+    <div class="item i3"><svg viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="46" rx="7" fill="#fff" stroke="#141a3a" stroke-width="3"/><circle cx="32" cy="30" r="7" fill="#e2338f"/><rect x="21" y="43" width="22" height="4" rx="2" fill="#141a3a"/></svg>ID card</div>
+    <div class="item i4"><svg viewBox="0 0 64 64"><rect x="8" y="30" width="48" height="26" rx="5" fill="#2a9d2a"/><rect x="14" y="10" width="7" height="26" rx="2" fill="#1f6fe0"/><rect x="25" y="6" width="7" height="30" rx="2" fill="#e0262b"/><rect x="36" y="12" width="7" height="24" rx="2" fill="#f2b200"/></svg>Learning materials</div>
+    <svg class="bag" id="bag" viewBox="0 0 260 300" role="button" tabindex="0" aria-label="Open the admission kit bag">
+      <path d="M90 60 Q90 20 130 20 Q170 20 170 60" stroke="#141a3a" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <rect x="30" y="56" width="200" height="230" rx="56" fill="#e0262b"/>
+      <rect x="30" y="56" width="200" height="230" rx="56" fill="url(#shine)"/>
+      <rect x="62" y="170" width="136" height="88" rx="26" fill="#ff6d6f"/>
+      <circle cx="130" cy="214" r="12" fill="#ffeeb8"/>
+      <g class="flap"><path d="M30 120 Q30 56 100 56 H160 Q230 56 230 120 Q130 156 30 120Z" fill="#c41d22"/><circle cx="130" cy="128" r="11" fill="#f2b200"/></g>
+      <defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    </svg>
+    <div class="tap">Tap the bag</div>
+  </div>
+</div></section>
+
+<!-- ADMISSION: walk to school (scroll scene) -->
+<section class="walk pinned" id="admission">
+  <div class="pin">
+    <div class="wrap">
+      <span class="kicker" style="--c:var(--red)"><i></i>Admission</span>
+      <h2 class="h2">Three hops to <em style="--c:var(--red)">join the crew</em></h2>
+      <div class="w-card fade" id="wCard"><div class="w-num" id="wNum">1</div><div><h3 id="wH">Enquire</h3><p id="wP">Fill the short form, call us or message us on WhatsApp.</p></div></div>
+    </div>
+    <div class="ground"></div>
+    <div class="road"></div>
+    <div class="trail"></div>
+    <div class="wstop" style="left:18%;--c:var(--blue)"><div class="house"><svg viewBox="0 0 48 48"><path d="M8 10h32v22H20l-8 7v-7H8z" fill="#1f6fe0"/><circle cx="17" cy="21" r="2.6" fill="#fff"/><circle cx="24" cy="21" r="2.6" fill="#fff"/><circle cx="31" cy="21" r="2.6" fill="#fff"/></svg></div><b>Enquire</b></div>
+    <div class="wstop" style="left:50%;--c:var(--red)"><div class="house"><svg viewBox="0 0 48 48"><path d="M6 22 24 8l18 14" fill="none" stroke="#e0262b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="22" width="26" height="18" rx="2" fill="#e0262b"/><rect x="20" y="29" width="8" height="11" fill="#fff"/></svg></div><b>Visit</b></div>
+    <div class="wstop" style="left:82%;--c:var(--green)"><div class="house"><svg viewBox="0 0 48 48"><path d="M18 12v-2a6 6 0 0 1 12 0v2" fill="none" stroke="#2a9d2a" stroke-width="4"/><rect x="10" y="12" width="28" height="30" rx="9" fill="#2a9d2a"/><rect x="16" y="26" width="16" height="10" rx="3" fill="#fff"/></svg></div><b>Join</b></div>
+    <div class="walker" id="walker"><img src="site/greenz.webp" alt="Mr. Greenz walking to school"></div>
+    <div class="w-done" id="wDone">Welcome to the crew! ★</div>
+  </div>
+</section>
+
+<!-- FAQ CHAT -->
+<section class="faq sec" id="faq"><div class="wrap chat-grid">
+  <div class="rv">
+    <span class="kicker" style="--c:var(--blue)"><i></i>Ask us</span>
+    <h2 class="h2">Ask Mr. Benny<br><em>anything</em></h2>
+    <p class="lede">Tap a question. For anything else, call +91 93608 25032.</p>
+    <div class="qs" id="qs">
+      <button data-q="0">What ages do you take?</button>
+      <button data-q="1">What are the timings?</button>
+      <button data-q="2">When do classes start?</button>
+      <button data-q="3">How do I know the fees?</button>
+      <button data-q="4">What is in the kit?</button>
+      <button data-q="5">How is my child kept safe?</button>
+    </div>
+  </div>
+  <div class="phone rv">
+    <div class="top"><img src="site/benny.webp" alt=""><div><b>Mr. Benny</b><small>● Online at MR.Littles</small></div></div>
+    <div class="log" id="log" aria-live="polite"><div class="msg them">Hello! I'm Mr. Benny, the blue crayon. Ask me anything about MR.Littles.</div></div>
+  </div>
+</div></section>
+
+<!-- ENQUIRE -->
+<section class="sec" id="enquire"><div class="wrap">
+  <div class="enq-grid">
     <div class="rv">
-      <h2 class="h2">School in the morning, daycare till 5</h2>
-      <p style="margin-top:14px;color:var(--soft);max-width:32em">Working parents can leave their little one with us for the whole day. After school hours, children move into extended care with rest, play and calm activities until pick-up.</p>
-      <div class="week" aria-label="Daycare runs Monday to Friday"><b>Mon</b><b>Tue</b><b>Wed</b><b>Thu</b><b>Fri</b><b class="off">Sat</b><b class="off">Sun</b></div>
-      <p style="margin-top:10px;font-weight:800">Daycare for ages 1.5 to 6 years, Monday to Friday</p>
-    </div>
-    <div class="tl glass rv">
-      <ol>
-        <li style="--c:var(--blue)"><time>9:00 am</time><div><strong>Playschool begins</strong><span>Welcome circle, rhymes and the day's play-based learning.</span></div></li>
-        <li style="--c:var(--red)"><time>12:30 pm</time><div><strong>School ends, daycare begins</strong><span>Freshen up and quiet rest time.</span></div></li>
-        <li style="--c:var(--green)"><time>Afternoon</time><div><strong>Play and activities</strong><span>Stories, art, music and free play in small groups.</span></div></li>
-        <li style="--c:#c48f00"><time>5:00 pm</time><div><strong>Home time</strong><span>Pick-up from extended care.</span></div></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="offer">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>What we offer</h2><p>A purpose-built space and a balanced day, designed for little learners from day one.</p></div>
-    <div class="offer" id="offerg"></div>
-    <div class="kit rv">
-      <div><h3>Your admission kit</h3><p>Every new MR.Littles child gets a kit that is ready for their very first day.</p></div>
-      <div class="kgrid" id="kit"></div>
-    </div>
-  </div>
-</section>
-
-<section class="band trust" id="trust">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>Why parents trust us</h2><p>Your child's safety and happiness come first, every single day.</p></div>
-    <div class="tgrid">
-      <div class="tc glass rv" style="--c:var(--green)"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="26" height="18" rx="5" fill="#fff"/><circle cx="19" cy="23" r="5" fill="#2a9d2a"/><circle cx="19" cy="23" r="2" fill="#fff"/><path d="M32 19l10-5v18l-10-5z" fill="#fff"/><path d="M14 32v8h12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><h3>CCTV-monitored</h3><p>Cameras watch over our classrooms and play areas throughout the day.</p></div>
-      <div class="tc glass rv" style="--c:var(--blue)"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18 24 9l20 9-20 9z" fill="#fff"/><path d="M12 22v9c0 3 6 6 12 6s12-3 12-6v-9l-12 5z" fill="#fff" opacity=".8"/><path d="M42 19v12" stroke="#f2b200" stroke-width="3" stroke-linecap="round"/></svg></div><h3>Trained teachers</h3><p>Caring teachers trained in early childhood education.</p></div>
-      <div class="tc glass rv" style="--c:var(--red)"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 24 8l18 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="22" width="26" height="18" rx="2" fill="#fff"/><rect x="20" y="29" width="8" height="11" fill="#e0262b"/><rect x="14" y="25" width="5" height="5" fill="#f2b200"/><rect x="29" y="25" width="5" height="5" fill="#f2b200"/></svg></div><h3>Bright classrooms</h3><p>Purpose-built, childproofed classrooms made for little learners.</p></div>
-      <div class="tc glass rv" style="--c:#c48f00"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="18" r="7" fill="#fff"/><circle cx="32" cy="18" r="7" fill="#fff" opacity=".85"/><path d="M5 42c1-8 6-12 11-12s10 4 11 12z" fill="#fff"/><path d="M21 42c1-8 6-12 11-12s10 4 11 12z" fill="#fff" opacity=".85"/></svg></div><h3>Small batches</h3><p>Small classes, so every child gets individual attention.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="admission">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>Admission in 3 easy steps</h2><p>No long forms. Tell us a little, visit us, and we take care of the rest.</p></div>
-    <div class="adm">
-      <div class="as glass rv" style="--c:var(--blue)"><div class="n">1</div><h3>Enquire</h3><p>Fill the short enquiry form, call us or message us on WhatsApp.</p></div>
-      <div class="as glass rv" style="--c:var(--red)"><div class="n">2</div><h3>Visit and meet us</h3><p>We call you back to fix a visit. See the classrooms and meet the teachers.</p></div>
-      <div class="as glass rv" style="--c:var(--green)"><div class="n">3</div><h3>Join the crew</h3><p>We complete the admission with you using your enquiry, so you only add a few details. Your child's admission kit is ready for day one.</p></div>
-    </div>
-    <div class="faq">
-      <div class="rv"><h2 class="h2">Questions parents ask</h2><p style="margin-top:12px;color:var(--soft)">Can't find your answer? Call us on <a class="nw" href="tel:+919360825032" style="font-weight:800">+91 93608 25032</a>.</p></div>
-      <div class="rv">
-        <details><summary>What ages do you take?</summary><p>Children from 1.5 to 6 years. Little Explorer is for 1.5 to 2.5 years, Little Junior for 2.5 to 4 years and Little Senior for 4 to 6 years.</p></details>
-        <details><summary>What are the school timings?</summary><p>Playschool runs from 9:00 am to 12:30 pm. Daycare continues from 12:30 pm to 5:00 pm, Monday to Friday.</p></details>
-        <details><summary>When do classes start?</summary><p>Classes for the January to April 2027 term start on 6 January 2027. Admissions are open now.</p></details>
-        <details><summary>How do I know the fees?</summary><p>We share the fee details personally when you enquire or visit the school.</p></details>
-        <details><summary>What is in the admission kit?</summary><p>3 sets of uniforms, a school bag, an ID card and learning materials.</p></details>
-        <details><summary>How is my child kept safe?</summary><p>Our classrooms and play areas are CCTV-monitored and childproofed, and our teachers are trained in early childhood education.</p></details>
+      <span class="kicker" style="--c:var(--red)"><i></i>Enquire</span>
+      <h2 class="h2">Come and meet<br><em style="--c:var(--red)">the crew</em></h2>
+      <p class="lede">Seats are limited for the January to April 2027 term. Classes start on 6 January.<span data-countdown hidden></span></p>
+      <div class="contact">
+        <a class="cline" href="https://wa.me/919360825032" style="--c:#25a244"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span><div><b>WhatsApp us</b><small>Fastest reply</small></div></a>
+        <a class="cline" href="tel:+919360825032" style="--c:var(--blue)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span><div><b>+91 93608 25032</b><small>Mon to Fri, 9 am to 5 pm</small></div></a>
+        <a class="cline" href="https://www.instagram.com/mr.littlesplayschool/" style="--c:var(--pink)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><div><b>@mr.littlesplayschool</b><small>Daily moments</small></div></a>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="band" id="enquire">
-  <div class="wrap enq">
-    <div class="open rv">
-      <h2>Admissions are open</h2>
-      <p>Admissions are open for the January to April 2027 term. Classes start on 6 January. Seats are limited, so enquire early.</p>
-      <div class="count" id="count"></div>
-      <a class="btn main mag" href="https://wa.me/919360825032" target="_blank" rel="noopener">WhatsApp us</a><br>
-      <a class="tel nw" href="tel:+919360825032">Call +91 93608 25032</a><br>
-      <a class="tel nw" style="font-size:18px;margin-top:6px" href="https://www.instagram.com/mr.littlesplayschool/" target="_blank" rel="noopener">Instagram: @mr.littlesplayschool</a>
-      <img class="peek" src="site/ruddy-thumbs.webp" alt="" width="333" height="600">
-    </div>
-    <form class="glass rv" id="form" novalidate>
-      <h3>Enquire now</h3>
-      <label>Parent's name<input id="f-parent" name="parent" autocomplete="name" required></label>
-      <label>Phone number<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
-      <label>Child's name<input id="f-child" name="child"></label>
-      <label>Child's age<select id="f-age" name="age"><option value="">Select age</option><option>1.5 to 2.5 years</option><option>2.5 to 4 years</option><option>4 to 6 years</option></select></label>
-      <label class="full">Program<select id="f-prog" name="program"><option value="">Select a program</option><option value="Little Explorers">Little Explorer (1.5 to 2.5 years)</option><option value="Little Juniors">Little Junior (2.5 to 4 years)</option><option value="Little Seniors">Little Senior (4 to 6 years)</option><option value="DayCare">Daycare (1.5 to 6 years)</option></select></label>
-      <label class="full">Message (optional)<textarea id="f-msg" name="message"></textarea></label>
-      <input class="hp" name="website" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="err full" id="err" role="alert"></p>
-      <button class="btn main full" type="submit" id="fsend">Send enquiry</button>
-      <div id="done" hidden class="done"><strong id="dt">Thank you! One last step.</strong><span id="dd">Your enquiry is ready. Tap below to send it to us on WhatsApp, or call us directly.</span><div class="acts"><a class="btn main" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn ghost glass nw" href="tel:+919360825032">Call +91 93608 25032</a></div></div>
+    <form class="form rv" id="form" novalidate>
+      <h3>Quick enquiry</h3>
+      <p class="sub">We call you back to fix a visit.</p>
+      <div class="row">
+        <div class="fg"><label for="f1">Parent's name</label><input id="f1" name="parent" placeholder="Your name" autocomplete="name" maxlength="80" required></div>
+        <div class="fg"><label for="f2">Phone number</label><input id="f2" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel" maxlength="16" required></div>
+      </div>
+      <div class="row">
+        <div class="fg"><label for="f3">Child's name</label><input id="f3" name="child" placeholder="Your child's name" maxlength="80"></div>
+        <div class="fg"><label for="f5">Child's age</label><select id="f5" name="age"><option value="">Select age</option><option>1.5 to 2.5 years</option><option>2.5 to 4 years</option><option>4 to 6 years</option></select></div>
+      </div>
+      <div class="fg"><label>Program</label>
+        <div class="pills" id="fpills">
+          <label style="--c:var(--blue)"><input type="radio" name="p" value="0" checked><span>Little Explorer</span></label>
+          <label style="--c:var(--red)"><input type="radio" name="p" value="1"><span>Little Junior</span></label>
+          <label style="--c:var(--green)"><input type="radio" name="p" value="2"><span>Little Senior</span></label>
+          <label style="--c:var(--yellow)"><input type="radio" name="p" value="3"><span>Daycare</span></label>
+        </div>
+      </div>
+      <div class="fg"><label for="f4">Message (optional)</label><textarea id="f4" name="message" rows="3" maxlength="600" placeholder="Anything you want us to know"></textarea></div>
+      <input class="hp" id="f-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="ferr" id="ferr" role="alert"></p>
+      <button class="btn red" type="submit">Send enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="priv">Your details stay with the school. No spam.</p>
+      <div class="thanks" aria-live="polite"><div><img src="site/ruddy-thumbs.webp" alt=""><h3 id="tH">Thank you!</h3><p id="tP">One last step. Send your enquiry to us on WhatsApp, and we call you back.</p><a class="btn" id="tWa" style="--b:#25a244" href="https://wa.me/919360825032">Send on WhatsApp</a><button class="again" id="tAgain" type="button">Go back and edit</button></div></div>
     </form>
   </div>
-</section>
 
-<section class="band" id="find" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>Find us in Avadi</h2><p>Drop in for a visit. Tap the map to get directions in Google Maps.</p></div>
-    <div class="find">
-      <div class="addr glass rv">
-        <img class="bldg" src="site/building.webp" alt="The MR.Littles Playschool building in Avadi" width="1086" height="1448" loading="lazy">
-        <h3>MR.Littles Playschool</h3>
-        <address>2583, 5th Block Road, Nehru Nagar<br>TNHB MIG V Block, Avadi<br>Chennai, Tamil Nadu 600071</address>
-        <a href="tel:+919360825032" style="font-weight:800;text-decoration:none" class="nw">+91 93608 25032</a>
-        <a href="https://www.instagram.com/mr.littlesplayschool/" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none" class="nw">Instagram: @mr.littlesplayschool</a>
-        <div class="acts"><a class="btn main" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener">Get directions</a><a class="btn ghost glass" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener">Open in Google Maps</a></div>
-      </div>
-      <!-- On the live website you can swap this drawn map for Google's embed:
-           <iframe src="https://maps.google.com/maps?q=13.1119557,80.1020927&z=17&output=embed" loading="lazy" style="border:0;width:100%;height:100%" title="MR.Littles Playschool on Google Maps"></iframe> -->
-      <a class="map rv" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener" aria-label="Open MR.Littles Playschool in Google Maps">
-        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="600" height="400" fill="#eaf6e5"/>
-          <path d="M-20 300 Q150 250 260 280 T620 230 V420 H-20Z" fill="#d6eef9"/>
-          <g fill="#d3ecc6"><rect x="40" y="40" width="130" height="90" rx="18"/><rect x="420" y="30" width="150" height="110" rx="18"/><circle cx="470" cy="330" r="44"/></g>
-          <g fill="none" stroke-linecap="round">
-            <path d="M-20 190 C150 170 300 215 620 175" stroke="#fff" stroke-width="30"/>
-            <path d="M300 -20 C285 120 320 260 300 420" stroke="#fff" stroke-width="24"/>
-            <path d="M-20 80 C200 110 380 60 620 95" stroke="#fff" stroke-width="16"/>
-            <path d="M120 420 C150 300 120 230 170 140" stroke="#fff" stroke-width="14"/>
-            <path d="M-20 190 C150 170 300 215 620 175" stroke="#f2b200" stroke-width="5" stroke-dasharray="14 12"/>
-            <path d="M300 -20 C285 120 320 260 300 420" stroke="#1f6fe0" stroke-width="4" stroke-dasharray="10 10" opacity=".6"/>
-          </g>
-          <ellipse cx="300" cy="232" rx="34" ry="10" fill="#141a3a" opacity=".15"/>
-        </svg>
-        <svg class="pin" viewBox="0 0 64 84" aria-hidden="true"><path d="M32 82C32 82 4 50 4 30a28 28 0 0 1 56 0c0 20-28 52-28 52z" fill="#e0262b"/><circle cx="32" cy="30" r="12" fill="#fff"/><circle cx="32" cy="30" r="6" fill="#f2b200"/></svg>
-        <span class="tag glass"><b>MR.Littles Playschool</b><span>5th Block, TNHB, Avadi</span></span>
-        <span class="om glass">Open map</span>
-      </a>
+  <div class="where rv" id="find">
+    <div class="info">
+      <span class="kicker" style="--c:var(--green)"><i></i>Find us</span>
+      <h3>5th Block, TNHB, Avadi</h3>
+      <address>2583, 5th Block Road, Nehru Nagar,<br>TNHB MIG V Block, Avadi,<br>Chennai, Tamil Nadu 600071</address>
+      <a class="btn yellow" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener">Get directions</a>
     </div>
+    <a class="toymap" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener" aria-label="Open the map in Google Maps">
+      <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="600" height="400" fill="#edf9e8"/>
+        <path d="M-20 260 Q200 200 330 250 T640 220" stroke="#fff" stroke-width="34" fill="none"/>
+        <path d="M330 -20 Q300 160 340 420" stroke="#fff" stroke-width="28" fill="none"/>
+        <path d="M-20 90 L640 130" stroke="#fff" stroke-width="20" fill="none"/>
+        <path d="M-20 260 Q200 200 330 250 T640 220" stroke="#ffeeb8" stroke-width="4" stroke-dasharray="14 12" fill="none"/>
+        <circle cx="120" cy="170" r="34" fill="#c6ebbf"/><circle cx="150" cy="160" r="24" fill="#b5dfa6"/>
+        <circle cx="500" cy="320" r="40" fill="#c6ebbf"/><circle cx="470" cy="60" r="28" fill="#b5dfa6"/>
+        <rect x="420" y="160" width="70" height="44" rx="10" fill="#dbe8ff"/><rect x="200" y="300" width="80" height="50" rx="10" fill="#ffd9d6"/>
+        <rect x="80" y="300" width="60" height="40" rx="10" fill="#ffeeb8"/><rect x="390" y="270" width="50" height="40" rx="10" fill="#e8e1ff"/>
+      </svg>
+      <div class="pinmark"><span class="lbl">MR.Littles</span><svg width="54" height="70" viewBox="0 0 54 70"><path d="M27 68C12 48 2 37 2 25a25 25 0 0 1 50 0c0 12-10 23-25 43z" fill="#e0262b"/><circle cx="27" cy="25" r="10" fill="#fff"/></svg></div>
+    </a>
   </div>
-</section>
+</div></section>
 
 <footer>
+  <div class="peek" aria-hidden="true">
+    <img src="site/benny.webp" alt=""><img src="site/ruddy.webp" alt=""><img src="site/greenz.webp" alt=""><img src="site/sunny.webp" alt="">
+  </div>
   <div class="wrap">
-    <img src="site/banner.webp" alt="MR.Littles Playschool and Daycare with the crayon crew" width="1100" height="620" loading="lazy">
-    <div class="fl"><a href="#programs">Programs</a><a href="#daycare">Daycare</a><a href="#trust">Why us</a><a href="#admission">Admission</a><a href="#enquire">Enquire</a><a href="#find">Find us</a><a href="https://www.instagram.com/mr.littlesplayschool/" target="_blank" rel="noopener">Instagram</a><a href="/privacy">Privacy</a><a href="/teacher-login" rel="nofollow">Staff login</a></div>
-    <div class="ct"><a class="nw" href="tel:+919360825032">+91 93608 25032</a><span>2583, 5th Block Road, Nehru Nagar, TNHB MIG V Block, Avadi, Chennai 600071</span></div>
-    <small style="color:var(--soft);font-size:14px;width:100%">© 2026 MR.Littles Playschool and Daycare. Where every morning is magic.</small>
+    <div class="f-hero">
+      <div>
+        <span class="f-kick"><i></i>Classes start 6 January 2027<span data-countdown hidden></span></span>
+        <h2 class="f-big">Every morning<br>is <em><span>m</span><span>a</span><span>g</span><span>i</span><span>c</span></em> here.</h2>
+      </div>
+      <div class="f-ctas"><a class="btn yellow" href="#enquire">Book a visit</a><a class="btn line" href="https://wa.me/919360825032">WhatsApp us</a></div>
+    </div>
+
+    <div class="f-cards">
+      <div class="fc" style="--c:var(--red)">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 22c-5-6-8-9.5-8-13a8 8 0 0 1 16 0c0 3.5-3 7-8 13z"/><circle cx="12" cy="9" r="3" fill="#e0262b"/></svg></div>
+        <h4>Visit us</h4>
+        <p>2583, 5th Block Road, Nehru Nagar,<br>TNHB MIG V Block, Avadi,<br>Chennai, Tamil Nadu 600071</p>
+        <a class="go" href="https://maps.app.goo.gl/KqvRdn13kjrcK78H7" target="_blank" rel="noopener">Get directions</a>
+      </div>
+      <div class="fc" style="--c:var(--blue)">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h4>School hours</h4>
+        <ul><li>Playschool<b>9:00 am – 12:30 pm</b></li><li>Daycare<b>12:30 – 5:00 pm</b></li><li>Days<b>Monday to Friday</b></li></ul>
+      </div>
+      <div class="fc" style="--c:var(--green)">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></div>
+        <h4>Say hello</h4>
+        <div class="links">
+          <a href="tel:+919360825032">+91 93608 25032<small>Call</small></a>
+          <a href="https://wa.me/919360825032">WhatsApp<small>Chat</small></a>
+          <a href="https://www.instagram.com/mr.littlesplayschool/">@mr.littlesplayschool<small>Instagram</small></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-bot">
+      <a class="brand" href="#top" aria-label="MR.Littles Playschool and Daycare, home">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="15" fill="#fff6d6"/><g transform="rotate(-24 24 24)"><rect x="17" y="15" width="14" height="27" rx="4" fill="#1f6fe0"/><path d="M17 16 L24 4 L31 16Z" fill="#1f6fe0"/><path d="M17 19 h14 M17 37 h14" stroke="#0d3f8f" stroke-width="2.4"/><circle cx="21.5" cy="25" r="2.2" fill="#fff"/><circle cx="26.5" cy="25" r="2.2" fill="#fff"/><circle cx="21.8" cy="25.3" r="1" fill="#141a3a"/><circle cx="26.8" cy="25.3" r="1" fill="#141a3a"/><path d="M21 29.5 q3 2.6 6 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>
+    <span class="wm"><span class="wm-top"><b style="--c:#1f6fe0">M</b><b style="--c:#e0262b">R</b><b class="dt" style="--c:#f2b200">.</b><b style="--c:#2a9d2a">L</b><b style="--c:#f2b200">i</b><b style="--c:#1f6fe0">t</b><b style="--c:#e0262b">t</b><b style="--c:#2a9d2a">l</b><b style="--c:#e2338f">e</b><b style="--c:#1f6fe0">s</b></span><span class="wm-sub">Playschool &amp; Daycare</span></span>
+  </a>
+      <nav class="f-nav" aria-label="Footer"><a href="#programs">Programs</a><a href="#day">A day here</a><a href="#trust">Why us</a><a href="#admission">Admission</a><a href="#faq">Ask us</a></nav>
+      <div class="legal"><a href="/privacy">Privacy</a><a class="staff" href="/teacher-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Staff login</a></div>
+    </div>
+    <p class="copy"><span>© 2026 MR.Littles Playschool and Daycare</span><span>Made with crayons in Avadi, Chennai</span></p>
   </div>
 </footer>
-<canvas id="trail" aria-hidden="true"></canvas>
-
-<script>
-{
-const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const FINE=matchMedia('(pointer:fine)').matches;
-const COL={blue:'#1f6fe0',red:'#e0262b',green:'#2a9d2a',yellow:'#f2b200'};
-
-const h1=$('#h1');
-[...h1.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(w=>{if(!w.trim()){f.append(w);return}const s=document.createElement('span');s.className='w';s.textContent=w;f.append(s)});n.replaceWith(f)}});
-h1.querySelector('.scr').classList.add('w');
-h1.querySelectorAll('.w').forEach((w,i)=>w.style.animationDelay=(.08*i+.1)+'s');
-
-const lines=["Hello! We're the MR.Littles crew!","Come play with us!","Admissions are open!","See you on 6 January!"];let li=0;
-$('#crewimg').addEventListener('click',e=>{const im=e.currentTarget;im.classList.remove('jump');void im.offsetWidth;im.classList.add('jump');li=(li+1)%lines.length;$('#bub').textContent=lines[li]});
-
-const words=[['Little Explorer','blue'],['Little Junior','red'],['Little Senior','green'],['Daycare','yellow'],['Art and craft','blue'],['Music and dance','red'],['Play time','green'],['Story time','yellow']];
-const cray=c=>`<svg viewBox="0 0 40 40"><g transform="rotate(35 20 20)"><rect x="13" y="12" width="14" height="24" rx="3" fill="${c}"/><path d="M13 12 L20 2 L27 12Z" fill="${c}"/><rect x="13" y="16" width="14" height="3" fill="#141a3a" opacity=".55"/><rect x="13" y="30" width="14" height="3" fill="#141a3a" opacity=".55"/></g></svg>`;
-const mh=words.map(([w,k])=>`<span style="color:${k==='yellow'?'#c48f00':COL[k]}">${w}${cray(COL[k])}</span>`).join('');
-$('#marq').innerHTML=mh+mh+mh;
-
-const progs=[
- {k:'blue',img:'benny',name:'Little Explorer',age:'1.5 to 2.5 years',hi:"Hello! I'm Mr. Benny",sub:'Your friendly blue crayon',h:'First steps into school life',p:'A warm, gentle start. Sensory play, rhymes and lots of care help little ones feel safe and settled in a new place.',f:['Sensory play','Rhymes and songs','Motor skills','Social play']},
- {k:'red',img:'ruddy',name:'Little Junior',age:'2.5 to 4 years',hi:"Hello! I'm Mr. Ruddy",sub:'Your friendly red crayon',h:'Words, colours and big imaginations',p:'Children build confidence through language, creative arts and pretend play, and start to explore numbers.',f:['Language','Art and craft','Early numbers','Play time']},
- {k:'green',img:'greenz',name:'Little Senior',age:'4 to 6 years',hi:"Hello! I'm Mr. Greenz",sub:'Your friendly green crayon',h:'Ready for big school',p:'Kindergarten preparation with reading and writing readiness, problem solving and independence, for a confident start at school.',f:['Literacy','Critical thinking','Leadership','Projects']},
- {k:'yellow',img:'sunny',name:'Daycare',age:'1.5 to 6 years',hi:'Stay and play till 5!',sub:'Your friendly yellow crayon',h:'A full day, full of care',p:'Playschool runs from 9:00 am to 12:30 pm. Daycare carries on from 12:30 pm to 5:00 pm with rest, play and activities.',f:['Extended care till 5 pm','Rest time','Activities','Monday to Friday']}];
-const welcome={k:'blue',img:'building',name:'Welcome',hi:'This is our school!',sub:'5th Block, TNHB, Avadi',h:'Every child gets a crayon friend',p:'At MR.Littles each class has its own colour and its own crayon. Scroll on to meet the crayon who looks after your child’s age group.',f:['Play-based','Montessori-inspired','Ages 1.5 to 6']};
-const chaps=[welcome,...progs];const N=chaps.length;
-const tag=c=>c.name==='Welcome'?'MR.Littles Playschool':`${c.name}, ${c.age}`;
-$('#chaps').innerHTML=chaps.map(c=>`<article class="chap glass" style="--c:${COL[c.k]}"><span class="k${c.k==='yellow'?' y':''}">${tag(c)}</span><h2>${c.h}</h2><p>${c.p}</p><div class="chips">${c.f.map(x=>`<b>${x}</b>`).join('')}</div></article>`).join('');
-$('#arts').innerHTML=chaps.map(c=>`<div class="panel" style="--c:${COL[c.k]}"><span class="hi glass">${c.hi}<small>${c.sub}</small></span><img class="${c.img==='building'?'photo':''}" src="site/${c.img}.webp" alt="${c.img==='building'?'The MR.Littles Playschool building':c.img==='sunny'?'The yellow daycare crayon':c.hi.replace("Hello! I'm ",'')}" loading="lazy"></div>`).join('');
-$('#dots').innerHTML=chaps.map(()=>'<i></i>').join('');
-$('#pgrid').innerHTML=progs.map(c=>`<article class="pg rv" style="--c:${COL[c.k]}"><div class="art"><span class="age">${c.age}</span><img src="site/${c.img}.webp" alt="" loading="lazy"></div><div class="bd"><h3>${c.name}</h3><p>${c.p}</p><ul>${c.f.map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('');
-
-const ic={
- play:'<circle cx="24" cy="24" r="20" fill="#f2b200"/><path d="M15 27c3 5 15 5 18 0" stroke="#141a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="2.6" fill="#141a3a"/><circle cx="30" cy="19" r="2.6" fill="#141a3a"/>',
- beads:'<rect x="6" y="10" width="36" height="4" rx="2" fill="#141a3a" opacity=".3"/><circle cx="12" cy="12" r="5" fill="#e0262b"/><circle cx="24" cy="12" r="5" fill="#1f6fe0"/><circle cx="36" cy="12" r="5" fill="#2a9d2a"/><rect x="8" y="22" width="32" height="20" rx="4" fill="#f2b200"/><rect x="14" y="27" width="20" height="4" rx="2" fill="#fff"/>',
- teach:'<path d="M4 18 24 9l20 9-20 9z" fill="#1f6fe0"/><path d="M12 22v9c0 3 6 6 12 6s12-3 12-6v-9l-12 5z" fill="#1f6fe0" opacity=".7"/><path d="M42 19v12" stroke="#f2b200" stroke-width="3" stroke-linecap="round"/>',
- shield:'<path d="M24 4 40 10v12c0 11-7 18-16 22C15 40 8 33 8 22V10z" fill="#2a9d2a"/><path d="m17 24 5 5 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
- phone:'<rect x="13" y="4" width="22" height="40" rx="5" fill="#141a3a"/><rect x="16" y="9" width="16" height="26" rx="2" fill="#e2338f"/><circle cx="24" cy="39.5" r="2" fill="#fff"/><path d="M20 22l3 3 6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
- apple:'<path d="M24 4C24 4 10 20 10 30a14 14 0 0 0 28 0C38 20 24 4 24 4z" fill="#1f6fe0"/><path d="M18 30a6 6 0 0 0 6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
- small:'<circle cx="16" cy="18" r="7" fill="#1f6fe0"/><circle cx="32" cy="18" r="7" fill="#e0262b"/><path d="M5 42c1-8 6-12 11-12s10 4 11 12z" fill="#1f6fe0"/><path d="M21 42c1-8 6-12 11-12s10 4 11 12z" fill="#e0262b"/>',
- art:'<path d="M24 5C12 5 4 13 4 23c0 9 7 15 13 15 4 0 4-4 7-4 4 0 3 9 10 9 6 0 10-8 10-17C44 13 36 5 24 5z" fill="#f2b200"/><circle cx="14" cy="20" r="3.5" fill="#e0262b"/><circle cx="24" cy="13" r="3.5" fill="#1f6fe0"/><circle cx="34" cy="20" r="3.5" fill="#2a9d2a"/>',
- ball:'<circle cx="24" cy="24" r="18" fill="#e0262b"/><path d="M6 24h36M24 6c-7 6-7 30 0 36M24 6c7 6 7 30 0 36" stroke="#fff" stroke-width="3" fill="none"/>',
- tree:'<path d="M24 44V26" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="18" r="14" fill="#2a9d2a"/><circle cx="18" cy="14" r="4" fill="#fff" opacity=".35"/>'};
-const offer=[['play','Play-based curriculum','Learning through joy, curiosity and hands-on exploration every day.'],['beads','Montessori-inspired','Child-led activities that build focus, order and independence.'],['phone','Parents stay connected','Daily photos, attendance and activity updates.'],['apple','Child-friendly washrooms','Clean, child-sized washrooms so little ones can learn to be independent.'],['art','Art, music and stories','Art and craft, music and dance, drama and story time.'],['ball','Play area','A safe, fun play area for busy little bodies.']];
-$('#offerg').innerHTML=offer.map(([i,s,p])=>`<div class="of glass rv"><svg viewBox="0 0 48 48" aria-hidden="true">${ic[i]}</svg><div><strong>${s}</strong><p>${p}</p></div></div>`).join('');
-const kit=[['3 sets of uniforms','<g transform="translate(-4 4) scale(.95)"><path d="M20 8 8 14l4 9 5-2v23h30V21l5 2 4-9-12-6c-1 4-5 6-9 6s-8-2-9-6z" fill="#1f6fe0"/><rect x="18" y="44" width="28" height="12" rx="3" fill="#141a3a" opacity=".85"/></g>'],['School bag','<rect x="14" y="16" width="36" height="42" rx="12" fill="#f2b200"/><path d="M24 16v-4a8 8 0 0 1 16 0v4" stroke="#141a3a" stroke-width="4" fill="none"/><rect x="20" y="34" width="24" height="14" rx="4" fill="#e0262b"/>'],['ID card','<path d="M32 4v12" stroke="#2a9d2a" stroke-width="4"/><rect x="14" y="16" width="36" height="44" rx="6" fill="#fff" stroke="#141a3a" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#e2338f"/><rect x="21" y="44" width="22" height="4" rx="2" fill="#141a3a"/><rect x="25" y="51" width="14" height="3" rx="1.5" fill="#9aa0b5"/>'],['Learning materials','<rect x="8" y="34" width="48" height="24" rx="4" fill="#c97a3a"/><rect x="14" y="14" width="10" height="24" rx="2" fill="#1f6fe0"/><rect x="26" y="10" width="10" height="28" rx="2" fill="#2a9d2a"/><path d="M40 38 48 14l6 2-8 24z" fill="#e0262b"/><rect x="8" y="34" width="48" height="6" fill="#141a3a" opacity=".15"/>']];
-$('#kit').innerHTML=kit.map(([t,s])=>`<div class="ki glass"><svg viewBox="0 0 64 64" aria-hidden="true">${s}</svg>${t}</div>`).join('');
-
-{const open=new Date(2027,0,6),t=new Date();t.setHours(0,0,0,0);const d=Math.round((open-t)/864e5);
- $('#count').innerHTML=d>0?`<div><b>${d}</b><span>${d===1?'day':'days'} until classes start</span></div><div><b>6 Jan</b><span>First day of class, 2027</span></div>`:`<div><b>Open now</b><span>Since 6 January 2027</span></div>`;}
-
-$('#form').addEventListener('submit',async e=>{
-  e.preventDefault();const g=id=>$('#'+id).value.trim();
-  const parent=g('f-parent'),phone=g('f-phone'),digits=phone.replace(/\D/g,'');
-  if(!parent||digits.length<10){$('#err').textContent='Please add your name and a 10-digit phone number.';return}
-  $('#err').textContent='';if(g('f-web'))return;
-  const msg=['Hello MR.Littles! I would like to enquire about admission.','Parent: '+parent,'Phone: '+phone,g('f-child')&&'Child: '+g('f-child'),g('f-age')&&'Age: '+g('f-age'),g('f-prog')&&'Program: '+g('f-prog'),g('f-msg')&&'Message: '+g('f-msg')].filter(Boolean).join('\n');
-  $('#wa').href='https://wa.me/919360825032?text='+encodeURIComponent(msg);
-  const api=(window.MRL_CONFIG||{}).apiUrl||'https://mr-littles-api-production.up.railway.app/api';let saved=false;
-  {const b=$('#fsend');b.disabled=true;b.textContent='Sending...';
-    try{const r=await fetch(api.replace(/\/$/,'')+'/enquiries/public',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parent_name:parent,phone:digits.slice(-10),child_name:g('f-child')||null,child_age:g('f-age')||null,program:g('f-prog')||null,message:g('f-msg')||null})});saved=r.ok}catch(err){saved=false}
-    b.disabled=false;b.textContent='Send enquiry';}
-  if(saved){$('#dt').textContent='Thank you, '+parent.split(' ')[0]+'! We have your enquiry.';$('#dd').textContent='Our team will call you soon to fix a school visit. Want a faster reply? Message us on WhatsApp too.';$('#form').querySelectorAll('input,select,textarea').forEach(x=>{if(x.id!=='f-web')x.value=''})}
-  else{$('#dt').textContent='Thank you! One last step.';$('#dd').textContent='Your enquiry is ready. Tap below to send it to us on WhatsApp, or call us directly.'}
-  $('#done').hidden=false;$('#done').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
-});
-
-/* floating call/WhatsApp buttons: show after the hero, hide over the enquiry section */
-{const dock=$('#dock'),hero=$('#top'),enq=$('#enquire');let hv=true,ev=false;const up=()=>dock.classList.toggle('hide',hv||ev);
- new IntersectionObserver(es=>{es.forEach(x=>{if(x.target===hero)hv=x.isIntersecting;else ev=x.isIntersecting});up()},{threshold:0}).observe(hero);
- new IntersectionObserver(es=>{es.forEach(x=>{ev=x.isIntersecting});up()},{threshold:.15}).observe(enq);}
-
-const chEls=[...document.querySelectorAll('.chap')],paEls=[...document.querySelectorAll('.panel')],dotEls=[...document.querySelectorAll('#dots i')];
-let d='';for(let i=0;i<=480;i++){const t=i/480,x=-60+1320*t+60*Math.cos(t*Math.PI*2*10),y=420+210*Math.sin(t*Math.PI*2*1.6)+60*Math.sin(t*Math.PI*2*10);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-const scrib=$('#scrib');scrib.setAttribute('d',d);const L=scrib.getTotalLength();scrib.style.strokeDasharray=L;scrib.style.strokeDashoffset=L;
-const story=$('#story'),stage=$('#stage');let sp=0,spT=0,active=-1;
-const target=()=>{const r=story.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1)};
-function renderStory(){
-  const seg=sp*N;
-  chEls.forEach((el,j)=>{
-    const dd=seg-(j+.5),a=Math.abs(dd),edge=j===0&&dd<0||j===N-1&&dd>0;
-    const op=edge?1:clamp((.55-a)/.2,0,1);
-    el.style.opacity=op;el.style.visibility=op<.01?'hidden':'visible';el.style.transform=`translate3d(0,${(edge?0:-dd*90).toFixed(1)}px,0)`;
-    const pa=paEls[j];pa.style.opacity=op;pa.style.visibility=op<.01?'hidden':'visible';
-    pa.style.transform=`translate3d(${(edge?0:dd*-24).toFixed(1)}vw,0,0) rotate(${(edge?0:dd*-8).toFixed(1)}deg) scale(${(edge?1:clamp(1-a*.3,.7,1)).toFixed(3)})`;
-  });
-  const i=clamp(Math.floor(seg),0,N-1);
-  if(i!==active){active=i;const c=COL[chaps[i].k];stage.style.setProperty('--cc',c);scrib.style.stroke=c;dotEls.forEach((dt,k)=>dt.classList.toggle('on',k===i))}
-  scrib.style.strokeDashoffset=(L*(1-sp)).toFixed(1);
-}
-
-if(FINE&&!RM){
-  document.querySelectorAll('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>{b.style.transition='transform .5s cubic-bezier(.3,1.7,.5,1)';b.style.transform='';setTimeout(()=>b.style.transition='',500)})});
-  document.querySelectorAll('.pg').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(800px) rotateX(${(-y*10).toFixed(1)}deg) rotateY(${(x*12).toFixed(1)}deg)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
-}
-
-const cv=$('#trail'),cx=cv.getContext('2d');let pts=[],hue=0;const pal=Object.values(COL);
-const sizeCv=()=>{const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)};
-sizeCv();addEventListener('resize',sizeCv);
-let mx=0,my=0,raf=0,mq=0,lastY=scrollY,vel=0,marqOn=true,fx=0,fy=0;
-const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;if(FINE&&!RM){pts.push({x:e.clientX,y:e.clientY,t:performance.now(),c:pal[Math.floor(hue)%pal.length]});hue+=.04;if(pts.length>70)pts.shift()}wake()},{passive:true});
-addEventListener('scroll',wake,{passive:true});
-const crewf=$('#crewf'),marq=$('#marq');
-function tick(now){
-  raf=0;let busy=false;
-  spT=target();sp+=RM?(spT-sp):(spT-sp)*.12;if(Math.abs(spT-sp)>.0005)busy=true;else sp=spT;
-  renderStory();
-  if(!RM){const tx=mx*22,ty=my*14-Math.min(scrollY,900)*.12;fx+=(tx-fx)*.08;fy+=(ty-fy)*.08;if(Math.abs(tx-fx)+Math.abs(ty-fy)>.3)busy=true;crewf.style.transform=`translate3d(${fx.toFixed(1)}px,${fy.toFixed(1)}px,0)`}
-  const dy=scrollY-lastY;lastY=scrollY;vel+=(dy-vel)*.1;
-  if(!RM&&marqOn){mq-=.6+Math.abs(vel)*.5;const w=marq.scrollWidth/3;if(-mq>w)mq+=w;marq.style.transform=`translate3d(${mq.toFixed(1)}px,0,0)`;busy=true}
-  cx.clearRect(0,0,innerWidth,innerHeight);pts=pts.filter(p=>now-p.t<650);
-  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],life=1-(now-b.t)/650;cx.strokeStyle=b.c;cx.globalAlpha=life*.85;cx.lineWidth=2+life*9;cx.lineCap='round';cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
-  if(pts.length)busy=true;
-  if(busy)raf=requestAnimationFrame(tick);
-}
-new IntersectionObserver(es=>{marqOn=es[0].isIntersecting;if(marqOn)wake()}).observe($('.marq'));
-wake();
-}
-</script>
-<script>
-{
-const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const C={red:'#e0262b',blue:'#1f6fe0',green:'#2a9d2a',yellow:'#f2b200'};
-const IMG={red:'ruddy',blue:'benny',green:'greenz',yellow:'sunny'};
-function confetti(host){if(RM)return;const r=host.getBoundingClientRect(),cols=Object.values(C).concat('#e2338f');for(let i=0;i<30;i++){const s=document.createElement('span');s.className='conf';s.style.background=cols[i%cols.length];s.style.left=r.width/2+'px';s.style.top=r.height/2+'px';host.appendChild(s);const a=Math.random()*Math.PI*2,d=80+Math.random()*180;s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-60}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}}
-
-/* 1. zip case */
-const SHAPE={circle:'<circle cx="50" cy="50" r="42"/>',triangle:'<polygon points="50,6 94,90 6,90"/>',square:'<rect x="10" y="10" width="80" height="80" rx="8"/>',star:'<polygon points="50,4 62,38 98,38 69,59 80,94 50,73 20,94 31,59 2,38 38,38"/>',heart:'<path d="M50 92C18 70 4 50 4 30 4 14 16 4 30 4c9 0 16 5 20 12 4-7 11-12 20-12 14 0 26 10 26 26 0 20-14 40-46 62z"/>'};
-const SETS={
- letters:[['A','A is for apple','red'],['B','B is for ball','blue'],['C','C is for cat','yellow'],['D','D is for duck','green'],['E','E is for elephant','blue'],['F','F is for fish','red']],
- numbers:[[1,'One','red'],[2,'Two','blue'],[3,'Three','green'],[4,'Four','yellow'],[5,'Five','red']],
- shapes:[['circle','This is a circle','blue'],['triangle','This is a triangle','red'],['square','This is a square','green'],['star','This is a star','yellow'],['heart','This is a heart','red']],
- colours:[['red','Red, like Mr. Ruddy','red'],['blue','Blue, like Mr. Benny','blue'],['green','Green, like Mr. Greenz','green'],['yellow','Yellow, like the sunshine','yellow']]};
-let zs='letters',zi=0,p=0,opened=false,drag=false,anim=0;
-const bag=$('#bag'),track=$('#track'),pull=$('#pull'),zimg=$('#zimg'),zbub=$('#zbub');
-function zrender(){const [v,cap,k]=SETS[zs][zi],c=C[k];let vis='';
- if(zs==='letters')vis=`<b class="zbig" style="color:${c}">${v}<small>${String(v).toLowerCase()}</small></b>`;
- else if(zs==='numbers')vis=`<div><b class="zbig" style="color:${c}">${v}</b><div class="dotsrow">${Array.from({length:v},(_,i)=>`<i style="background:${Object.values(C)[i%4]}"></i>`).join('')}</div></div>`;
- else if(zs==='shapes')vis=`<svg viewBox="0 0 100 100" style="fill:${c}">${SHAPE[v]}</svg>`;
- else vis=`<svg viewBox="0 0 100 100"><path d="M50 8C78 8 94 26 92 50S74 94 48 92 6 76 8 50 22 8 50 8z" fill="${c}"/></svg>`;
- $('#zvis').innerHTML=vis;$('#zcap').textContent=cap;zimg.src=`site/${IMG[k]}.webp`;}
-function setP(v){p=clamp(v,0,1);const q=clamp((p-.3)/.55,0,1);bag.style.setProperty('--p',p.toFixed(4));bag.style.setProperty('--q',q.toFixed(4));pull.setAttribute('aria-valuenow',Math.round(p*100));
- zbub.classList.toggle('show',q>.95);
- if(p>.98&&!opened){opened=true;zimg.classList.remove('wave');void zimg.offsetWidth;zimg.classList.add('wave');$('#zauto').textContent='Zip it closed';win(0,1300)}
- if(p<.02&&opened){opened=false;zi=(zi+1)%SETS[zs].length;zrender();$('#zauto').textContent='Open it for me'}}
-function animTo(t){cancelAnimationFrame(anim);if(RM){setP(t);return}const s=p,t0=performance.now(),dur=500+Math.abs(t-s)*400;const step=n=>{const k=clamp((n-t0)/dur,0,1),e=1-Math.pow(1-k,3);setP(s+(t-s)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-const fromX=x=>{const r=track.getBoundingClientRect();return (x-r.left)/r.width};
-pull.addEventListener('pointerdown',e=>{drag=true;cancelAnimationFrame(anim);pull.classList.remove('hint');pull.setPointerCapture(e.pointerId);e.preventDefault()});
-pull.addEventListener('pointermove',e=>{if(drag)setP(fromX(e.clientX))});
-const end=()=>{if(!drag)return;drag=false;animTo(p>.5?1:0)};
-pull.addEventListener('pointerup',end);pull.addEventListener('pointercancel',end);
-pull.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){setP(p+.1);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setP(p-.1);e.preventDefault()}else if(e.key==='Enter'||e.key===' '){animTo(p>.5?0:1);e.preventDefault()}pull.classList.remove('hint')});
-$('#zauto').addEventListener('click',()=>{pull.classList.remove('hint');animTo(p>.5?0:1)});
-$('#zset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zs=b.dataset.s;zi=0;$('#zset').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));zrender();});
-zrender();setP(0);
-
-/* 2. tracing */
-const star=(()=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?50:122;d+=(i?'L':'M')+(150+r*Math.cos(a)).toFixed(1)+' '+(160+r*Math.sin(a)).toFixed(1)}return d+'Z'})();
-const TR={star:[star,'a star'],heart:['M150 262C60 205 26 160 30 110 34 64 74 44 106 52 128 58 142 74 150 92 158 74 172 58 194 52 226 44 266 64 270 110 274 160 240 205 150 262Z','a heart'],A:['M64 262 150 40 236 262M98 178H202','the letter A']};
-const tsvg=$('#tsvg'),guide=$('#tguide'),ink=$('#tink'),pen=$('#tpen'),tstart=$('#tstart');
-let tk='star',pts=[],cur=0,tL=0,tdraw=false,tdone=false;const NS=260;
-function tset(k){tk=k;guide.setAttribute('d',TR[k][0]);ink.setAttribute('d',TR[k][0]);tL=guide.getTotalLength();pts=Array.from({length:NS+1},(_,i)=>guide.getPointAtLength(tL*i/NS));cur=0;tdone=false;ink.classList.remove('done');ink.style.strokeDasharray=tL;ink.style.strokeDashoffset=tL;tstart.setAttribute('cx',pts[0].x);tstart.setAttribute('cy',pts[0].y);tstart.style.display='';movePen(pts[0]);$('#tstat').textContent='Start at the green dot.'}
-function movePen(q){pen.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`)}
-function tpoint(e){const m=tsvg.getScreenCTM();if(!m)return null;const pt=tsvg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(m.inverse())}
-function thandle(e){if(tdone)return;const q=tpoint(e);if(!q)return;let best=-1;for(let j=cur;j<=Math.min(NS,cur+20);j++){const dx=pts[j].x-q.x,dy=pts[j].y-q.y;if(dx*dx+dy*dy<34*34)best=j}
- if(best>cur){cur=best;ink.style.strokeDashoffset=(tL*(1-cur/NS)).toFixed(1);movePen(pts[cur]);if(cur>3)tstart.style.display='none';$('#tstat').textContent=cur<NS*.5?'Nice and slow...':'Almost there!'}
- if(cur>=NS-2){tdone=true;ink.style.strokeDashoffset=0;ink.classList.add('done');$('#tstat').textContent=`Brilliant! You traced ${TR[tk][1]}.`;confetti(tsvg.closest('.blk'));win(1,500)}}
-tsvg.addEventListener('pointerdown',e=>{tdraw=true;tsvg.setPointerCapture(e.pointerId);thandle(e)});
-tsvg.addEventListener('pointermove',e=>{if(tdraw)thandle(e)});
-['pointerup','pointercancel'].forEach(t=>tsvg.addEventListener(t,()=>tdraw=false));
-$('#tset').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='treset'){tset(tk);return}$('#tset').querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));tset(b.dataset.t)});
-tset('star');
-
-/* 3. colour by numbers */
-const HC={1:['red',C.red],2:['yellow',C.yellow],3:['blue',C.blue],4:['green',C.green]};
-const R=[['<path d="M0 222Q80 206 160 222T320 216V260H0Z"/>',4,160,242],['<circle cx="272" cy="48" r="28"/>',2,272,48],['<polygon points="58,122 160,42 262,122"/>',1,160,95],['<rect x="80" y="122" width="160" height="100"/>',3,112,200],['<rect x="146" y="160" width="34" height="62" rx="3"/>',1,163,191],['<rect x="96" y="138" width="34" height="30" rx="3"/>',2,113,153],['<rect x="194" y="138" width="34" height="30" rx="3"/>',2,211,153],['<circle cx="40" cy="168" r="28"/>',4,40,168]];
-const hsvg=$('#hsvg');
-hsvg.innerHTML='<rect x="36" y="186" width="8" height="38" fill="#8a5a2b"/>'+R.map(([s,n],i)=>s.replace(/^<(\w+)/,`<$1 class="rg" data-n="${n}" data-i="${i}"`)).join('')+R.map(([,n,x,y],i)=>`<text x="${x}" y="${y}" data-t="${i}">${n}</text>`).join('');
-let hsel=0,hleft=R.length;
-$('#hpal').innerHTML=Object.entries(HC).map(([n,[name,c]])=>`<button type="button" data-n="${n}" aria-pressed="false" aria-label="Crayon ${n}, ${name}"><svg viewBox="0 0 40 40"><g transform="rotate(35 20 20)"><rect x="13" y="12" width="14" height="24" rx="3" fill="${c}"/><path d="M13 12 L20 2 L27 12Z" fill="${c}"/></g></svg>${n}</button>`).join('');
-$('#hpal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hsel=+b.dataset.n;$('#hpal').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#hstat').textContent=`Now tap every part with a ${hsel}.`});
-hsvg.addEventListener('click',e=>{const g=e.target.closest('.rg');if(!g||g.dataset.done)return;const n=+g.dataset.n;
- if(!hsel){$('#hstat').textContent='Pick a crayon first!';return}
- if(n!==hsel){$('#hstat').textContent=`That part is number ${n}. Pick crayon ${n}!`;if(!RM)g.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300});return}
- g.style.fill=HC[n][1];g.dataset.done=1;hsvg.querySelector(`[data-t="${g.dataset.i}"]`).classList.add('off');if(!RM)g.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.3,1.7,.5,1)'});
- hleft--;if(hleft===0){$('#hstat').innerHTML='You coloured the whole house! <button type="button" class="tbtn" id="hreset">Colour again</button>';;confetti(hsvg.closest('.blk'));win(2,500)}else $('#hstat').textContent=hleft===1?'One more part to go!':`${hleft} parts left. Keep going!`});
-$('#hstat').addEventListener('click',e=>{if(e.target.id!=='hreset')return;hsvg.querySelectorAll('.rg').forEach(g=>{g.style.fill='';delete g.dataset.done});hsvg.querySelectorAll('text').forEach(t=>t.classList.remove('off'));hleft=R.length;$('#hstat').textContent='Pick a crayon to start.'});
-/* story layer: chapters, praise, parent note */
-const BLK=[...document.querySelectorAll('#learn .blk')];
-const STORY=[
- {img:'benny',t:"Mr. Benny's crayon friends are hiding in the pencil case. Pull the yellow zip to let them out!"},
- {img:'ruddy',t:"Night is coming and the sky needs a star. Can you trace it with Mr. Ruddy?"},
- {img:'greenz',t:"Good morning! Mr. Greenz's house is still white. Pick the crayons and colour it in."},
- {img:'sunny',t:"The end! You finished the whole story. You're a MR.Littles star!"}];
-const PR=[["Well done, little star!","You opened the case and met a crayon friend."],["Super tracing!","You drew a star all by yourself."],["Hooray, you did it!","You coloured the whole house with the right crayons."]];
-const won=[false,false,false];let chap=0;
-function tell(i){chap=i;const st=STORY[i],im=$('#tnar');im.src=`site/${st.img}.webp`;im.classList.remove('bob');void im.offsetWidth;im.classList.add('bob');$('#tchap').textContent=i<3?`Chapter ${i+1} of 3`:'Story complete';$('#ttext').textContent=st.t;document.querySelectorAll('.steps button').forEach((b,k)=>{b.classList.toggle('now',k===i);b.classList.toggle('won',won[k]);b.textContent=won[k]?'\u2605':k+1})}
-function nextOpen(){const n=won.indexOf(false);return n<0?3:n}
-function go(i){if(i>2)i=2;BLK[i].scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
-function win(i,delay){if(won[i])return;won[i]=true;BLK[i].classList.add('won');const n=nextOpen();
- setTimeout(()=>{const ov=document.createElement('div');ov.className='praise';const stars=won.filter(Boolean).length;
-  ov.innerHTML=`<div class="pcard" role="dialog" aria-label="Well done"><img src="site/${STORY[i].img}.webp" alt="" width="548" height="1100"><div class="stars">${'\u2605'.repeat(stars)}<span style="color:#d7dbe8">${'\u2605'.repeat(3-stars)}</span></div><h4>${PR[i][0]}</h4><p>${PR[i][1]} ${n<3?'Ready for the next chapter?':'That is all three stars!'}</p><div class="row">${n<3?'<button type="button" class="tbtn go" data-a="next">Next chapter</button>':'<button type="button" class="tbtn go" data-a="end">See your stars</button>'}<button type="button" class="tbtn" data-a="stay">Keep playing</button></div></div>`;
-  BLK[i].appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));confetti(BLK[i]);
-  ov.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;ov.classList.remove('show');setTimeout(()=>ov.remove(),300);if(a==='next')go(n);if(a==='end')$('#parent').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
-  ov.querySelector('.go').focus({preventScroll:true});
-  tell(n);const pn=$('#parent');
-  if(n===3){$('#ph').textContent='Your child finished the whole story!';$('#pp').textContent='Three chapters, three stars and lots of cheering. This is the kind of learning your child will have at MR.Littles: playful, hands-on and full of praise for every little step.'}
-  if(pn.hidden||n===3){pn.hidden=false;pn.classList.remove('pop');void pn.offsetWidth;pn.classList.add('pop')}
- },RM?0:delay)}
-document.querySelectorAll('.steps button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.c)));
-tell(0);
-
-}
-</script>
-<script>
-/* Tamil / English switch: swaps visible text, including text that the page changes later */
-{
-const TA={"Play and learn": "விளையாடி கற்போம்", "Programs": "வகுப்புகள்", "Daycare": "டேகேர்", "Why us": "ஏன் நாங்கள்", "Admission": "சேர்க்கை", "Find us": "எங்கள் இடம்", "Enquire now": "இப்போதே விசாரிக்க", "Admissions open for Jan–Apr 2027": "ஜனவரி–ஏப்ரல் 2027 சேர்க்கை நடக்கிறது", "Admissions open for Jan–Apr 2027 · Classes from 6 Jan": "ஜனவரி–ஏப்ரல் 2027 சேர்க்கை நடக்கிறது · வகுப்புகள் ஜனவரி 6 முதல்", "Where": "ஒவ்வொரு", "every": "காலையும்", "morning": "ஒரு", "is": "", "magic": "மேஜிக்!", "MR.Littles is a brand-new playschool and daycare in Avadi, Chennai. Play-based, Montessori-inspired learning for little ones from 1.5 to 6 years.": "MR.Littles, சென்னை ஆவடியில் புதிதாகத் தொடங்கும் ப்ளேஸ்கூல் மற்றும் டேகேர். 1.5 முதல் 6 வயது குழந்தைகளுக்கு விளையாட்டு வழி, மாண்டிசோரி முறையிலான கற்றல்.", "Call +91 93608 25032": "அழைக்க +91 93608 25032", "Hello! We're the MR.Littles crew!": "வணக்கம்! நாங்கள் MR.Littles கிரேயான் நண்பர்கள்!", "Every child gets a crayon friend": "ஒவ்வொரு குழந்தைக்கும் ஒரு கிரேயான் நண்பன்", "At MR.Littles each class has its own colour and its own crayon. Scroll on to meet the crayon who looks after your child’s age group.": "MR.Littles-ல் ஒவ்வொரு வகுப்புக்கும் தனி நிறமும் தனி கிரேயானும் உண்டு. உங்கள் குழந்தையின் வயதுக் குழுவைக் கவனிக்கும் கிரேயானைச் சந்திக்க கீழே ஸ்க்ரோல் செய்யுங்கள்.", "Play-based": "விளையாட்டு வழி கற்றல்", "Montessori-inspired": "மாண்டிசோரி முறை", "Ages 1.5 to 6": "வயது 1.5 முதல் 6", "Little Explorer, 1.5 to 2.5 years": "Little Explorer, 1.5 முதல் 2.5 வயது", "First steps into school life": "பள்ளி வாழ்க்கையின் முதல் அடிகள்", "A warm, gentle start. Sensory play, rhymes and lots of care help little ones feel safe and settled in a new place.": "அன்பான, மென்மையான தொடக்கம். புலன் விளையாட்டுகள், பாடல்கள் மற்றும் நிறைந்த அக்கறையால் குழந்தைகள் புதிய இடத்தில் பாதுகாப்பாகவும் மகிழ்ச்சியாகவும் உணர்கிறார்கள்.", "Sensory play": "புலன் விளையாட்டு", "Rhymes and songs": "ரைம்ஸ் மற்றும் பாடல்கள்", "Motor skills": "உடல் இயக்கத் திறன்", "Social play": "சேர்ந்து விளையாடுதல்", "Little Junior, 2.5 to 4 years": "Little Junior, 2.5 முதல் 4 வயது", "Words, colours and big imaginations": "சொற்கள், நிறங்கள், பெரிய கற்பனைகள்", "Children build confidence through language, creative arts and pretend play, and start to explore numbers.": "மொழி, படைப்புக் கலை மற்றும் பாவனை விளையாட்டுகள் மூலம் குழந்தைகள் தன்னம்பிக்கை பெறுகிறார்கள், எண்களையும் அறியத் தொடங்குகிறார்கள்.", "Language": "மொழி", "Art and craft": "ஓவியம் மற்றும் கைவினை", "Early numbers": "ஆரம்ப எண்கள்", "Play time": "விளையாட்டு நேரம்", "Little Senior, 4 to 6 years": "Little Senior, 4 முதல் 6 வயது", "Ready for big school": "பெரிய பள்ளிக்குத் தயார்", "Kindergarten preparation with reading and writing readiness, problem solving and independence, for a confident start at school.": "படிக்க, எழுதத் தயார்படுத்தல், சிக்கல் தீர்த்தல், சுயசார்பு ஆகியவற்றுடன் கிண்டர்கார்டன் தயாரிப்பு, பள்ளியில் நம்பிக்கையான தொடக்கத்திற்காக.", "Literacy": "எழுத்தறிவு", "Critical thinking": "சிந்தனைத் திறன்", "Leadership": "தலைமைப் பண்பு", "Projects": "செயல்திட்டங்கள்", "Daycare, 1.5 to 6 years": "டேகேர், 1.5 முதல் 6 வயது", "A full day, full of care": "முழு நாளும், முழு அக்கறையுடன்", "Playschool runs from 9:00 am to 12:30 pm. Daycare carries on from 12:30 pm to 5:00 pm with rest, play and activities.": "ப்ளேஸ்கூல் காலை 9:00 முதல் மதியம் 12:30 வரை. டேகேர் மதியம் 12:30 முதல் மாலை 5:00 வரை ஓய்வு, விளையாட்டு மற்றும் செயல்பாடுகளுடன் தொடர்கிறது.", "Extended care till 5 pm": "மாலை 5 வரை பராமரிப்பு", "Rest time": "ஓய்வு நேரம்", "Activities": "செயல்பாடுகள்", "Monday to Friday": "திங்கள் முதல் வெள்ளி வரை", "This is our school!": "இதுதான் எங்கள் பள்ளி!", "5th Block, TNHB, Avadi": "5வது பிளாக், TNHB, ஆவடி", "Hello! I'm Mr. Benny": "வணக்கம்! நான் Mr. Benny", "Your friendly blue crayon": "உங்கள் நட்பான நீல கிரேயான்", "Hello! I'm Mr. Ruddy": "வணக்கம்! நான் Mr. Ruddy", "Your friendly red crayon": "உங்கள் நட்பான சிவப்பு கிரேயான்", "Hello! I'm Mr. Greenz": "வணக்கம்! நான் Mr. Greenz", "Your friendly green crayon": "உங்கள் நட்பான பச்சை கிரேயான்", "Stay and play till 5!": "மாலை 5 வரை தங்கி விளையாடலாம்!", "Your friendly yellow crayon": "உங்கள் நட்பான மஞ்சள் கிரேயான்", "A little crayon story, played by your child": "உங்கள் குழந்தை விளையாடும் ஒரு குட்டி கிரேயான் கதை", "Three short chapters, just like a morning in our class. Your child opens, traces and colours, and gets a cheer for every win. Works with a mouse or a finger.": "எங்கள் வகுப்பில் ஒரு காலை போலவே மூன்று சிறிய அத்தியாயங்கள். உங்கள் குழந்தை திறக்கிறது, வரைகிறது, வண்ணம் தீட்டுகிறது, ஒவ்வொரு வெற்றிக்கும் பாராட்டு பெறுகிறது. மவுஸ் அல்லது விரலால் விளையாடலாம்.", "Chapter 1 of 3": "அத்தியாயம் 1 / 3", "Chapter 2 of 3": "அத்தியாயம் 2 / 3", "Chapter 3 of 3": "அத்தியாயம் 3 / 3", "Story complete": "கதை முடிந்தது", "Mr. Benny's crayon friends are hiding in the pencil case. Pull the yellow zip to let them out!": "Mr. Benny-யின் கிரேயான் நண்பர்கள் பென்சில் பெட்டிக்குள் ஒளிந்திருக்கிறார்கள். மஞ்சள் ஜிப்பை இழுத்து அவர்களை வெளியே விடுங்கள்!", "Night is coming and the sky needs a star. Can you trace it with Mr. Ruddy?": "இரவு வருகிறது, வானத்திற்கு ஒரு நட்சத்திரம் வேண்டும். Mr. Ruddy-யுடன் சேர்ந்து அதை வரைவீர்களா?", "Good morning! Mr. Greenz's house is still white. Pick the crayons and colour it in.": "காலை வணக்கம்! Mr. Greenz-ன் வீடு இன்னும் வெள்ளையாக இருக்கிறது. கிரேயான்களை எடுத்து வண்ணம் தீட்டுங்கள்.", "The end! You finished the whole story. You're a MR.Littles star!": "கதை முடிந்தது! நீங்கள் முழு கதையையும் முடித்துவிட்டீர்கள். நீங்கள் ஒரு MR.Littles நட்சத்திரம்!", "Chapter 1": "அத்தியாயம் 1", "Chapter 2": "அத்தியாயம் 2", "Chapter 3": "அத்தியாயம் 3", "Unzip the crayon case": "கிரேயான் பெட்டியைத் திறப்போம்", "Drag the yellow zip pull to the right. A crayon friend pops out with a little lesson. Zip it closed and open it again for the next one.": "மஞ்சள் ஜிப்பை வலப்பக்கம் இழுங்கள். ஒரு கிரேயான் நண்பன் ஒரு குட்டி பாடத்துடன் வெளியே வருவான். மூடி மீண்டும் திறந்தால் அடுத்த பாடம்.", "Letters": "எழுத்துகள்", "Numbers": "எண்கள்", "Shapes": "வடிவங்கள்", "Colours": "நிறங்கள்", "Open it for me": "எனக்காகத் திற", "Zip it closed": "ஜிப்பை மூடு", "Trace with me": "என்னுடன் வரையுங்கள்", "Start at the green dot and follow the dotted line with your finger or mouse.": "பச்சைப் புள்ளியில் தொடங்கி, புள்ளிக் கோட்டின் மேல் விரல் அல்லது மவுஸால் வரையுங்கள்.", "Star": "நட்சத்திரம்", "Heart": "இதயம்", "Letter A": "எழுத்து A", "Try again": "மீண்டும் முயல்க", "Start at the green dot.": "பச்சைப் புள்ளியில் தொடங்குங்கள்.", "Nice and slow...": "மெதுவாக, அழகாக...", "Almost there!": "கிட்டத்தட்ட முடிந்தது!", "Brilliant! You traced a star.": "அருமை! நட்சத்திரத்தை வரைந்துவிட்டீர்கள்.", "Brilliant! You traced a heart.": "அருமை! இதயத்தை வரைந்துவிட்டீர்கள்.", "Brilliant! You traced the letter A.": "அருமை! A எழுத்தை வரைந்துவிட்டீர்கள்.", "Colour by numbers": "எண் பார்த்து வண்ணம் தீட்டு", "Pick a crayon, then tap every part with the same number.": "ஒரு கிரேயானைத் தேர்ந்தெடுத்து, அதே எண் உள்ள எல்லா பகுதிகளையும் தொடுங்கள்.", "Pick crayon number 1 to start.": "தொடங்க கிரேயான் எண் 1-ஐத் தேர்ந்தெடுங்கள்.", "Pick a crayon first!": "முதலில் ஒரு கிரேயானைத் தேர்ந்தெடுங்கள்!", "One more part to go!": "இன்னும் ஒரு பகுதி மட்டும்!", "You coloured the whole house!": "முழு வீட்டுக்கும் வண்ணம் தீட்டிவிட்டீர்கள்!", "Colour again": "மீண்டும் வண்ணம் தீட்டு", "Pick a crayon to start.": "தொடங்க ஒரு கிரேயானைத் தேர்ந்தெடுங்கள்.", "Well done, little star!": "சபாஷ், குட்டி நட்சத்திரமே!", "Super tracing!": "சூப்பர் வரைதல்!", "Hooray, you did it!": "ஹுர்ரே, செய்து முடித்துவிட்டீர்கள்!", "Next chapter": "அடுத்த அத்தியாயம்", "See your stars": "உங்கள் நட்சத்திரங்கள்", "Keep playing": "விளையாடுவோம்", "Your little one just earned a star!": "உங்கள் குழந்தை ஒரு நட்சத்திரம் வென்றுவிட்டது!", "This is how we teach at MR.Littles. Every small win gets a big cheer, so children feel proud, try again happily and grow to love learning.": "MR.Littles-ல் நாங்கள் இப்படித்தான் கற்பிக்கிறோம். ஒவ்வொரு சிறிய வெற்றிக்கும் பெரிய பாராட்டு. அதனால் குழந்தைகள் பெருமைப்படுகிறார்கள், மகிழ்ச்சியாக மீண்டும் முயல்கிறார்கள், கற்றலை நேசிக்கிறார்கள்.", "Your child finished the whole story!": "உங்கள் குழந்தை முழு கதையையும் முடித்துவிட்டது!", "Three chapters, three stars and lots of cheering. This is the kind of learning your child will have at MR.Littles: playful, hands-on and full of praise for every little step.": "மூன்று அத்தியாயங்கள், மூன்று நட்சத்திரங்கள், நிறைய பாராட்டுகள். MR.Littles-ல் உங்கள் குழந்தைக்குக் கிடைக்கும் கற்றல் இதுதான்: விளையாட்டாக, செய்து பார்த்து, ஒவ்வொரு சிறு அடிக்கும் பாராட்டுடன்.", "A crayon for every age": "ஒவ்வொரு வயதுக்கும் ஒரு கிரேயான்", "Each program has its own colour and its own crayon friend, so children always know which class is theirs.": "ஒவ்வொரு வகுப்புக்கும் தனி நிறமும் தனி கிரேயான் நண்பனும் உண்டு. அதனால் குழந்தைகளுக்குத் தங்கள் வகுப்பு எப்போதும் தெரியும்.", "1.5 to 2.5 years": "1.5 முதல் 2.5 வயது", "2.5 to 4 years": "2.5 முதல் 4 வயது", "4 to 6 years": "4 முதல் 6 வயது", "1.5 to 6 years": "1.5 முதல் 6 வயது", "School in the morning, daycare till 5": "காலையில் பள்ளி, மாலை 5 வரை டேகேர்", "Working parents can leave their little one with us for the whole day. After school hours, children move into extended care with rest, play and calm activities until pick-up.": "வேலைக்குச் செல்லும் பெற்றோர் தங்கள் குழந்தையை நாள் முழுவதும் எங்களிடம் விடலாம். பள்ளி நேரத்திற்குப் பின், அழைத்துச் செல்லும் வரை ஓய்வு, விளையாட்டு, அமைதியான செயல்பாடுகளுடன் பராமரிக்கிறோம்.", "Mon": "திங்", "Tue": "செவ்", "Wed": "புத", "Thu": "வியா", "Fri": "வெள்", "Sat": "சனி", "Sun": "ஞாயி", "Daycare for ages 1.5 to 6 years, Monday to Friday": "1.5 முதல் 6 வயது வரை டேகேர், திங்கள் முதல் வெள்ளி வரை", "9:00 am": "காலை 9:00", "Playschool begins": "ப்ளேஸ்கூல் தொடக்கம்", "Welcome circle, rhymes and the day's play-based learning.": "வரவேற்பு வட்டம், ரைம்ஸ், அன்றைய விளையாட்டு வழி கற்றல்.", "12:30 pm": "மதியம் 12:30", "School ends, daycare begins": "பள்ளி முடிவு, டேகேர் தொடக்கம்", "Freshen up and quiet rest time.": "புத்துணர்ச்சி மற்றும் அமைதியான ஓய்வு நேரம்.", "Afternoon": "மதியம்", "Play and activities": "விளையாட்டு மற்றும் செயல்பாடுகள்", "Stories, art, music and free play in small groups.": "சிறு குழுக்களில் கதைகள், ஓவியம், இசை, விளையாட்டு.", "5:00 pm": "மாலை 5:00", "Home time": "வீட்டுக்குச் செல்லும் நேரம்", "Pick-up from extended care.": "டேகேரிலிருந்து அழைத்துச் செல்லுதல்.", "What we offer": "நாங்கள் வழங்குவது", "A purpose-built space and a balanced day, designed for little learners from day one.": "முதல் நாளிலிருந்தே குழந்தைகளுக்காக வடிவமைக்கப்பட்ட இடமும் சீரான நாளும்.", "Play-based curriculum": "விளையாட்டு வழி பாடத்திட்டம்", "Learning through joy, curiosity and hands-on exploration every day.": "ஒவ்வொரு நாளும் மகிழ்ச்சி, ஆர்வம், செய்து பார்த்தல் மூலம் கற்றல்.", "Child-led activities that build focus, order and independence.": "கவனம், ஒழுங்கு, சுயசார்பை வளர்க்கும் குழந்தை வழிநடத்தும் செயல்பாடுகள்.", "Parents stay connected": "பெற்றோருடன் தொடர்பில்", "Daily photos, attendance and activity updates.": "தினசரி புகைப்படங்கள், வருகை மற்றும் செயல்பாட்டு அப்டேட்கள்.", "Child-friendly washrooms": "குழந்தைகளுக்கு ஏற்ற கழிவறைகள்", "Clean, child-sized washrooms so little ones can learn to be independent.": "சுத்தமான, குழந்தைகள் அளவிலான கழிவறைகள், அவர்கள் தானாகப் பழக.", "Art, music and stories": "ஓவியம், இசை, கதைகள்", "Art and craft, music and dance, drama and story time.": "ஓவியம், கைவினை, இசை, நடனம், நாடகம், கதை நேரம்.", "Play area": "விளையாட்டுப் பகுதி", "A safe, fun play area for busy little bodies.": "சுறுசுறுப்பான குழந்தைகளுக்கான பாதுகாப்பான, மகிழ்ச்சியான விளையாட்டுப் பகுதி.", "Your admission kit": "உங்கள் சேர்க்கை கிட்", "Every new MR.Littles child gets a kit that is ready for their very first day.": "MR.Littles-ல் சேரும் ஒவ்வொரு குழந்தைக்கும் முதல் நாளுக்குத் தயாரான கிட் வழங்கப்படும்.", "3 sets of uniforms": "3 செட் சீருடைகள்", "School bag": "பள்ளிப் பை", "ID card": "அடையாள அட்டை", "Learning materials": "கற்றல் பொருட்கள்", "Why parents trust us": "பெற்றோர் எங்களை ஏன் நம்புகிறார்கள்", "Your child's safety and happiness come first, every single day.": "ஒவ்வொரு நாளும் உங்கள் குழந்தையின் பாதுகாப்பும் மகிழ்ச்சியுமே முதன்மை.", "CCTV-monitored": "CCTV கண்காணிப்பு", "Cameras watch over our classrooms and play areas throughout the day.": "நாள் முழுவதும் வகுப்பறைகளும் விளையாட்டு இடங்களும் கேமராக்களால் கண்காணிக்கப்படுகின்றன.", "Trained teachers": "பயிற்சி பெற்ற ஆசிரியர்கள்", "Caring teachers trained in early childhood education.": "ஆரம்பக் குழந்தைப் பருவக் கல்வியில் பயிற்சி பெற்ற அன்பான ஆசிரியர்கள்.", "Bright classrooms": "பிரகாசமான வகுப்பறைகள்", "Purpose-built, childproofed classrooms made for little learners.": "குழந்தைகளுக்காகவே அமைக்கப்பட்ட, பாதுகாப்பான வகுப்பறைகள்.", "Small batches": "சிறிய வகுப்புகள்", "Small classes, so every child gets individual attention.": "சிறிய வகுப்புகள், அதனால் ஒவ்வொரு குழந்தைக்கும் தனிக் கவனம்.", "Admission in 3 easy steps": "3 எளிய படிகளில் சேர்க்கை", "No long forms. Tell us a little, visit us, and we take care of the rest.": "நீண்ட படிவங்கள் இல்லை. கொஞ்சம் சொல்லுங்கள், எங்களைப் பார்வையிடுங்கள், மற்றதை நாங்கள் பார்த்துக்கொள்கிறோம்.", "Enquire": "விசாரிக்க", "Fill the short enquiry form, call us or message us on WhatsApp.": "சிறிய விசாரணைப் படிவத்தை நிரப்புங்கள், அழையுங்கள் அல்லது WhatsApp-ல் மெசேஜ் செய்யுங்கள்.", "Visit and meet us": "வந்து எங்களைச் சந்தியுங்கள்", "We call you back to fix a visit. See the classrooms and meet the teachers.": "வருகை நேரத்தை முடிவு செய்ய நாங்கள் உங்களை அழைப்போம். வகுப்பறைகளைப் பாருங்கள், ஆசிரியர்களைச் சந்தியுங்கள்.", "Join the crew": "எங்களுடன் சேருங்கள்", "We complete the admission with you using your enquiry, so you only add a few details. Your child's admission kit is ready for day one.": "உங்கள் விசாரணை விவரங்களை வைத்தே சேர்க்கையை முடிக்கிறோம், நீங்கள் சில விவரங்களை மட்டும் சேர்த்தால் போதும். முதல் நாளுக்கு உங்கள் குழந்தையின் சேர்க்கை கிட் தயார்.", "Questions parents ask": "பெற்றோர் கேட்கும் கேள்விகள்", "Can't find your answer? Call us on": "உங்கள் கேள்விக்கு பதில் இல்லையா? அழையுங்கள்:", "What ages do you take?": "எந்த வயதுக் குழந்தைகளைச் சேர்க்கிறீர்கள்?", "Children from 1.5 to 6 years. Little Explorer is for 1.5 to 2.5 years, Little Junior for 2.5 to 4 years and Little Senior for 4 to 6 years.": "1.5 முதல் 6 வயது வரையிலான குழந்தைகள். Little Explorer 1.5 முதல் 2.5 வயது, Little Junior 2.5 முதல் 4 வயது, Little Senior 4 முதல் 6 வயது.", "What are the school timings?": "பள்ளி நேரம் என்ன?", "Playschool runs from 9:00 am to 12:30 pm. Daycare continues from 12:30 pm to 5:00 pm, Monday to Friday.": "ப்ளேஸ்கூல் காலை 9:00 முதல் மதியம் 12:30 வரை. டேகேர் மதியம் 12:30 முதல் மாலை 5:00 வரை, திங்கள் முதல் வெள்ளி வரை.", "When do classes start?": "வகுப்புகள் எப்போது தொடங்கும்?", "Classes for the January to April 2027 term start on 6 January 2027. Admissions are open now.": "ஜனவரி முதல் ஏப்ரல் 2027 பருவத்திற்கான வகுப்புகள் 6 ஜனவரி 2027 அன்று தொடங்கும். சேர்க்கை இப்போது நடக்கிறது.", "How do I know the fees?": "கட்டண விவரங்களை எப்படி அறிவது?", "We share the fee details personally when you enquire or visit the school.": "நீங்கள் விசாரிக்கும்போதோ பள்ளிக்கு வரும்போதோ கட்டண விவரங்களை நேரில் பகிர்கிறோம்.", "What is in the admission kit?": "சேர்க்கை கிட்டில் என்ன இருக்கும்?", "3 sets of uniforms, a school bag, an ID card and learning materials.": "3 செட் சீருடைகள், பள்ளிப் பை, அடையாள அட்டை மற்றும் கற்றல் பொருட்கள்.", "How is my child kept safe?": "என் குழந்தையின் பாதுகாப்பு எப்படி?", "Our classrooms and play areas are CCTV-monitored and childproofed, and our teachers are trained in early childhood education.": "எங்கள் வகுப்பறைகளும் விளையாட்டு இடங்களும் CCTV கண்காணிப்பில், குழந்தைகளுக்குப் பாதுகாப்பாக அமைக்கப்பட்டுள்ளன. எங்கள் ஆசிரியர்கள் ஆரம்பக் குழந்தைப் பருவக் கல்வியில் பயிற்சி பெற்றவர்கள்.", "Admissions are open": "சேர்க்கை நடக்கிறது!", "Admissions are open for the January to April 2027 term. Classes start on 6 January. Seats are limited, so enquire early.": "ஜனவரி முதல் ஏப்ரல் 2027 பருவத்திற்கான சேர்க்கை நடக்கிறது. வகுப்புகள் ஜனவரி 6 அன்று தொடங்கும். இடங்கள் குறைவு, சீக்கிரம் விசாரியுங்கள்.", "days until classes start": "நாட்களில் வகுப்புகள் தொடக்கம்", "6 Jan": "6 ஜன", "First day of class, 2027": "வகுப்பின் முதல் நாள், 2027", "WhatsApp us": "WhatsApp செய்யுங்கள்", "Parent's name": "பெற்றோர் பெயர்", "Phone number": "தொலைபேசி எண்", "Child's name": "குழந்தையின் பெயர்", "Child's age": "குழந்தையின் வயது", "Select age": "வயதைத் தேர்ந்தெடுக்கவும்", "Program": "வகுப்பு", "Select a program": "வகுப்பைத் தேர்ந்தெடுக்கவும்", "Message (optional)": "செய்தி (விருப்பத்திற்கு)", "Send enquiry": "விசாரணையை அனுப்பு", "Sending...": "அனுப்புகிறது...", "Please add your name and a 10-digit phone number.": "உங்கள் பெயரையும் 10 இலக்க தொலைபேசி எண்ணையும் சேர்க்கவும்.", "Thank you! One last step.": "நன்றி! கடைசி ஒரு படி.", "Your enquiry is ready. Tap below to send it to us on WhatsApp, or call us directly.": "உங்கள் விசாரணை தயார். WhatsApp-ல் அனுப்ப கீழே தொடுங்கள், அல்லது நேரடியாக அழையுங்கள்.", "Our team will call you soon to fix a school visit. Want a faster reply? Message us on WhatsApp too.": "பள்ளி வருகையை முடிவு செய்ய எங்கள் குழு விரைவில் உங்களை அழைக்கும். சீக்கிரம் பதில் வேண்டுமா? WhatsApp-லும் மெசேஜ் செய்யுங்கள்.", "Send on WhatsApp": "WhatsApp-ல் அனுப்பு", "Find us in Avadi": "ஆவடியில் எங்களைக் காணுங்கள்", "Drop in for a visit. Tap the map to get directions in Google Maps.": "நேரில் வாருங்கள். Google Maps-ல் வழி அறிய வரைபடத்தைத் தொடுங்கள்.", "Get directions": "வழி காட்டு", "Open in Google Maps": "Google Maps-ல் திற", "Open map": "வரைபடத்தைத் திற", "Scan to find us on Google Maps": "Google Maps-ல் எங்களைக் காண ஸ்கேன் செய்யுங்கள்", "© 2026 MR.Littles Playschool and Daycare. Where every morning is magic.": "© 2026 MR.Littles Playschool and Daycare. ஒவ்வொரு காலையும் ஒரு மேஜிக்.", "A is for apple": "A என்றால் Apple (ஆப்பிள்)", "B is for ball": "B என்றால் Ball (பந்து)", "C is for cat": "C என்றால் Cat (பூனை)", "D is for duck": "D என்றால் Duck (வாத்து)", "E is for elephant": "E என்றால் Elephant (யானை)", "F is for fish": "F என்றால் Fish (மீன்)", "One": "ஒன்று (One)", "Two": "இரண்டு (Two)", "Three": "மூன்று (Three)", "Four": "நான்கு (Four)", "Five": "ஐந்து (Five)", "This is a circle": "இது வட்டம் (Circle)", "This is a triangle": "இது முக்கோணம் (Triangle)", "This is a square": "இது சதுரம் (Square)", "This is a star": "இது நட்சத்திரம் (Star)", "This is a heart": "இது இதயம் (Heart)", "Red, like Mr. Ruddy": "சிவப்பு, Mr. Ruddy போல", "Blue, like Mr. Benny": "நீலம், Mr. Benny போல", "Green, like Mr. Greenz": "பச்சை, Mr. Greenz போல", "Yellow, like the sunshine": "மஞ்சள், சூரிய ஒளி போல", "Ready when you are!": "நீங்கள் தயாரா!", "You opened the case and met a crayon friend.": "நீங்கள் பெட்டியைத் திறந்து ஒரு கிரேயான் நண்பனைச் சந்தித்தீர்கள்.", "You drew a star all by yourself.": "நீங்களே ஒரு நட்சத்திரத்தை வரைந்தீர்கள்.", "You coloured the whole house with the right crayons.": "சரியான கிரேயான்களால் முழு வீட்டுக்கும் வண்ணம் தீட்டினீர்கள்.", "Ready for the next chapter?": "அடுத்த அத்தியாயத்துக்குத் தயாரா?", "That is all three stars!": "மூன்று நட்சத்திரங்களும் கிடைத்துவிட்டன!"};
-const RULES=[[/^Now tap every part with a (\d)\.$/,'இப்போது எண் $1 உள்ள எல்லா பகுதிகளையும் தொடுங்கள்.'],[/^That part is number (\d)\. Pick crayon (\d)!$/,'அந்தப் பகுதி எண் $1. கிரேயான் $2-ஐத் தேர்ந்தெடுங்கள்!'],[/^(\d+) parts left\. Keep going!$/,'இன்னும் $1 பகுதிகள். தொடருங்கள்!'],[/^Thank you, (.+)! We have your enquiry\.$/,'நன்றி, $1! உங்கள் விசாரணை எங்களுக்குக் கிடைத்தது.']];
-const tr=t=>{const k=t.trim().replace(/\s+/g,' ');if(k in TA)return TA[k];for(const [re,out] of RULES)if(re.test(k))return k.replace(re,out);const m=k.match(/^(.*?[.!]) (Ready for the next chapter\?|That is all three stars!)$/);if(m&&TA[m[1]])return TA[m[1]]+' '+TA[m[2]];return null};
-const orig=new Map();let on=false;const btn=document.getElementById('lang');
-const skip=n=>{const p=n.parentElement;return !p||p.closest('script,style,svg,.marq,#lang')};
-function swap(n){if(skip(n))return;const v=n.nodeValue;if(!v.trim())return;const t=n.parentElement.getAttribute('data-ta')||tr(v);if(t===null)return;const p=n.parentElement;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',v.trim());orig.set(n,[v,t]);const lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];n.nodeValue=lead+t+trail;orig.get(n)[1]=n.nodeValue}
-function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const a=[];while(n=w.nextNode())a.push(n);a.forEach(swap)}
-const mo=new MutationObserver(ms=>{if(!on)return;mo.disconnect();ms.forEach(m=>{if(m.type==='characterData')swap(m.target);else m.addedNodes.forEach(x=>x.nodeType===3?swap(x):x.nodeType===1&&walk(x))});watch()});
-const watch=()=>mo.observe(document.body,{subtree:true,childList:true,characterData:true});
-function set(v){on=v;document.documentElement.lang=v?'ta':'en';btn.textContent=v?'English':'தமிழ்';btn.setAttribute('lang',v?'en':'ta');btn.setAttribute('aria-label',v?'Read in English':'தமிழில் படிக்க / Read in Tamil');
- mo.disconnect();if(v){walk(document.body);watch()}else{orig.forEach(([en,ta],n)=>{if(n.nodeValue===ta)n.nodeValue=en});orig.clear()}
- try{localStorage.setItem('mrl-lang',v?'ta':'en')}catch(e){}}
-btn.addEventListener('click',()=>set(!on));
-try{if(localStorage.getItem('mrl-lang')==='ta')set(true)}catch(e){}
-}
-</script>
 </body>
 </html>

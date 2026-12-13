@@ -1,0 +1,21 @@
+/* ───────── faq chat ───────── */
+.faq{background:var(--blue-pp)}
+.chat-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
+.qs{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.qs button{font:700 15px Fredoka;padding:13px 17px;border-radius:99px;background:#fff;box-shadow:var(--clay-sm);text-align:left;transition:transform .25s var(--spring),opacity .3s}
+.qs button:hover{transform:translateY(-3px)}
+.qs button.used{opacity:.45}
+.phone{border-radius:42px;background:#fff;box-shadow:var(--clay);padding:14px}
+.phone .top{display:flex;align-items:center;gap:12px;padding:12px 14px 16px;border-bottom:1px solid #eef0f6}
+.phone .top img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;background:var(--blue-p)}
+.phone .top b{font:700 17px Fredoka;display:block}
+.phone .top small{color:var(--green);font-weight:800;font-size:13px}
+.log{height:420px;overflow-y:auto;padding:18px 10px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:80%;padding:13px 16px;border-radius:22px;font-size:15.5px;animation:pop .4s var(--spring)}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px;font-family:Fredoka;font-weight:600}
+.msg.them{align-self:flex-start;background:var(--blue-pp);border-bottom-left-radius:6px}
+.typing{display:flex;gap:5px;padding:16px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-6px)}}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
