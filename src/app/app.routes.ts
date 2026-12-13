@@ -12,7 +12,11 @@ export const routes: Routes = [
       import('./public/public-layout/public-layout').then(m => m.PublicLayoutComponent),
     children: [
       {
+        // The home page is now the static animated site in public/index.html.
+        // In-app links to "/" reload the page so that site is shown.
         path: '',
+        pathMatch: 'full',
+        canActivate: [() => { window.location.assign('/'); return false; }],
         loadComponent: () =>
           import('./public/home/home').then(m => m.HomeComponent)
       },

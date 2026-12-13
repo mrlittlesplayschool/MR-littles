@@ -32,7 +32,11 @@
             "styles": [
               "src/styles.scss",
               "src/styles/ui.scss"
-            ]
+            ],
+            "index": {
+              "input": "src/index.html",
+              "output": "app.html"
+            }
           },
           "configurations": {
             "production": {
